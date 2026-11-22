@@ -14,126 +14,14 @@ live since 2026-10-26
 
 ## Now
 
-- The round of the refactors left waiting is done, published in 0.12.0:
-  the errors declared with thiserror, started in the domain and printed
-  only by the build
-  ([card](cards/refactor-errors-with-thiserror.md)), after
-  jiff's day for the dates
-  ([card](cards/give-dates-a-module-of-their-own.md)) and
-  the articles' front matter
-  ([card](cards/read-article-fields-from-front-matter.md)).
-- [Build a design system](cards/build-a-design-system.md): a style
-  guide of our own, built with Leptos and published under
-  `/style-guide`, one page per component: each component tested once,
-  on cases written for the purpose, so the two articles that serve as
-  test pages today go back to being content. It takes over the components' test pages of
-  [ADR-004](../adr/ADR-004-test-components-once-and-pages-with-a-net.md),
-  whose other slices are done: 913 tests became 227.
-  - First page done, published in 0.12.0:
-    [show the colours in the style guide](cards/show-the-colours-in-the-style-guide.md),
-    defined once in the build, which writes the stylesheet's values
-    and checks every allowed pair's contrast.
-  - The pages left before publishing, in this order: the code block
-    with its wrap toggle
-    ([card](cards/show-the-code-block-in-the-style-guide.md),
-    done; each page links to the index and back to
-    its top, done
-    ([card](cards/link-the-style-guide-pages-to-its-index.md)),
-    and the wrap toggle turned into an icon, done
-    ([card](cards/turn-the-code-wrap-toggle-into-an-icon.md))),
-    the table with its record viewer, done
-    ([card](cards/show-the-table-in-the-style-guide.md)),
-    the typography, cut in two: the elements of the text, done
-    ([card](cards/show-the-text-elements-in-the-style-guide.md)),
-    so no browser test uses an article as a test page any more, with
-    a fix it brought up, the accessibility check made to scroll the
-    page before measuring, done
-    ([card](cards/scroll-before-the-accessibility-check.md)),
-    and the fonts, done
-    ([card](cards/show-the-fonts-in-the-style-guide.md));
-    then the fonts' cards below; last, the breakpoints.
-  - The fonts made one setting for the whole site, first in the
-    stylesheet, done
-    ([card](cards/give-the-fonts-three-roles-in-the-stylesheet.md)):
-    three roles, text, code and logo, so a change of font there is a
-    change of every page; then written by the build from a
-    configuration file, done
-    ([card](cards/link-the-fonts-to-the-build.md)); then
-    the fonts page built from the configuration, one section per font
-    with its roles, done
-    ([card](cards/build-the-fonts-page-from-the-configuration.md)).
-    The wrap toggle hidden on blocks that fit, which Chromium on Linux
-    drew narrower than the build assumes, done
-    ([card](cards/hide-the-wrap-toggle-on-blocks-that-fit.md)),
-    with the cases at the limit of the wrap toggle on the code page as
-    its regression test; and the proof that those cases stop the build
-    when a code font moves the threshold, done
-    ([card](cards/measure-the-fonts-again-when-they-change.md)).
-    The breakpoints, their values read from `config/` by the build and
-    the tests, done
-    ([card](cards/read-the-breakpoints-from-the-configuration.md));
-    their page superseded
-    ([card](cards/show-the-breakpoints-in-the-style-guide.md))
-    by the finding of a spike, done
-    ([card](cards/try-a-breakpoint-declaration-on-the-text-column.md)):
-    a component's page shows what changes in it, nothing is declared.
-    Still to do before publishing, one page of a component. The text
-    column, made a component, done
-    ([card](cards/make-the-text-column-a-component.md)), went back
-    into the page frame, which writes the `<main>` again, done
-    ([card](cards/decide-whether-to-cut-the-text-column-again.md));
-    so the column's page joined the frame's, closed
-    ([card](cards/show-the-text-column-in-the-style-guide.md)). First
-    the column's text made to grow within a range the site injects
-    ([card](cards/let-the-column-text-grow-within-an-injected-range.md),
-    done, published in 0.12.0: 18 to 20 pixels between 320 and 1366,
-    the range written in the stylesheet),
-    then the frame's text within ranges of its own over the same widths
-    ([card](cards/let-the-frame-text-grow-within-the-injected-ranges.md),
-    done, published in 0.12.0: the title from 24 to 32 pixels, the
-    footer from 16 to 18, the section headings at 1.2 times the text),
-    then the frame's page, which shows the column too
-    ([card](cards/show-the-page-frame-in-the-style-guide.md),
-    done, published in 0.12.0: its text, written by the author, lives
-    beside the frame's code, as
-    [ADR-005](../adr/ADR-005-explain-a-component-beside-its-code.md)
-    says), then
-    the frame's tests moved onto it from the home page
-    ([card](cards/move-the-frame-tests-to-its-page.md), done, the
-    home page left to the net) and the
-    column's from the text page
-    ([card](cards/move-the-column-tests-to-the-frame-page.md), done,
-    with the headings' ratios),
-    and the index's list of
-    the pages to come, closed: the index lists only the pages that
-    exist
-    ([card](cards/declare-the-pages-to-come-in-the-style-guide-index.md)).
-    Last, before publishing, the author's texts in place of the
-    placeholders: the frame's page, a section of the colours page, and
-    the frame shown as one piece for now
-    ([card](cards/write-the-style-guide-placeholder-texts.md), done,
-    published in 0.12.0).
-- [Review the logo](cards/review-the-logo.md), done, published in
-  0.12.0: one icon, the favicon's photo cut to a circle, standing on the
-  header's line, with the name beside it in Literata bold italic on
-  the same line, in place of the written logo and the logo drawn in
-  characters; the role `logo` moved to Literata.
-  What it left, after it: first
-  the line hidden under the name like a thread
-  ([card](cards/hide-the-header-line-under-the-logo-name.md)),
-  the one remark of the user on the screenshots, done, published in
-  0.12.0;
-  then the pixel font's files and ADR-003, done, published in 0.12.0:
-  the files gone with the fonts' native size, and ADR-006 in place of
-  ADR-003's part on the logo
-  ([card](cards/remove-the-pixel-font.md));
-  the favicon made from the logo's crop, done, published in 0.12.0:
-  one icon file of 16 and 32 pixels
-  ([card](cards/make-the-favicon-from-the-logo-crop.md)).
-- [Empty the site folder before the build](cards/empty-the-site-folder-before-the-build.md),
-  in `scripts/build-site.sh`, so a file the site no longer has does
-  not stay in `target/site` from an earlier build; done, published in
-  0.12.0.
+Nothing is being worked on. The last round closed with version
+0.12.0, published on 2026-11-22: the style guide
+([card](cards/build-a-design-system.md)), the logo reviewed
+([card](cards/review-the-logo.md)) and the site folder emptied before
+the build
+([card](cards/empty-the-site-folder-before-the-build.md)). What each
+brought is in its card and in `CHANGELOG.md`. The next card is taken
+from the top of Next.
 
 ## Next
 

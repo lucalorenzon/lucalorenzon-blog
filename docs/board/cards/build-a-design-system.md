@@ -1,21 +1,8 @@
 # Build a design system
 
-- **Opened:** 2026-11-08, by the user, while classifying the browser
-  tests in the card on making them check behaviour, not articles, since
-  split ([ADR-004](../../adr/ADR-004-test-components-once-and-pages-with-a-net.md));
-  in Next.
-- **Merged:** 2026-11-09, by the user: the components' test pages of
-  ADR-004, which had no card yet, are built by this card's catalogue
-  instead of by hand before it. Moved to Now, after a round of the
-  refactors left waiting.
-- **Changed:** 2026-11-10, by the user: the catalogue is a style guide
-  of our own, built with Leptos and published for the readers, instead
-  of Holt or Storybook (see "Which catalogue"); the spike on Holt is no
-  longer needed.
-- **Changed:** 2026-11-12, by the user: the style guide is published
-  only when it is complete, and the readers reach it through an
-  article (see "Known from the start").
-- **Status:** being worked on, since 2026-11-10.
+- **Created:** 2026-11-08
+- **Status:** Closed
+- **Closed:** 2026-11-22
 
 ## Why
 
@@ -36,7 +23,7 @@ Three reasons, one older and two newer.
 - **Two articles have become test pages.** Until a catalogue exists,
   the components are checked on the real article that stresses them
   most, so the tests depend on the content, which ADR-004 meant to
-  avoid (see "Known from the start"). Editing one of these articles for
+  avoid (see "What is known"). Editing one of these articles for
   editorial reasons can stop the build. The user's view, which this
   card adopts: the design system separates the components from the
   pages for good. Each component lives in the catalogue and is tested
@@ -49,9 +36,26 @@ and the net already did that. What is left is a question of method and
 two small gaps, which can wait for the catalogue rather than be built
 twice. The price: until then, the two articles stay test pages.
 
-## Known from the start
+## What is known
 
-- **Where the tests depend on an article today** (2026-11-09):
+- **How the card changed.**
+  - Opened on 2026-11-08 by the user, while classifying the browser
+    tests in the card on making them check behaviour, not articles,
+    since split
+    ([ADR-004](../../adr/ADR-004-test-components-once-and-pages-with-a-net.md));
+    in Next.
+  - Merged on 2026-11-09 by the user: the components' test pages of
+    ADR-004, which had no card yet, are built by this card's catalogue
+    instead of by hand before it. Moved to Now, after a round of the
+    refactors left waiting.
+  - Changed on 2026-11-10 by the user: the catalogue is a style guide
+    of our own, built with Leptos and published for the readers,
+    instead of Holt or Storybook (see "Recap", "Which catalogue"); the
+    spike on Holt is no longer needed. Worked on since that day.
+  - Changed on 2026-11-12 by the user: the style guide is published
+    only when it is complete, and the readers reach it through an
+    article (see below).
+- **Where the tests depended on an article** (2026-11-09):
   - `end2end/tests/support.ts`, `WORST_CASE`: the After Save Event
     article, for the text checks of `readability.spec.ts` and
     `content-layout.spec.ts`, with a guard
@@ -139,13 +143,144 @@ twice. The price: until then, the two articles stay test pages.
   `/style-guide/`. The style guide stays a section of its own, with
   its cases written for the tests: if its pages were the article
   itself, an edit made for the text could stop the build again, as
-  the two articles used as test pages do today.
-- **Cases written for the tests, pages written for the readers:** a
-  case that stresses a component (a very long word, a six-column table
-  on a narrow screen) can look odd next to the articles. Each case says
-  what it puts to the test, so an extreme case reads as one.
+  the two articles used as test pages did.
 
-## Which catalogue
+## Questions to answer
+
+The ones known when the card was written, with those that came up
+during the work.
+
+- **Is a spike on Holt needed before choosing the catalogue?** Its four
+  questions were about adopting Holt: licence, maturity, static HTML
+  and islands, how the browser tests reach the catalogue, and
+  `tailwind_fuse` against
+  [ADR-001](../../adr/ADR-001-name-styles-by-visual-variant.md).
+
+  **Answered by the user on 2026-11-10.** No: the catalogue is a style
+  guide of our own. Licence and maturity are answered in "Which
+  catalogue"; static HTML and islands, and how the browser tests reach
+  the catalogue, are the same as for any other page of the site;
+  `tailwind_fuse` does not arise without Holt.
+- **Which component comes first?**
+
+  **Answered by the user on 2026-11-10.** The colours, with the light
+  and the dark scheme
+  ([card](show-the-colours-in-the-style-guide.md)); done on
+  2026-11-12, published in 0.12.0.
+- **How does the reader reach the style guide, while the site has no
+  menu yet?**
+
+  **Answered by the user on 2026-11-12.** Through the article on it
+  (see "What is known").
+- **When is the style guide published?** A question that came up
+  during the work.
+
+  **Answered by the user on 2026-11-12.** Only when it is complete,
+  with a page for each component listed in "What is known"; published
+  in version 0.12.0 on 2026-11-22.
+- **Which cases does each component need, written for the purpose, so
+  that the two articles stop being test pages and their guards go
+  away?**
+
+  **Answered component by component**, for the code block, the table
+  and the elements of the text, in their cards; since 2026-11-16 no
+  browser test uses an article as a test page
+  ([card](show-the-text-elements-in-the-style-guide.md)).
+- **Does `tables.spec.ts` become a check of the table component, run
+  once on its cases?**
+
+  **Answered by the user on 2026-11-15.** Yes
+  ([card](show-the-table-in-the-style-guide.md)).
+- **Do the breakpoints get a page of their own?** A question that came
+  up during the work.
+
+  **Answered by a spike on 2026-11-21**
+  ([card](try-a-breakpoint-declaration-on-the-text-column.md)). No:
+  a component's page shows what changes in it, and nothing is
+  declared; the breakpoints' page was superseded
+  ([card](show-the-breakpoints-in-the-style-guide.md)).
+- **Does the card stay open until the article on the style guide is
+  published?** A question that came up when the style guide was
+  published.
+
+  **Answered by the user on 2026-11-22.** No: the card is closed, and
+  the article is the work of its own card
+  ([card](write-an-article-on-the-style-guide.md)).
+
+## Recap
+
+The style guide is built with Leptos in the same build as the site and
+published under `/style-guide/`: an index, and one page each for the
+colours, the code block, the tables, the elements of the text, the
+fonts and the page frame, which shows the text column too. Each page
+links to the index and back to its top. The first page was committed in
+`f4125cd`, the author's texts in place of the placeholders in
+`6c45eb9`, and the whole was published in version 0.12.0 (`a2e3cf9`,
+tag `v0.12.0`) on 2026-11-22. Each page's own commits are in its card.
+
+What the card was opened for is reached: since 2026-11-16 no browser
+test uses an article as a test page, so the articles are content again,
+and each component is tested once, on cases written for it. The
+condition the user set for publishing, a page for each component listed
+in "What is known", was met, with the breakpoints' page replaced by
+the page frame's.
+
+The work was done in these cards, in order:
+
+- the colours
+  ([card](show-the-colours-in-the-style-guide.md)), defined once in
+  the build, which writes the stylesheet's values and checks every
+  allowed pair's contrast;
+- the links between the pages and the index
+  ([card](link-the-style-guide-pages-to-its-index.md));
+- the code block
+  ([card](show-the-code-block-in-the-style-guide.md)), with its wrap
+  toggle turned into an icon
+  ([card](turn-the-code-wrap-toggle-into-an-icon.md)) and hidden on
+  blocks that fit
+  ([card](hide-the-wrap-toggle-on-blocks-that-fit.md));
+- the table with its record viewer
+  ([card](show-the-table-in-the-style-guide.md));
+- the elements of the text
+  ([card](show-the-text-elements-in-the-style-guide.md)), with the
+  accessibility check made to scroll the page before measuring
+  ([card](scroll-before-the-accessibility-check.md));
+- the fonts, as three roles in the stylesheet
+  ([card](give-the-fonts-three-roles-in-the-stylesheet.md)), written
+  by the build from a configuration file
+  ([card](link-the-fonts-to-the-build.md)), shown on their page
+  ([card](show-the-fonts-in-the-style-guide.md)), built from the
+  configuration
+  ([card](build-the-fonts-page-from-the-configuration.md)), with the
+  cases that stop the build when a code font moves the wrap toggle's
+  threshold
+  ([card](measure-the-fonts-again-when-they-change.md));
+- the breakpoints read from `config/`
+  ([card](read-the-breakpoints-from-the-configuration.md)), and the
+  spike that replaced their page
+  ([card](try-a-breakpoint-declaration-on-the-text-column.md));
+- the text column, made a component
+  ([card](make-the-text-column-a-component.md)) and put back into the
+  page frame
+  ([card](decide-whether-to-cut-the-text-column-again.md)), so its
+  page joined the frame's
+  ([card](show-the-text-column-in-the-style-guide.md));
+- the column's text and the frame's text made to grow within injected
+  ranges
+  ([card](let-the-column-text-grow-within-an-injected-range.md),
+  [card](let-the-frame-text-grow-within-the-injected-ranges.md));
+- the page frame's page
+  ([card](show-the-page-frame-in-the-style-guide.md)), with the
+  frame's tests moved onto it from the home page
+  ([card](move-the-frame-tests-to-its-page.md)) and the column's from
+  the text page
+  ([card](move-the-column-tests-to-the-frame-page.md));
+- the index listing only the pages that exist
+  ([card](declare-the-pages-to-come-in-the-style-guide-index.md));
+- the author's texts in place of the placeholders
+  ([card](write-the-style-guide-placeholder-texts.md)).
+
+### Which catalogue
 
 - **Chosen: a style guide of our own.** Built with Leptos in the same
   build as the site, and published under `/style-guide`, with the title
@@ -188,30 +323,79 @@ twice. The price: until then, the two articles stay test pages.
   name for a site of this size. "Style guide" says the same with a
   sense of proportion.
 
-## Questions
+## Cautions
 
-The spike on Holt is no longer needed. Its four questions were about
-adopting Holt: licence and maturity are answered above; static HTML
-and islands, and how the browser tests reach the catalogue, are the
-same as for any other page of the site; `tailwind_fuse` against
-[ADR-001](../../adr/ADR-001-name-styles-by-visual-variant.md) does not
-arise without Holt.
+- **Cases written for the tests, pages written for the readers:** a
+  case that stresses a component (a very long word, a six-column table
+  on a narrow screen) can look odd next to the articles. Each case says
+  what it puts to the test, so an extreme case reads as one. Editing a
+  case of the style guide can stop the build, which is what it is for;
+  editing an article should not, and a test that starts to depend on
+  an article again undoes this card.
 
-To be answered while the style guide is built:
+## What it leaves
 
-- Which component comes first: the colours, with the light and the
-  dark scheme, decided by the user on 2026-11-10
-  ([card](show-the-colours-in-the-style-guide.md));
-  done on 2026-11-12, not published yet.
-- How the reader reaches the style guide, while the site has no menu
-  yet: through the article on it, decided by the user on 2026-11-12
-  (see "Known from the start").
-- Which cases each component needs, written for the purpose, so that
-  the two articles stop being test pages and their guards go away:
-  answered component by component, for the code block, the table and
-  the elements of the text; since 2026-11-16 no browser test uses an
-  article as a test page
-  ([card](show-the-text-elements-in-the-style-guide.md)).
-- Whether `tables.spec.ts` becomes a check of the table component, run
-  once on its cases: yes, decided by the user on 2026-11-15
-  ([card](show-the-table-in-the-style-guide.md)).
+- The article on the style guide, the readers' way into it
+  ([card](write-an-article-on-the-style-guide.md)).
+- The style guide's texts moved beside their code, as the page frame's
+  already is
+  ([card](move-the-style-guide-texts-beside-their-code.md)).
+- Whether the logo is a component of its own, with a page
+  ([card](decide-whether-the-logo-is-a-component.md)).
+
+## References
+
+- [Put the curriculum on the home page](put-curriculum-on-home-page.md):
+  the note that tied the look to a design system at the third article.
+- [Check the layout on every page with the net](check-the-layout-on-every-page-with-the-net.md):
+  the gap of the level-4 headings.
+- [Show the colours in the style guide](show-the-colours-in-the-style-guide.md):
+  the first page.
+- [Link the style guide pages to its index](link-the-style-guide-pages-to-its-index.md):
+  the links between the pages.
+- [Show the code block in the style guide](show-the-code-block-in-the-style-guide.md):
+  the code block's page.
+- [Turn the code wrap toggle into an icon](turn-the-code-wrap-toggle-into-an-icon.md):
+  the wrap toggle's icon.
+- [Hide the wrap toggle on blocks that fit](hide-the-wrap-toggle-on-blocks-that-fit.md):
+  the wrap toggle's threshold.
+- [Show the table in the style guide](show-the-table-in-the-style-guide.md):
+  the table's page.
+- [Show the text elements in the style guide](show-the-text-elements-in-the-style-guide.md):
+  the text page, which freed the last article from the tests.
+- [Scroll before the accessibility check](scroll-before-the-accessibility-check.md):
+  a fix the text page brought up.
+- [Show the fonts in the style guide](show-the-fonts-in-the-style-guide.md):
+  the fonts' page.
+- [Give the fonts three roles in the stylesheet](give-the-fonts-three-roles-in-the-stylesheet.md),
+  [Link the fonts to the build](link-the-fonts-to-the-build.md),
+  [Build the fonts page from the configuration](build-the-fonts-page-from-the-configuration.md),
+  [Measure the fonts again when they change](measure-the-fonts-again-when-they-change.md):
+  the fonts' link to the build.
+- [Read the breakpoints from the configuration](read-the-breakpoints-from-the-configuration.md):
+  the breakpoints' values.
+- [Show the breakpoints in the style guide](show-the-breakpoints-in-the-style-guide.md):
+  the page that was superseded.
+- [Try a breakpoint declaration on the text column](try-a-breakpoint-declaration-on-the-text-column.md):
+  the spike that superseded it.
+- [Make the text column a component](make-the-text-column-a-component.md),
+  [Decide whether to cut the text column again](decide-whether-to-cut-the-text-column-again.md),
+  [Show the text column in the style guide](show-the-text-column-in-the-style-guide.md):
+  the text column.
+- [Let the column text grow within an injected range](let-the-column-text-grow-within-an-injected-range.md),
+  [Let the frame text grow within the injected ranges](let-the-frame-text-grow-within-the-injected-ranges.md):
+  the text that grows.
+- [Show the page frame in the style guide](show-the-page-frame-in-the-style-guide.md),
+  [Move the frame tests to its page](move-the-frame-tests-to-its-page.md),
+  [Move the column tests to the frame page](move-the-column-tests-to-the-frame-page.md):
+  the page frame's page and its tests.
+- [Declare the pages to come in the style guide index](declare-the-pages-to-come-in-the-style-guide-index.md):
+  the index.
+- [Write the style guide placeholder texts](write-the-style-guide-placeholder-texts.md):
+  the author's texts.
+- [Write an article on the style guide](write-an-article-on-the-style-guide.md):
+  the readers' way into the style guide, left to its own card.
+- [Move the style guide's texts beside their code](move-the-style-guide-texts-beside-their-code.md):
+  left to its own card.
+- [Decide whether the logo is a component](decide-whether-the-logo-is-a-component.md):
+  left to its own card.
