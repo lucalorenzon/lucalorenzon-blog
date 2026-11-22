@@ -297,7 +297,11 @@ jobs:
           name: site
           path: target/built-site
 
+      # Inside a container a step runs with sh unless told otherwise, and
+      # the image's sh refuses pipefail, which stopped this job at 0.12.0.
+      # Why: docs/board/cards/fix-the-live-check-shell.md.
       - name: Keep only the sitemap of the built site
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p target/site

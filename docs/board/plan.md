@@ -25,9 +25,6 @@ from the top of Next.
 
 ## Next
 
-- [Fix the shell of the live check's sitemap step](cards/fix-the-live-check-shell.md),
-  which stopped the browser test on the published site at version
-  0.12.0, before the next publication.
 - [Update the screen reader check for an English site](cards/update-screen-reader-check-for-english-site.md),
   since its reference still describes the Italian home page, and let
   it read the pages that make sense, probably the style guide's
