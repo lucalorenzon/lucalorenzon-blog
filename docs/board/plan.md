@@ -14,7 +14,7 @@ live since 2026-10-26
 
 ## Now
 
-- The round of the refactors left waiting is done, not published yet:
+- The round of the refactors left waiting is done, published in 0.12.0:
   the errors declared with thiserror, started in the domain and printed
   only by the build
   ([card](cards/refactor-errors-with-thiserror.md)), after
@@ -29,7 +29,7 @@ live since 2026-10-26
   test pages today go back to being content. It takes over the components' test pages of
   [ADR-004](../adr/ADR-004-test-components-once-and-pages-with-a-net.md),
   whose other slices are done: 913 tests became 227.
-  - First page done, not published yet:
+  - First page done, published in 0.12.0:
     [show the colours in the style guide](cards/show-the-colours-in-the-style-guide.md),
     defined once in the build, which writes the stylesheet's values
     and checks every allowed pair's contrast.
@@ -86,16 +86,16 @@ live since 2026-10-26
     ([card](cards/show-the-text-column-in-the-style-guide.md)). First
     the column's text made to grow within a range the site injects
     ([card](cards/let-the-column-text-grow-within-an-injected-range.md),
-    done, not published yet: 18 to 20 pixels between 320 and 1366,
+    done, published in 0.12.0: 18 to 20 pixels between 320 and 1366,
     the range written in the stylesheet),
     then the frame's text within ranges of its own over the same widths
     ([card](cards/let-the-frame-text-grow-within-the-injected-ranges.md),
-    done, not published yet: the title from 24 to 32 pixels, the
+    done, published in 0.12.0: the title from 24 to 32 pixels, the
     footer from 16 to 18, the section headings at 1.2 times the text),
     then the frame's page, which shows the column too
     ([card](cards/show-the-page-frame-in-the-style-guide.md),
-    done, not published yet: its text, a draft by the agent for the
-    user to rewrite, lives beside the frame's code, as
+    done, published in 0.12.0: its text, written by the author, lives
+    beside the frame's code, as
     [ADR-005](../adr/ADR-005-explain-a-component-beside-its-code.md)
     says), then
     the frame's tests moved onto it from the home page
@@ -112,28 +112,28 @@ live since 2026-10-26
     placeholders: the frame's page, a section of the colours page, and
     the frame shown as one piece for now
     ([card](cards/write-the-style-guide-placeholder-texts.md), done,
-    not published yet).
-- [Review the logo](cards/review-the-logo.md), done, not published
-  yet: one icon, the favicon's photo cut to a circle, standing on the
+    published in 0.12.0).
+- [Review the logo](cards/review-the-logo.md), done, published in
+  0.12.0: one icon, the favicon's photo cut to a circle, standing on the
   header's line, with the name beside it in Literata bold italic on
   the same line, in place of the written logo and the logo drawn in
   characters; the role `logo` moved to Literata.
   What it left, after it: first
   the line hidden under the name like a thread
   ([card](cards/hide-the-header-line-under-the-logo-name.md)),
-  the one remark of the user on the screenshots, done, not published
-  yet;
-  then the pixel font's files and ADR-003, done, not published yet:
+  the one remark of the user on the screenshots, done, published in
+  0.12.0;
+  then the pixel font's files and ADR-003, done, published in 0.12.0:
   the files gone with the fonts' native size, and ADR-006 in place of
   ADR-003's part on the logo
   ([card](cards/remove-the-pixel-font.md));
-  the favicon made from the logo's crop, done, not published yet:
+  the favicon made from the logo's crop, done, published in 0.12.0:
   one icon file of 16 and 32 pixels
   ([card](cards/make-the-favicon-from-the-logo-crop.md)).
 - [Empty the site folder before the build](cards/empty-the-site-folder-before-the-build.md),
   in `scripts/build-site.sh`, so a file the site no longer has does
-  not stay in `target/site` from an earlier build; done, not published
-  yet.
+  not stay in `target/site` from an earlier build; done, published in
+  0.12.0.
 
 ## Next
 
