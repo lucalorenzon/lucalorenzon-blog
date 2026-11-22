@@ -14,14 +14,17 @@ live since 2026-10-26
 
 ## Now
 
-Nothing is being worked on. The last round closed with version
-0.12.0, published on 2026-11-22: the style guide
+- [Write an article on the style guide](cards/write-an-article-on-the-style-guide.md),
+  the readers' way into it: the author writes it in Italian, the
+  agent corrects and translates it, then it is published.
+
+The last round closed with version 0.12.0, published on 2026-11-22:
+the style guide
 ([card](cards/build-a-design-system.md)), the logo reviewed
 ([card](cards/review-the-logo.md)) and the site folder emptied before
 the build
 ([card](cards/empty-the-site-folder-before-the-build.md)). What each
-brought is in its card and in `CHANGELOG.md`. The next card is taken
-from the top of Next.
+brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
@@ -53,10 +56,6 @@ from the top of Next.
 - [Move the style guide's texts beside their code](cards/move-the-style-guide-texts-beside-their-code.md),
   as the frame's page will have it, after the style guide is
   published.
-- [Write an article on the style guide](cards/write-an-article-on-the-style-guide.md),
-  told from the problem it solves, once the style guide is complete:
-  published with it, as the third article, and the readers' way into
-  it.
 - [Separate the domain from the adapters](cards/separate-the-domain-from-the-adapters.md),
   after the errors: a core of pure business that returns its errors,
   and one adapter per concept the file system implements today

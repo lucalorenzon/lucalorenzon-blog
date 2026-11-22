@@ -1,13 +1,7 @@
 # Write an article on the style guide
 
-- **Opened:** 2026-11-10, by the user, while choosing where the colour
-  values of the style guide are defined, in the card
-  [build a design system](build-a-design-system.md); in Next,
-  after the style guide's colour page is live.
-- **Changed:** 2026-11-12, by the user: written once the whole style
-  guide is complete, and published with it as the site's third
-  article, the way the readers reach the style guide.
-- **Status:** noticed, not started.
+- **Created:** 2026-11-10
+- **Status:** In work
 
 ## Why
 
@@ -21,24 +15,115 @@ them; the contrasts computed and checked by the build. Told from its
 reason, the article also keeps the style guide in proportion to the
 size of the site.
 
-## Known from the start
+## What is known
 
+- **How the card changed.** Opened on 2026-11-10 by the user, while
+  choosing where the colour values of the style guide are defined, in
+  the card on the design system
+  ([card](build-a-design-system.md)); in Next, after the style guide's
+  colour page is live. Changed on 2026-11-12 by the user: written once
+  the whole style guide is complete, and published with it as the
+  site's third article, the way the readers reach the style guide.
+  Taken into work by the user on 2026-11-22, in place of the menu
+  ([card](add-site-menu.md)).
 - **Not while the style guide is built:** in the session that opened
   this card, the catalogue went from Holt to a style guide of our own;
   an article written alongside would be rewritten at every turn. It is
   written once the style guide is complete (colours, code block, table,
   typography, breakpoints), and published in the same version.
+  Corrected on 2026-11-22: the breakpoints' page was superseded by the
+  page frame's
+  ([card](try-a-breakpoint-declaration-on-the-text-column.md)), and the
+  style guide was published in version 0.12.0 on 2026-11-22, by the
+  user's choice to publish at once, before this article. So the
+  article comes in a later version than the style guide.
 - **The way in:** the style guide has no link from the rest of the site
   until the menu exists ([card](add-site-menu.md)); the article, listed
-  on the home page, leads the readers into it.
+  on the home page, leads the readers into it. Its pages are in the
+  build's sitemap since 2026-11-10, but the published site carries
+  them only since version 0.12.0, on 2026-11-22, since the version
+  before, 0.11.0, came out on 2026-11-07; so until that day no search
+  engine could reach them. Corrected by the user on 2026-11-22: the
+  agent had written that search engines already reached them.
 - **The material is already recorded:** the card on the design system
   and the session minutes keep the decisions and their reasons, and are
   the article's outline.
 - **The tone:** it starts from the problem, the tests tied to the
   content, not from the style guide itself.
+- **What the style guide holds today** (checked by the agent on
+  2026-11-22): an index and six pages, the colours, the code block, the
+  tables, the elements of the text, the fonts and the page frame, which
+  shows the text column too.
+- **How an article enters the site** (checked by the agent on
+  2026-11-22): a Markdown file in `content/articles/` with its title,
+  description and date in a YAML front matter, and its name added to
+  the list of article files in the code; finding the articles in the
+  folder instead is a card of its own
+  ([card](find-articles-in-content-folder.md)).
 
-## Questions
+- **The outline**, drafted by the agent from this card's references,
+  ADR-004 and the session minutes of 2026-11-10 to 2026-11-22, and
+  agreed by the user on 2026-11-22 as the base the author writes from.
+  The working title is a proposal only.
+  - *Working title:* a style guide for a site with two articles.
+  - *1. The problem: tests tied to the content.* The site is tested in
+    a real browser; the tests grew page by page, 913 on 2026-11-08,
+    about 200 per article. Two articles became test pages, so an
+    editorial change could stop the build. ADR-004 split the tests
+    into classes and a net written once (913 became 227), but the
+    components were still checked on the articles.
+  - *2. The idea: components apart from pages.* Each component tested
+    once, on cases written for it; the pages left to the net. "Design
+    system" for the work behind it, "style guide" for the readers, a
+    name in proportion to the site.
+  - *3. The tool: one of our own.* Holt rejected for its maturity,
+    Storybook because it does not know Leptos; a style guide built
+    with Leptos in the site's build, rendered by the same code and
+    stylesheet as the real pages.
+  - *4. Published, not hidden.* For the readers, in the sitemap,
+    checked like every page, published only when complete; the extreme
+    cases say what they put to the test.
+  - *5. The pages and their stories*, two or three told rather than
+    all listed: the colours, defined once, their contrast computed and
+    checked by the build; the code block, its wrap toggle and the
+    code font Chromium on Linux drew narrower than assumed, guarded by
+    cases at the limit; the table turning into a record viewer; the
+    fonts in three roles read from a configuration file; the
+    breakpoints' page that does not exist, after the spike, with the
+    text growing from 18 to 20 pixels between 320 and 1366, intrinsic
+    web design (Jen Simmons) and fluid typography; the page frame,
+    whose text lives beside its code (ADR-005).
+  - *6. What changed.* Since 2026-11-16 no browser test uses an
+    article as a test page; a change of style is made in one place.
+  - *7. Closing.* An invitation into the style guide, with its link,
+    and what comes next without dates (the menu, the measures from the
+    configured fonts).
+  - *Left out on purpose, the author's call:* whether to tell that the
+    site is built with an AI agent.
 
-- What the article covers: the style guide as a whole, since it is
-  written once the style guide is complete (decided by the user on
-  2026-11-12).
+## Questions to answer
+
+The ones known when the card was written, with those that came up
+when it was taken into work; there may be more.
+
+- **What the article covers.**
+
+  **Answered by the user on 2026-11-12.** The style guide as a whole,
+  since it is written once the style guide is complete.
+- **Who writes the article.** The card does not say. The other two
+  articles and the style guide's texts were written by the author.
+
+  **Answered by the user on 2026-11-22.** The author writes it, in
+  Italian, as a file in `content/articles/`; the agent corrects it and
+  translates it into English, and then it is published.
+
+## References
+
+- [Build a design system](build-a-design-system.md): the card whose
+  decisions and reasons are the article's outline.
+- [Add a menu for the site](add-site-menu.md): the other way into the
+  style guide, not built yet.
+- [Try a breakpoint declaration on the text column](try-a-breakpoint-declaration-on-the-text-column.md):
+  the spike that replaced the breakpoints' page.
+- [Find the articles in the content folder](find-articles-in-content-folder.md):
+  how adding an article could need no change of the code.
