@@ -3,6 +3,12 @@
 - **Opened:** 2026-10-30, asked by the user after listening to the first
   recording of the card
   [run the screen reader check in a container](run-screen-reader-check-in-a-container.md).
+- **Changed:** 2026-11-23: its premise holds again. The site is to be
+  offered in Italian too, for the author's clients in Italy
+  ([ADR-007](../../adr/ADR-007-the-site-in-two-languages-behind-a-switch.md)),
+  so Italian visitors are expected again; the check of an Italian page
+  comes with the structure for two languages
+  ([card](set-up-the-site-in-two-languages.md)).
 - **Status:** noticed, not started.
 
 ## Why

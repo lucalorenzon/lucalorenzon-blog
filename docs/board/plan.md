@@ -28,6 +28,23 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
+- The site in English and Italian, gradually, for the author's clients
+  in Italy
+  ([ADR-007](../adr/ADR-007-the-site-in-two-languages-behind-a-switch.md)):
+  the structure is built now, behind a switch, and published only when
+  complete; until then the published site stays in English.
+  - [Choose how to keep the Italian site switched off](cards/choose-how-to-keep-the-italian-site-switched-off.md),
+    a spike: a feature of the Rust build or a setting in `config/`.
+  - [Set up the site in two languages, switched off](cards/set-up-the-site-in-two-languages.md),
+    first with one Italian page reachable from its English version.
+  - Then the Italian pages:
+    [about, licence and not found](cards/give-the-information-pages-an-italian-version.md),
+    [the curriculum](cards/publish-curriculum-in-more-languages.md),
+    translated by the author only, since its licence forbids others to
+    share translations,
+    [After Save Event](cards/give-after-save-event-an-italian-version.md)
+    and
+    [the hybris PK article](cards/give-the-hybris-pk-article-an-italian-version.md).
 - [Update the screen reader check for an English site](cards/update-screen-reader-check-for-english-site.md),
   since its reference still describes the Italian home page, and let
   it read the pages that make sense, probably the style guide's
@@ -121,17 +138,14 @@ brought is in its card and in `CHANGELOG.md`.
   when the header's behaviours are built: transparent, parallax, the
   title and the logo's name moving into it.
 - [Give the screen reader container an Italian voice](cards/give-the-screen-reader-container-an-italian-voice.md),
-  probably superseded now that the site is in English: decided by the
-  screen reader card in Next.
+  whose premise holds again with the Italian site: with the check of
+  an Italian page.
 - [Run the browser tests in more browsers](cards/run-browser-tests-in-more-browsers.md),
   Firefox and WebKit besides Chromium.
 - [Adapt the footer and the articles to screen width](cards/adapt-footer-and-articles-to-screen-width.md),
   with the rules for long titles already agreed.
 - [Place the 1985 photo](cards/place-1985-photo.md), not on the home
   page.
-- [Publish the curriculum in more languages](cards/publish-curriculum-in-more-languages.md),
-  translated by the author, since its licence forbids others to share
-  translations.
 - [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
   once copying the curriculum and the articles by hand stops scaling.
 - [Check periodically that the published text matches its Markdown](cards/check-published-text-against-markdown.md),

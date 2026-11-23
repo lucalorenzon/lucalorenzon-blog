@@ -1,0 +1,1 @@
+../cards/set-up-the-site-in-two-languages.md

@@ -2,7 +2,16 @@
 
 - **Opened:** 2026-11-02, by the user, from the card
   [choose the licence of the articles](choose-articles-licence.md).
-- **Status:** noticed, not started. In Later.
+- **Changed:** 2026-11-23: the site is to be offered in English and
+  Italian ([ADR-007](../../adr/ADR-007-the-site-in-two-languages-behind-a-switch.md)),
+  so Italian is the first language besides English. The author can
+  provide the curriculum in Italian; it goes through the same cleaning
+  as the English one, with no contact details, the employer and the
+  clients anonymized and no inventory of internal systems
+  ([card](put-curriculum-on-home-page.md)), and it is published only
+  when the structure for two languages is switched on
+  ([card](set-up-the-site-in-two-languages.md)). Moved to Next.
+- **Status:** noticed, not started.
 
 ## Why
 

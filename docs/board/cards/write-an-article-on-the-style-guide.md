@@ -101,6 +101,17 @@ size of the site.
   - *Left out on purpose, the author's call:* whether to tell that the
     site is built with an AI agent.
 
+- **The Italian text is kept** (decided by the user on 2026-11-22):
+  the site is to be offered in Italian too
+  ([ADR-007](../../adr/ADR-007-the-site-in-two-languages-behind-a-switch.md)),
+  so the author's Italian file stays in the repository for the Italian
+  version, published only when the structure for two languages is
+  switched on ([card](set-up-the-site-in-two-languages.md)). This
+  article still comes out in English first, as planned.
+- **A second article takes part of the material** (said by the user
+  on 2026-11-23): the author is writing another article as well, to
+  keep this one leaner.
+
 ## Questions to answer
 
 The ones known when the card was written, with those that came up
@@ -127,3 +138,5 @@ when it was taken into work; there may be more.
   the spike that replaced the breakpoints' page.
 - [Find the articles in the content folder](find-articles-in-content-folder.md):
   how adding an article could need no change of the code.
+- [Set up the site in two languages, switched off](set-up-the-site-in-two-languages.md):
+  where the Italian version of the article will be published.
