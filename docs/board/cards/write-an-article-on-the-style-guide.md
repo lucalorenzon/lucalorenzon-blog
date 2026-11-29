@@ -112,6 +112,92 @@ size of the site.
   on 2026-11-23): the author is writing another article as well, to
   keep this one leaner.
 
+- **The angle** (chosen by the user on 2026-11-28): the core of the
+  article is how the author keeps control of the agent, and the story
+  of the browser tests is the proof. So the article does tell that the
+  site is built with an AI agent, the point the outline left to the
+  author. The outline of 2026-11-22 stays the base: it plans the
+  material and an order, it is not the article's thesis (said by the
+  user, when the agent proposed to record a change of thesis).
+- **A structure in the parts of classical rhetoric**, worked out with
+  the agent on 2026-11-28 at the user's request, as a guide for the
+  author's rewriting:
+  - *opening:* a style guide for a blog looks excessive; the prompt
+    that would have given a blog in minutes, and nothing learned;
+  - *thesis:* an agent writes code in your name, a lot of it, so
+    deterministic constraints are needed to keep the result within
+    acceptable limits; the style guide is one of them, necessary but
+    not sufficient;
+  - *narration:* the growth of the tests, date by date, with the
+    author's comments; the author saw it and chose to act at the last
+    responsible moment, while some approvals were given without seeing
+    every implication, or to understand by seeing;
+  - *proof:* the style guide as a constraint: each component in one
+    place with all its cases, the colours whose contrast the build
+    checks, the tests from 913 to 227, no article used as a test page;
+  - *answers to objections:* why not let the agent do everything, why
+    not Storybook or Holt, "I am not a designer";
+  - *closing:* knowing the limits of what is there now, and the link.
+- **Time and effort were the limit** (said by the user on
+  2026-11-28): without the agent the tests would not have multiplied,
+  because the author, who writes them by hand, pays for each one in
+  time and attention. The agent removes that cost, so explicit
+  constraints have to take its place. The author is writing this
+  part.
+- **The meanings of "procedi"** ("go ahead"), the word the author uses
+  to approve an agent's step: the author classifies them in four levels
+  of agreement, from full agreement to "go ahead so that I see and
+  understand". The agent offered to classify the approvals of the
+  period from the transcripts; the user declined on 2026-11-29,
+  because the degree of agreement is not in the records. What can be
+  counted: 85 of the user's messages between 2026-10-29 and 2026-11-08
+  contain the word, from 3 on 2026-10-29 to 17 on 2026-11-05 (the
+  transcripts of 2026-10-26 to 2026-10-28 are not on disk).
+- **Facts of the tests' story, checked by the agent on 2026-11-28 and
+  2026-11-29:**
+  - On 2026-10-29 the header's test ran at twelve widths: ten real
+    screens (320 to 1920 pixels) plus 767 and 1279, just below the
+    two breakpoints, 768 and 1280, which are already among the
+    screens; with the home page's test, 13 tests
+    ([card](adapt-header-to-screen-width.md)). The breakpoints came
+    out of trials on those screens in a playground page, before the
+    tests; they took the names `md` and `xl` with ADR-001, and moved
+    to `config/breakpoints.txt` only on 2026-11-18.
+  - ADR-004 kept the header's twelve widths: the layout depends on
+    the width. What it removed is the repetition at every width of
+    checks that do not depend on it, such as line height or the
+    keyboard
+    ([ADR-004](../../adr/ADR-004-test-components-once-and-pages-with-a-net.md),
+    [card](check-at-every-width-only-what-depends-on-it.md)).
+  - In the pipeline (Italian time): 149 tests on 2026-11-03, 18.6 s of
+    Playwright in a 54 s job; 220 first at the push of 2026-11-05
+    02:18, 40.7 s in 70 s; 502 on the evening of 2026-11-05 and 722
+    just after midnight, 1.3 min in 107 to 108 s; 913 first on 2026-11-07 22:28, 2.1 to 2.6 min in
+    163 to 189 s; 315 on 2026-11-08 after ADR-004; 227 on 2026-11-09,
+    59.4 s in 92 s. The 440 of the agent's chronology never ran in
+    the pipeline. The build job took 23 to 45 s throughout, so the
+    browser tests were the longest job.
+  - **The first mistake**, as the author tells it in the draft of
+    2026-11-29: from 2026-11-02, the tests of line height and
+    paragraph gap were repeated at every screen width, on tests
+    already redundant, and the author did not notice.
+- **A related debate** (raised by the user on 2026-11-28): an article
+  by Matteo Vaccari,
+  [Tests as data](https://martinfowler.com/articles/tests-as-data.html)
+  (martinfowler.com, 2026-11-11), argues that when an agent writes the
+  code, the developers become its customers, customer tests become
+  the contract, and keeping that contract as data makes it easier to
+  see when the agent changes it. A former colleague of the author
+  answered on LinkedIn that this has nothing to do with AI, since
+  behaviour tests were always the answer. The agent's reading: the
+  two speak of different things, what kind of test and who may
+  change it, and the site has a piece of each: the tests of behaviour
+  on cases written for the components, and the browser tests' README,
+  which stops the build when a test has no row. The loss of the
+  natural limit of time and effort is where the author parts from the
+  colleague's "nothing to do with AI". The post could not be read
+  without logging in.
+
 ## Questions to answer
 
 The ones known when the card was written, with those that came up
@@ -128,6 +214,31 @@ when it was taken into work; there may be more.
   Italian, as a file in `content/articles/`; the agent corrects it and
   translates it into English, and then it is published.
 
+- **Whether the article mentions the debate on tests and agents.**
+  Came up on 2026-11-28. The user asked whether it is a real link or
+  an association of ideas; the agent judged it a real link, best
+  placed as one paragraph between the proof and the answers to
+  objections, or in the closing as an honest limit.
+
+  **Answered by the user on 2026-11-29.** It is included, in a
+  section of its own between "time and effort were the limit" and
+  "what the style guide is": it brings the argument back from the
+  agents to the style guide. The section has its heading in the
+  draft and is still to be written.
+- **Whether the author's labels of the chronology match the records.**
+  Came up on 2026-11-29. In the draft the meanings of "procedi" have
+  become five levels (the fifth: tired, only a sample checked, "go
+  ahead" to close), and the author has labelled the moments of the
+  chronology with them, from memory. The author asked the agent to
+  check them against the minutes, the cards and the transcripts in
+  the next session, so that they are not a false memory.
+- **Whether the claim on the interface between people and machines
+  holds.** Came up on 2026-11-29. The part on time and effort has
+  grown: it says that language models are changing the interface
+  between people and machines, with a scene from Star Trek, and
+  promises an article of its own on it. The author wants to verify
+  the claim.
+
 ## References
 
 - [Build a design system](build-a-design-system.md): the card whose
@@ -140,3 +251,7 @@ when it was taken into work; there may be more.
   how adding an article could need no change of the code.
 - [Set up the site in two languages, switched off](set-up-the-site-in-two-languages.md):
   where the Italian version of the article will be published.
+- [Adapt the header to screen width](adapt-header-to-screen-width.md):
+  where the twelve widths of the first browser tests were born.
+- [Check at every width only what depends on it](check-at-every-width-only-what-depends-on-it.md):
+  the repetition of the tests that ADR-004 removed.
