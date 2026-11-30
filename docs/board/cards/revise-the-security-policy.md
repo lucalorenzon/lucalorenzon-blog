@@ -21,7 +21,8 @@ parts most worth reporting.
   this card was written:
   - forms for the readers' feedback, which the user wants so as to
     hear from readers; they bring readers' data, and probably an
-    outside service or a server;
+    outside service or a server
+    ([card](collect-feedback-from-readers.md));
   - the observation of visitors, with the consent and the cookie
     policy it brings
     ([card](observe-visitors-in-production.md));
@@ -53,6 +54,8 @@ The ones known when the card was written; there may be more.
 
 - [Add a security policy](add-a-security-policy.md): wrote the policy
   this card revises.
+- [Collect feedback from readers](collect-feedback-from-readers.md):
+  brings forms and readers' data.
 - [Observe the visitors in production](observe-visitors-in-production.md):
   brings consent, cookies and data about visitors.
 - [Add a copy button to code blocks](add-a-copy-button-to-code-blocks.md):

@@ -127,6 +127,9 @@ brought is in its card and in `CHANGELOG.md`.
 - [Observe the visitors in production](cards/observe-visitors-in-production.md):
   who reads the site, what they look for, where they interact; with
   the consent and the cookie policy it brings.
+- [Collect feedback from readers](cards/collect-feedback-from-readers.md),
+  probably through forms, which bring readers' data onto the site for
+  the first time, as the observation of visitors does.
 - [Check the declared languages in the build](cards/check-declared-languages-in-the-build.md),
   the part of the screen reader check that depends on the site and the
   accessibility tree does not cover.
