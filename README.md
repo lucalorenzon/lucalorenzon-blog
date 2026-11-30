@@ -173,6 +173,7 @@ at the same time it runs the browser test again on the public address.
 | Done | [docs/board/done/](docs/board/done/) | Finished backlog cards, each link prefixed with the date they were finished |
 | Session minutes | [docs/board/sessions/](docs/board/sessions/) | One record per working session: decisions and why |
 | Working rules | [CLAUDE.md](CLAUDE.md) | How this project is developed |
+| Security policy | [SECURITY.md](SECURITY.md) | How to report a vulnerability privately, and what is in scope |
 
 ## License
 

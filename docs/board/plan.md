@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-11-22
+Last updated: 2026-11-30
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -131,6 +131,9 @@ brought is in its card and in `CHANGELOG.md`.
   the part of the screen reader check that depends on the site and the
   accessibility tree does not cover.
 - [Run a full round of `residuality`](cards/run-full-residuality-round.md).
+- [Revise the security policy](cards/revise-the-security-policy.md)
+  when the site gets forms, scripts or the observation of visitors,
+  since the policy written on 2026-11-30 describes a site with none.
 
 ## Later
 

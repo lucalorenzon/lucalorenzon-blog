@@ -214,6 +214,7 @@ Why each choice was made: `docs/board/cards/put-working-skeleton-live.md`.
 | `.github/workflows/deploy.yml` | On a version tag: check the tag, take the snapshot of that commit or rebuild it, publish, create the version's Release, test the live site |
 | `AGENTS.md` | A symbolic link to this file, for the tools that read their project rules from `AGENTS.md` instead of `CLAUDE.md` |
 | `CHANGELOG.md` | What each published version brought, and the rules for version numbers and tags |
+| `SECURITY.md` | The security policy: reports through GitHub's private vulnerability reporting only, what to expect after a report, what is in scope (why: `docs/board/cards/add-a-security-policy.md`) |
 | `docs/board/plan.md` | The project's board: Now / Next / Later (see "The plan") |
 | `docs/board/cards/` | Every card, whatever its state (see "Cards") |
 | `docs/board/backlog/`, `wip/`, `done/` | One symbolic link per card, showing its state: noticed and not started, being worked on, finished (in `done/` named after the day the work finished) |
