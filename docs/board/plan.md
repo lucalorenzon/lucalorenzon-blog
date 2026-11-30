@@ -17,6 +17,8 @@ live since 2026-10-26
 - [Write an article on the style guide](cards/write-an-article-on-the-style-guide.md),
   the readers' way into it: the author writes it in Italian, the
   agent corrects and translates it, then it is published.
+- [Enable code scanning](cards/enable-code-scanning.md), GitHub's
+  static analysis, in default setup, and triage its first alerts.
 
 The last round closed with version 0.12.0, published on 2026-11-22:
 the style guide

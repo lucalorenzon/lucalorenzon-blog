@@ -1,0 +1,1 @@
+../cards/enable-code-scanning.md
