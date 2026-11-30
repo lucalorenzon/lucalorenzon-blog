@@ -131,7 +131,9 @@ size of the site.
   - *narration:* the growth of the tests, date by date, with the
     author's comments; the author saw it and chose to act at the last
     responsible moment, while some approvals were given without seeing
-    every implication, or to understand by seeing;
+    every implication, or to understand by seeing. Corrected by the
+    user on 2026-11-29: not the last responsible moment, see "Why the
+    tests waited" below;
   - *proof:* the style guide as a constraint: each component in one
     place with all its cases, the colours whose contrast the build
     checks, the tests from 913 to 227, no article used as a test page;
@@ -149,7 +151,12 @@ size of the site.
   of agreement, from full agreement to "go ahead so that I see and
   understand". The agent offered to classify the approvals of the
   period from the transcripts; the user declined on 2026-11-29,
-  because the degree of agreement is not in the records. What can be
+  because the degree of agreement is not in the records. In the draft
+  of 2026-11-29 they are five levels; the second, as the user made
+  clear the same day, is going ahead while aware that something is
+  going wrong, to give priority to the work in progress: on 3 and 4
+  November the author knew the tests were going off the rails, while
+  the missing rule for them was something not yet thought of. What can be
   counted: 85 of the user's messages between 2026-10-29 and 2026-11-08
   contain the word, from 3 on 2026-10-29 to 17 on 2026-11-05 (the
   transcripts of 2026-10-26 to 2026-10-28 are not on disk).
@@ -181,6 +188,83 @@ size of the site.
     2026-11-29: from 2026-11-02, the tests of line height and
     paragraph gap were repeated at every screen width, on tests
     already redundant, and the author did not notice.
+- **Why the tests waited** (said by the user on 2026-11-29 and
+  2026-11-30): the author first spoke of the last responsible moment,
+  then rejected it, agreeing with James Coplien's criticism of it.
+  The facts, as the author puts them: there were mistakes of
+  judgement, so part of the growth of the tests is the author's; the
+  author saw the tests going off the rails and did not raise it at
+  once, on purpose, because opening the subject of tests and code
+  structure while working on layout and readability would have
+  spoiled the context, the agent's and the author's own; the
+  decision came right after, perhaps a little late, by a mistake of
+  judgement and not by a deferral for strategic reasons. What the
+  author did not see is that a guideline for the browser tests was
+  missing: the skills on tests seemed enough, and that they were not
+  could be found out only afterwards.
+- **Coplien's source.** The user brought a page by Ian Vellosa
+  (vellosa.com, 2025-05-22), read by the agent on 2026-11-29. It
+  quotes none of Coplien's words on the last responsible moment; it
+  says the term came from the Toyota Production System through Mary
+  and Tom Poppendieck into Lean, Extreme Programming and Agile,
+  losing its meaning on the way, and that Coplien reads the
+  thirteenth Toyota principle ("Make decisions slowly by consensus,
+  thoroughly considering all options; implement decisions rapidly")
+  in his talk at GOTO 2017, "The Dehumanisation of Agile and Objects"
+  (https://www.youtube.com/watch?v=ZrBQmIDdls4&t=1814s, from 30:14).
+  The talk is the source to cite, not the page; the agent could not
+  watch it. Neither the page nor the principle separates a deferral
+  to keep options open from a delay to protect the work in progress:
+  that distinction is the author's own.
+- **Facts of the draft checked by the agent on 2026-11-30**, from the
+  history of the repository and of the author's rules:
+  - The page heading's limit is 50 graphemes
+    (`config/heading-max-graphemes.txt`).
+  - The card on the design system was opened on 2026-11-08 at 18:38,
+    seven minutes before ADR-004 ([card](build-a-design-system.md)).
+  - The skill on tests in use then (its version of 2026-08-28, in the
+    repository of the author's rules) said what tests are for, living
+    documentation and a guard against regressions, to check the state
+    rather than internal calls, and to go from unit tests to
+    integration and then to the browser. It said nothing about browser
+    tests multiplying by widths, themes and pages, nor where a
+    component is checked: the gap was specific to the browser tests.
+  - "Right after" the SEO check: its card closed on 2026-11-07 at
+    11:34; the card on making the browser tests check behaviour was
+    taken into work on 2026-11-08 at 16:50, about 29 hours later,
+    after eight other cards, none of them a deferral of the tests:
+    the numbered lists, a fault the user had reported, with the
+    colour of list markers, and the home page's boxes, with a variant
+    tried and not adopted, both the author's priorities of look and
+    readability, before version 0.11.0 was published; the articles'
+    title, description and date in the front matter, the tail of the
+    work for search engines, opened on 2026-11-06 with the sitemap so
+    that a page's date moves when those fields change; the build's
+    downloads made reliable, first in Now after the pipeline stopped
+    on Tailwind's download, with the two cards it raised, the check
+    for newer versions and the expected error in the robots list's
+    tests; and Tailwind's update to 4.3.5, reported by that check.
+    The first run with 913 tests is that of version 0.11.0,
+    2026-11-07 at 22:28.
+  - **The problem was named on 2026-11-05**, in part: reviewing a
+    browser test of the record viewer, the user found it tied to the
+    values of a table of the hybris article and proposed a card to
+    make the browser tests check behaviour, not articles, opened that
+    day at 18:51 and put in Next on purpose. It said the same weakness
+    was in all the tests already there, and proposed pages built only
+    for the tests, the seed of the style guide; it was later split
+    into the cards of ADR-004
+    ([minute](../sessions/2026-11-05-wide-tables-record-viewer.md)).
+    What it did not name is the multiplication of the
+    tests. So the draft's "I did not name it at once" holds only for
+    the multiplication; the idea of the style guide, placed in the
+    draft on 3 and 4 November, is on record on 5 November; and the
+    agent's "nobody looked at the series of tests as a whole" is
+    contradicted, for one aspect, by the user's card of that day.
+  - An older note, about the look and not the tests: on 2026-11-01,
+    closing the curriculum card, it was written that at the third
+    article the look is tied to a design system
+    ([card](put-curriculum-on-home-page.md)).
 - **A related debate** (raised by the user on 2026-11-28): an article
   by Matteo Vaccari,
   [Tests as data](https://martinfowler.com/articles/tests-as-data.html)
@@ -232,12 +316,35 @@ when it was taken into work; there may be more.
   chronology with them, from memory. The author asked the agent to
   check them against the minutes, the cards and the transcripts in
   the next session, so that they are not a false memory.
+
+  **Answered by the user on 2026-11-30, on the agent's advice.** The
+  labels are not checked: they are the author's reading, which the
+  draft presents as such, and the records hold no degree of
+  agreement, so a search of the transcripts would only build another
+  story after the fact. The facts the article states were checked
+  instead; the results are in "What is known", facts of the draft
+  checked on 2026-11-30.
 - **Whether the claim on the interface between people and machines
   holds.** Came up on 2026-11-29. The part on time and effort has
   grown: it says that language models are changing the interface
   between people and machines, with a scene from Star Trek, and
   promises an article of its own on it. The author wants to verify
   the claim.
+- **Whether "spec driven development does not work" contradicts the
+  site's own method.** Came up on 2026-11-30: the author holds that
+  an initial presumption of knowing enough is why spec driven
+  development fails; the agent noted that this project writes its
+  specifications too, as acceptance tests agreed card by card.
+
+  **Answered by the user on 2026-11-30.** No contradiction: by spec
+  driven development the author means writing all the specifications
+  first and then letting the agent work. The specifications for the
+  tests existed, and that they were not enough was found out only
+  afterwards; in another project they might have been. The subject
+  is left to a future article on how the author sees the development
+  cycle with agents, to keep this one on topic. The agent suggested
+  that, if the article uses the phrase, half a sentence say what it
+  means.
 
 ## References
 
@@ -255,3 +362,6 @@ when it was taken into work; there may be more.
   where the twelve widths of the first browser tests were born.
 - [Check at every width only what depends on it](check-at-every-width-only-what-depends-on-it.md):
   the repetition of the tests that ADR-004 removed.
+- [Put the curriculum on the home page](put-curriculum-on-home-page.md):
+  where the design system was first named, on 2026-11-01, for the
+  look.
