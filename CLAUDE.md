@@ -220,6 +220,7 @@ Why each choice was made: `docs/board/cards/put-working-skeleton-live.md`.
 | `docs/board/backlog/`, `wip/`, `done/` | One symbolic link per card, showing its state: noticed and not started, being worked on, finished (in `done/` named after the day the work finished) |
 | `docs/board/sessions/` | One minute per working session |
 | `docs/accessibility/` | Reference transcript and record of every screen reader check |
+| `docs/research/` | Research notes gathered as material for an article, each with its sources and how far each was checked, linked from the article's card |
 | `docs/licences/third-party-usage.md` | Usage log for the CC BY-NC-SA `modularity` plugin, enabled in `.claude/settings.json` (required by the global licensing rule) |
 
 ## Memory

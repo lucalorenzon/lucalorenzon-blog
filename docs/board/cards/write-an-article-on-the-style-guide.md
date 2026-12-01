@@ -216,6 +216,13 @@ size of the site.
   watch it. Neither the page nor the principle separates a deferral
   to keep options open from a delay to protect the work in progress:
   that distinction is the author's own.
+- **Who tests the code** (asked by the user on 2026-11-30 and
+  2026-12-01): old sources on testing done by a team other than the
+  developers, how the practice moved to test-driven development, and
+  what James Coplien said on tests, gathered by the agent with their
+  sources and how far each was checked, in
+  [a research note](../../research/who-tests-the-code.md), for the
+  part of the article on the debate.
 - **Facts of the draft checked by the agent on 2026-11-30**, from the
   history of the repository and of the author's rules:
   - The page heading's limit is 50 graphemes
