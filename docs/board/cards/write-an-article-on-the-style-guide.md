@@ -272,6 +272,52 @@ size of the site.
     closing the curriculum card, it was written that at the third
     article the look is tied to a design system
     ([card](put-curriculum-on-home-page.md)).
+- **The draft reviewed on 2026-12-01**, after the author cut it
+  against the outline: Holt's measures and the stories of the single
+  pages are out, and the debate on tests and agents comes before the
+  proof. Checked by the agent that day:
+  - The two sources the draft cites exist and say what it says, read
+    by a sub-agent: Alberto Brandolini, "Code is still a side effect"
+    (blog.avanscoperta.it, 2026-08-27), which opens with "Software
+    development is a learning process, working code is a side
+    effect"; Matteo Vaccari, "Tests as data" (martinfowler.com,
+    2026-11-11), which proposes tables and a bespoke DSL read by a
+    test runner, and names Ward Cunningham's Fit.
+  - The browser tests' README is not what Vaccari proposes: its table
+    describes the tests, one row per test, and does not run them;
+    `readme.spec.ts` sees only its first column, so it shows a test
+    added or removed, not a test whose behaviour changed. The author
+    agreed that Vaccari's approach is the more correct one, and the
+    draft now says so.
+  - The proof names three constraints the build enforces: the colours
+    defined once in `src/style_guide/colours.rs`, the contrast of every
+    allowed pair computed in both schemes (five rules, eight pairs per
+    scheme; 7:1 for normal text, 4.5:1 for large text, 3:1 for lines
+    and frames), and no stylesheet written when a pair falls below its
+    threshold; the components' tests on the style guide's pages, not
+    on the articles, since 2026-11-16; `readme.spec.ts`, which fails
+    the build when a test has no row in the README.
+  - Holt: on 2026-11-10 the user asked the agent for its licence and
+    maturity only; the judgement of its value for this site was the
+    author's own, made reading Holt's code, and led to the style guide
+    of our own ([card](build-a-design-system.md)). The draft names
+    both, which holds.
+  - The scene of Star Trek, corrected from the agent's memory and not
+    checked at a source: Star Trek IV, Scotty talks into the mouse, is
+    told to use the keyboard and answers "How quaint".
+- **The author's choices on 2026-12-01:** the third "procedi" stays
+  without its days (6 and 7 November), since saying them would lengthen
+  the text for a detail; the quotation of ADR-004 stays in English in
+  the Italian text too; "style guide" is written so everywhere; the
+  optional suggestions (the day 16 November, half a sentence on the
+  advantage of a style guide of our own, a new title for the section
+  on the author's past) are left out.
+- **The Italian text corrected by the agent on 2026-12-01**, at the
+  user's request: spelling, accents, punctuation, quotation marks as
+  « », and the few sentences whose sense needed it, keeping the
+  author's voice and leaving the quotations of the agent and of
+  ADR-004 as they are. The user looked at the changes and found them
+  about right. The translation into English comes next.
 - **A related debate** (raised by the user on 2026-11-28): an article
   by Matteo Vaccari,
   [Tests as data](https://martinfowler.com/articles/tests-as-data.html)
