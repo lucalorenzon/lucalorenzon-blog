@@ -119,9 +119,11 @@ size of the site.
   author. The outline of 2026-11-22 stays the base: it plans the
   material and an order, it is not the article's thesis (said by the
   user, when the agent proposed to record a change of thesis).
+  Revised by the user on 2026-12-02: see "The article rethought for
+  the site's readers" below.
 - **A structure in the parts of classical rhetoric**, worked out with
   the agent on 2026-11-28 at the user's request, as a guide for the
-  author's rewriting:
+  author's rewriting; left with the angle on 2026-12-02:
   - *opening:* a style guide for a blog looks excessive; the prompt
     that would have given a blog in minutes, and nothing learned;
   - *thesis:* an agent writes code in your name, a lot of it, so
@@ -339,7 +341,56 @@ size of the site.
   second still from the agent's memory; Guzzanti's line and the Roman
   *lodiciatu'sorella* stay in Italian, in italics, with a short English
   gloss; "procedi" becomes "go ahead", with the Italian word given
-  once. The author reviews the translation before it is published.
+  once. In review the author also chose "make decisions" over "take
+  decisions", and kept "kind" for the kinds of "go ahead". The
+  translation was superseded the same day by the rewriting below.
+- **The article rethought for the site's readers** (decided by the user
+  on 2026-12-02). Read in turn as a senior UX designer and as a
+  developer of AI agents, at the user's request, the draft fell short
+  of both: the designer found a title that promised design and an
+  article about tests and pipelines; the agent developer found an
+  honest account with no experiments, no measures and no rules to
+  reuse. The user judged the result poor, beyond its title: the
+  agentic process is not presentable without experiments that were
+  not made, nor with the code as it is today, and the article spoke
+  to a trade that is not the site's audience. What was decided:
+  - *the reader* is the one the card was opened for, who enters the
+    style guide through the article; as
+    [ADR-007](../../adr/ADR-007-the-site-in-two-languages-behind-a-switch.md)
+    says, a person deciding whether to engage the author, not a
+    designer by trade;
+  - *the aim:* that reader finds the article not trivial, and sees the
+    value the author adds: the arguments and reasoning, the points of
+    attention, the care for detail;
+  - *the structure:* the origin in one paragraph only (the tests tied
+    to the articles, the need for a place where each component is
+    tried on its own, and that the site is built with an AI agent,
+    which is said for fairness even if evident), then two or three
+    stories of the style guide's pages, each from the problem to the
+    detail, with its link; the user expects one paragraph to be tight;
+  - *the stance:* not a design expert but a Product Engineer, who
+    makes product decisions without a designer at hand, with a method,
+    a reason for each and a build that enforces them; the text says
+    what a designer brings that the author does not, as the author put
+    it that day: a UX colleague builds a whole talk on one colour, on
+    its meaning across cultures and on stories of accessibility;
+  - *the title:* "Il design fin dove arriva un ingegnere", in English
+    "Design as far as an engineer can take it" (40 graphemes), chosen
+    among fourteen proposals so that designers do not read it as a
+    claim to do without them;
+  - *the description:* "Non sono un designer, ma questo sito aveva
+    bisogno di decisioni di design. Il metodo che ho seguito, la
+    ragione di ogni scelta e la build che le mantiene.", in English "I
+    am not a designer, yet this site needed design decisions. The
+    method I used, the reason behind each choice, and the build that
+    keeps them." (140 characters);
+  - *the material on the agent* (the five meanings of "go ahead", time
+    and effort as the limit, the debate with Vaccari and the
+    colleague) leaves this article, and stays in this card for the
+    later articles on tests and on the development cycle with agents.
+
+  The author rewrites the article in Italian; the draft stays on disk
+  as material, not in the repository.
 - **A related debate** (raised by the user on 2026-11-28): an article
   by Matteo Vaccari,
   [Tests as data](https://martinfowler.com/articles/tests-as-data.html)
@@ -384,6 +435,9 @@ when it was taken into work; there may be more.
   "what the style guide is": it brings the argument back from the
   agents to the style guide. The section has its heading in the
   draft and is still to be written.
+  Revised by the user on 2026-12-02: the debate leaves this article,
+  with the rest of the material on the agent (see "The article
+  rethought for the site's readers").
 - **Whether the author's labels of the chronology match the records.**
   Came up on 2026-11-29. In the draft the meanings of "procedi" have
   become five levels (the fifth: tired, only a sample checked, "go
@@ -405,6 +459,9 @@ when it was taken into work; there may be more.
   between people and machines, with a scene from Star Trek, and
   promises an article of its own on it. The author wants to verify
   the claim.
+  No longer for this article since 2026-12-02, when the part on time
+  and effort left it; the question stays for the article of its own
+  the draft promised.
 - **Whether "spec driven development does not work" contradicts the
   site's own method.** Came up on 2026-11-30: the author holds that
   an initial presumption of knowing enough is why spec driven
@@ -427,6 +484,28 @@ when it was taken into work; there may be more.
   `content/` and `src/`, or teaching the test that a `.it.md` file
   waits for its Italian page, which weakens its guard. To be decided
   before the article is published.
+- **Who the article is for, and what it should leave them with.** Came
+  up on 2026-12-02, when the user judged the draft poor beyond its
+  title.
+
+  **Answered by the user on 2026-12-02.** The readers who enter the
+  style guide through it: people deciding whether to engage the
+  author. They should find it not trivial, and see the value the
+  author adds (see "The article rethought for the site's readers").
+- **Whether the article says that the site is built with an AI
+  agent.** Left to the author by the outline of 2026-11-22, said yes
+  with the angle of 2026-11-28, asked again on 2026-12-02 when that
+  angle fell.
+
+  **Answered by the user on 2026-12-02.** Yes, for fairness, even if
+  it is evident: in the paragraph on the origin.
+- **Which two or three stories of the style guide's pages the article
+  tells.** Came up on 2026-12-02. The candidates are those of point 5
+  of the outline of 2026-11-22: the colours defined once, with their
+  contrast checked by the build; the code font Chromium on Linux drew
+  narrower than assumed, guarded by cases at the limit; the table
+  turning into a record viewer; the text growing from 18 to 20 pixels
+  between 320 and 1366 instead of a breakpoint.
 
 ## References
 

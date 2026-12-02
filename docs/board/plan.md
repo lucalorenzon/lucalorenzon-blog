@@ -16,9 +16,9 @@ live since 2026-10-26
 
 - [Write an article on the style guide](cards/write-an-article-on-the-style-guide.md),
   the readers' way into it: the author writes it in Italian, the
-  agent corrects and translates it, then it is published. The Italian
-  text is corrected (2026-12-01) and translated into English
-  (2026-12-02); the author's review of the translation comes next.
+  agent corrects and translates it, then it is published. Rethought
+  on 2026-12-02 for the site's readers, under the title "Design as far
+  as an engineer can take it": the author rewrites it in Italian.
 
 The last round closed with version 0.12.0, published on 2026-11-22:
 the style guide
