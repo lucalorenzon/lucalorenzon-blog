@@ -318,6 +318,28 @@ size of the site.
   author's voice and leaving the quotations of the agent and of
   ADR-004 as they are. The user looked at the changes and found them
   about right. The translation into English comes next.
+- **Translated into English by the agent on 2026-12-02**, at the
+  user's request, keeping the author's voice and sections. The English
+  text takes the name `content/articles/a-style-guide-guardrail.md`;
+  the Italian one becomes `content/articles/a-style-guide-guardrail.it.md`
+  (the user's choice that day, of two the agent proposed), a name that
+  ties the two versions and leaves the Italian pages' final place to
+  the card on the two languages
+  ([card](set-up-the-site-in-two-languages.md)). Neither is in the
+  repository yet: a unit test (`src/sitemap.rs`) requires every
+  Markdown file in `content/` and `src/` to be the source of exactly
+  one page of the sitemap, so a text not yet published stops the
+  build. The agent had proposed the two names without checking it.
+  The English text enters the repository with its publication; where
+  the Italian one waits is a question below. The author's first
+  change in review, the same day and in both texts: the sentence on
+  having seen the web being born is out, as too haughty. In the
+  translation: the quotation of ADR-004 stays as it is; the lines of
+  Interstellar and Star Trek are given in their original English, the
+  second still from the agent's memory; Guzzanti's line and the Roman
+  *lodiciatu'sorella* stay in Italian, in italics, with a short English
+  gloss; "procedi" becomes "go ahead", with the Italian word given
+  once. The author reviews the translation before it is published.
 - **A related debate** (raised by the user on 2026-11-28): an article
   by Matteo Vaccari,
   [Tests as data](https://martinfowler.com/articles/tests-as-data.html)
@@ -398,6 +420,13 @@ when it was taken into work; there may be more.
   cycle with agents, to keep this one on topic. The agent suggested
   that, if the article uses the phrase, half a sentence say what it
   means.
+- **Where the Italian text waits until the site has two languages.**
+  Came up on 2026-12-02: it cannot sit in `content/` unpublished, since
+  the sitemap's unit test requires every Markdown file there to be
+  the source of a page. Two ways are known: a folder outside
+  `content/` and `src/`, or teaching the test that a `.it.md` file
+  waits for its Italian page, which weakens its guard. To be decided
+  before the article is published.
 
 ## References
 
