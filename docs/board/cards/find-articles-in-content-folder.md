@@ -65,6 +65,19 @@ The ones known when the card was written; there may be more.
   article gone and a new one.
 - What the build does with a file in `content/articles/` that is not an
   article, or a folder with no articles at all.
+
+  **Answered in part by the user on 2026-12-04.** A folder that is
+  empty or missing is an error, and the build stops, on the author's
+  machine too. The agent noted that the two rules for a wrong article
+  (skipped on the author's machine, a stop in the pipeline) keep the
+  rest of the site visible while an article is written, which an empty
+  folder does not need. Why it is an error: once the build takes the
+  latest state of the public repository, a wrong publication could
+  empty the folder, and a site with no articles would be built and
+  published with nothing to tell. A `.md` file with a wrong front
+  matter keeps the rule of the
+  [front matter's card](read-article-fields-from-front-matter.md).
+  A file that is not a `.md` is still to be answered.
 - Whether only the articles are found this way, or the other pages
   too.
 
