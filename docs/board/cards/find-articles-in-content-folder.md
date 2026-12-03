@@ -60,6 +60,19 @@ The ones known when the card was written; there may be more.
 - Whether only the articles are found this way, or the other pages
   too.
 
+  **Answered by the user on 2026-12-04.** The articles only. Moving
+  the other pages (the curriculum, the information pages, the style
+  guide's texts) is the card
+  [take the other pages' text from their sources](take-the-other-pages-text-from-their-sources.md),
+  in the plan's Later; no new card is needed.
+- **Where the build learns the articles' folder.** Came up on
+  2026-12-04: after the card on the content's sources, the articles
+  will not be in `content/articles/` but where a step of the build puts
+  them. The agent's reading, not agreed yet: the build receives the
+  folder from outside, as it already receives the dates' file
+  (`CONTENT_DATES_FILE`), instead of `content/articles/` written in the
+  code.
+
 ## References
 
 - [Add a sitemap](add-sitemap.md): where the user described the model
@@ -70,3 +83,5 @@ The ones known when the card was written; there may be more.
   the decision kept apart from this one.
 - [Take the site's content from several repositories](take-content-from-several-repositories.md):
   the card that waits for this one.
+- [Take the other pages' text from their sources](take-the-other-pages-text-from-their-sources.md):
+  the other pages, left out of this card.
