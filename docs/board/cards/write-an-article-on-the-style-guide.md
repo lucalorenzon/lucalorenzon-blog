@@ -1,7 +1,8 @@
 # Write an article on the style guide
 
 - **Created:** 2026-11-10
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-03
 
 ## Why
 
@@ -222,9 +223,11 @@ size of the site.
   2026-12-01): old sources on testing done by a team other than the
   developers, how the practice moved to test-driven development, and
   what James Coplien said on tests, gathered by the agent with their
-  sources and how far each was checked, in
-  [a research note](../../research/who-tests-the-code.md), for the
-  part of the article on the debate.
+  sources and how far each was checked, in a research note, for the
+  part of the article on the debate. Written in this repository as
+  `docs/research/who-tests-the-code.md`, it moved on 2026-12-03 to the
+  private repository of the articles, `lucalorenzon-blog-content`, as
+  `research/who-tests-the-code.md` (see "Recap").
 - **Facts of the draft checked by the agent on 2026-11-30**, from the
   history of the repository and of the author's rules:
   - The page heading's limit is 50 graphemes
@@ -453,15 +456,6 @@ when it was taken into work; there may be more.
   story after the fact. The facts the article states were checked
   instead; the results are in "What is known", facts of the draft
   checked on 2026-11-30.
-- **Whether the claim on the interface between people and machines
-  holds.** Came up on 2026-11-29. The part on time and effort has
-  grown: it says that language models are changing the interface
-  between people and machines, with a scene from Star Trek, and
-  promises an article of its own on it. The author wants to verify
-  the claim.
-  No longer for this article since 2026-12-02, when the part on time
-  and effort left it; the question stays for the article of its own
-  the draft promised.
 - **Whether "spec driven development does not work" contradicts the
   site's own method.** Came up on 2026-11-30: the author holds that
   an initial presumption of knowing enough is why spec driven
@@ -484,6 +478,13 @@ when it was taken into work; there may be more.
   `content/` and `src/`, or teaching the test that a `.it.md` file
   waits for its Italian page, which weakens its guard. To be decided
   before the article is published.
+
+  **Answered by the user on 2026-12-03.** In neither: the articles'
+  writing leaves this repository. The drafts, Italian and English,
+  wait in the private repository `lucalorenzon-blog-content`, and the
+  site's build will read the published articles from a public
+  repository of their own
+  ([card](take-content-from-several-repositories.md)).
 - **Who the article is for, and what it should leave them with.** Came
   up on 2026-12-02, when the user judged the draft poor beyond its
   title.
@@ -499,13 +500,60 @@ when it was taken into work; there may be more.
 
   **Answered by the user on 2026-12-02.** Yes, for fairness, even if
   it is evident: in the paragraph on the origin.
-- **Which two or three stories of the style guide's pages the article
-  tells.** Came up on 2026-12-02. The candidates are those of point 5
-  of the outline of 2026-11-22: the colours defined once, with their
-  contrast checked by the build; the code font Chromium on Linux drew
-  narrower than assumed, guarded by cases at the limit; the table
-  turning into a record viewer; the text growing from 18 to 20 pixels
-  between 320 and 1366 instead of a breakpoint.
+## Recap
+
+The article was not finished: the card was closed on 2026-12-03, cut
+by the user's decision to take the writing of the articles out of this
+repository, so that the drafts no longer sit uncommitted in its working
+copy and its sessions deal with the site only
+([card](take-content-from-several-repositories.md)).
+
+What was done while the card was in work, from 2026-11-22 to
+2026-12-02:
+
+- the outline agreed, `75a59f2`;
+- the angle chosen and the facts of the tests' story checked,
+  `0cc15af`, `ffba8cd`;
+- the research note on who tests the code, `96e1c4e`;
+- the author's Italian draft reviewed and corrected, `20a65c2`;
+- the draft translated into English, `e8f012b`;
+- the article rethought for the site's readers, with a new title and
+  description, `533ff11`.
+
+The drafts were never committed here. On 2026-12-03 they moved, with
+the research note, to the private repository `lucalorenzon-blog-content`
+(its commit `47e98d8`): `drafts/a-style-guide-guardrail.it.md`,
+`drafts/a-style-guide-guardrail.md` and the research note in
+`research/`. The research note left this repository in the same
+commit that closed this card.
+
+## Cautions
+
+- The private repository cannot be read by whoever reads this one: the
+  drafts and the research note are named here, but not reachable from
+  here. The decisions on the article stay in this card.
+- The material on the agent that left the article on 2026-12-02 (the
+  meanings of "go ahead", time and effort as the limit, the debate on
+  tests as data) is recorded in this card only; the card that goes on
+  in the private repository points back here for it.
+
+## What it leaves
+
+- **The rewriting of the article** in Italian, its correction and its
+  translation: the card `docs/board/cards/rewrite-the-style-guide-article.md`
+  of the private repository `lucalorenzon-blog-content`, with the
+  question still open here, which two or three stories of the style
+  guide's pages the article tells (candidates: the colours defined
+  once, with their contrast checked by the build; the code font
+  Chromium on Linux drew narrower than assumed, guarded by cases at the
+  limit; the table turning into a record viewer; the text growing from
+  18 to 20 pixels between 320 and 1366 instead of a breakpoint).
+- **Its publication:** through the path built by the card
+  [take the site's content from several repositories](take-content-from-several-repositories.md).
+- **Whether the claim on the interface between people and machines
+  holds** (came up on 2026-11-29, out of this article since
+  2026-12-02): a question for the article of its own the draft
+  promised; no card yet.
 
 ## References
 
@@ -515,6 +563,9 @@ when it was taken into work; there may be more.
   style guide, not built yet.
 - [Try a breakpoint declaration on the text column](try-a-breakpoint-declaration-on-the-text-column.md):
   the spike that replaced the breakpoints' page.
+- [Take the site's content from several repositories](take-content-from-several-repositories.md):
+  where the writing of the articles went, and how this article will be
+  published.
 - [Find the articles in the content folder](find-articles-in-content-folder.md):
   how adding an article could need no change of the code.
 - [Set up the site in two languages, switched off](set-up-the-site-in-two-languages.md):

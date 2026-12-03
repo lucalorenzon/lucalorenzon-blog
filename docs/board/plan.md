@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -14,11 +14,16 @@ live since 2026-10-26
 
 ## Now
 
-- [Write an article on the style guide](cards/write-an-article-on-the-style-guide.md),
-  the readers' way into it: the author writes it in Italian, the
-  agent corrects and translates it, then it is published. Rethought
-  on 2026-12-02 for the site's readers, under the title "Design as far
-  as an engineer can take it": the author rewrites it in Italian.
+- [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
+  for the articles: the build reads them from a public repository of
+  their own, written only by a workflow of the private repository
+  `lucalorenzon-blog-content`, where the articles are written. The
+  drafts are already there; next comes the public repository with one
+  article, then the build that reads it.
+
+The article on the style guide is rewritten in the private repository;
+its card here was closed as cut
+([card](cards/write-an-article-on-the-style-guide.md)).
 
 The last round closed with version 0.12.0, published on 2026-11-22:
 the style guide
@@ -154,8 +159,8 @@ brought is in its card and in `CHANGELOG.md`.
   with the rules for long titles already agreed.
 - [Place the 1985 photo](cards/place-1985-photo.md), not on the home
   page.
-- [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
-  once copying the curriculum and the articles by hand stops scaling.
+- [Take the other pages' text from their sources](cards/take-the-other-pages-text-from-their-sources.md),
+  the curriculum first, once copying it by hand stops scaling.
 - [Check periodically that the published text matches its Markdown](cards/check-published-text-against-markdown.md),
   so a section lost while a page is composed does not go unnoticed,
   now that the tests no longer write the section titles.

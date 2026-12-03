@@ -1,0 +1,1 @@
+../cards/take-the-other-pages-text-from-their-sources.md
