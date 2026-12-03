@@ -18,8 +18,9 @@ live since 2026-10-26
   for the articles: the build reads them from a public repository of
   their own, written only by a workflow of the private repository
   `lucalorenzon-blog-content`, where the articles are written. The
-  drafts are already there; next comes the public repository with one
-  article, then the build that reads it.
+  drafts are there, and the public repository `blog-published-content`
+  is live with one article; next, this build reads the articles from
+  it.
 
 The article on the style guide is rewritten in the private repository;
 its card here was closed as cut
