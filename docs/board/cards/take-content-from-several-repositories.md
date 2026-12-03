@@ -55,13 +55,13 @@ site and its publication only.
   is by the workflow, apart from the drafts' folder, which it never
   touches.
 - **The one secret this brings:** the private workflow needs a
-  credential that can write to the public repository. The narrowest
-  known to the agent is a deploy key with write access, valid for that
-  repository only, kept as a secret of the private repository, with a
-  ruleset on the public repository's main branch that lets only that
-  key through. The project already uses rulesets for its version tags
-  ([card](separate-build-from-deploy.md)). Whether a deploy key can be
-  a ruleset's only bypass is not checked yet.
+  credential that can write to the public repository. First proposed by
+  the agent: a deploy key with write access, kept as a secret of the
+  private repository, with a ruleset on the public repository's main
+  branch that lets only that key through. The project already uses
+  rulesets for its version tags
+  ([card](separate-build-from-deploy.md)). Replaced on 2026-12-03 by a
+  GitHub App of the user's own (see "Questions to answer").
 - **Publishing an article takes two steps:** the private workflow
   brings it to the public repository; then, here, the version of the
   articles the build reads is moved, and a version tag publishes it. So
@@ -90,6 +90,46 @@ site and its publication only.
 - **The first step, done on 2026-12-03:** the drafts and the research
   note moved to the private repository, whose README was rewritten
   (its commit `47e98d8`); here, nothing is left outside git.
+- **The second step, done on 2026-12-03: the way to the public
+  repository, with one article.**
+  - The public repository `lucalorenzon/blog-published-content` was
+    created empty by the agent, with no commit by hand.
+  - The GitHub App `lucalorenzon-blog-publisher` was created by the
+    user, with permission to write contents only, installed on the
+    public repository only, without webhook; its private key is the
+    secret `PUBLISHER_APP_PRIVATE_KEY` of the private repository, its
+    client identifier the variable `PUBLISHER_APP_CLIENT_ID`.
+  - Two rulesets on the public repository, one for every branch and
+    one for every tag, refuse every creation, update, deletion and
+    forced push except the App's. The agent chose every branch and
+    every tag rather than the main branch only, so that nobody can
+    open another branch by hand either.
+  - In the private repository (its commit `9550d41`): the folder
+    `published/` with the public README, the MIT-0 licence and the
+    article After Save Event; `scripts/publish.sh`, which makes a clone
+    of the public repository identical to `published/` and commits;
+    its offline test `scripts/test_publish.sh`, run by the workflow
+    before every publication; the workflow
+    `.github/workflows/publish.yml`. Written by a sub-agent on Sonnet,
+    reviewed by the agent.
+  - The first run published `9f5ff8d` in the public repository: the
+    user as author, the App's bot as committer, the message
+    "Publish from lucalorenzon-blog-content@9550d41", the content
+    identical to `published/`.
+- **Where the acceptance tests stand after the second step**
+  (checked by the agent on 2026-12-03):
+  - test 1 holds for an added file, on the real repositories; a
+    changed and a removed file are checked by the script's offline
+    test only, and wait for the first real change of `published/`;
+  - test 2 holds;
+  - test 3 is not checked yet: it waits for the first push to the
+    private repository that does not touch `published/`;
+  - test 4 holds: a push by the user to the empty repository was
+    refused (creations restricted), and after the first publication a
+    push to `main` (updates restricted) and the creation of another
+    branch were refused too;
+  - test 5 holds: both rulesets, read back from GitHub, name the App
+    as their only bypass.
 
 ## Questions to answer
 
@@ -113,10 +153,45 @@ when it was taken into work; there may be more.
   **Moved by the user on 2026-11-07** to a card of its own,
   [give the home page a date in the sitemap](date-the-home-page-in-the-sitemap.md).
 - **What the public repository is called.**
+
+  **Answered by the user on 2026-12-03.**
+  `lucalorenzon/blog-published-content`, created empty that day.
 - **When the private workflow runs:** at every push to its main branch
   that touches the published folder, or only when the author starts it.
+
+  **Answered by the user on 2026-12-03.** At every push to the main
+  branch that touches `published/`: the commit is the act of
+  publishing to the public repository; the site still shows it only
+  after a version of its own.
 - **Whether a deploy key can be the only bypass** of the public
   repository's ruleset, so that the owner is blocked too.
+
+  **Checked by the agent on 2026-12-03,** in GitHub's documentation of
+  the rulesets' programming interface: a ruleset accepts deploy keys
+  as a bypass, but all the repository's deploy keys together, not one
+  named key; and the owner, blocked by the rule, can still change or
+  switch off the rule itself, which no setting prevents.
+- **Whether the credential can rotate by itself.** Came up on
+  2026-12-03, asked by the user. GitHub gives a workflow no token for
+  another repository. Two ways were known to the agent: a GitHub App
+  of the user's own, whose workflow asks at each run for a token that
+  lasts one hour, with the App's private key as the only stored secret;
+  or Octo STS, a service by Chainguard that exchanges the workflow's
+  identity signed by GitHub for a token of one hour, with no stored
+  secret, but with a third party's App allowed to write, and a first
+  commit by hand for its policy file.
+
+  **Answered by the user on 2026-12-03.** A GitHub App of the user's
+  own, installed on the public repository only, with permission to
+  write its contents; the ruleset names that App as its only bypass.
+- **Who is the author of the commits in the public repository.** Came
+  up on 2026-12-03: the workflow commits as the App, while the user is
+  the only author of every commit, and the private commits' messages
+  may speak of drafts.
+
+  **Answered by the user on 2026-12-03.** The user is the author, the
+  App the committer. The message, chosen by the agent, names only the
+  private commit it comes from, by its short hash.
 - **What dates the two articles already published keep** in the
   sitemap once they move.
 
@@ -124,6 +199,37 @@ when it was taken into work; there may be more.
 
 - The private repository `lucalorenzon-blog-content`, where the
   workflow that writes to the public repository lives.
+
+## Acceptance tests
+
+Agreed with the user on 2026-12-03, for the whole card.
+
+The way to the public repository:
+
+1. A push to the private repository's main branch that touches
+   `published/` makes the main branch of `blog-published-content`
+   identical to `published/`: files added, changed and removed.
+2. In that public commit the user is the author, the App the
+   committer, and the message names only the short hash of the private
+   commit.
+3. A push that does not touch `published/` starts no publication.
+4. A push by hand of the user to the public repository's main branch
+   is refused by GitHub.
+5. The public repository's ruleset has the App as its only bypass.
+
+The build that reads the articles:
+
+6. This repository's build takes the articles from
+   `blog-published-content`, at a version fixed in this repository,
+   locally and in the pipeline, without credentials.
+7. The site built this way has the same pages as the one built from
+   `content/articles/`, except the sitemap's dates, which depend on the
+   answer to the question on the two articles already published.
+8. The articles' dates in the sitemap come from the history of
+   `blog-published-content`.
+9. Moving the fixed version and tagging publishes the article; the
+   site published is always the one tested.
+10. `content/articles/` no longer exists in this repository.
 
 ## What it leaves
 
