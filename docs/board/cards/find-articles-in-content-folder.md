@@ -77,7 +77,14 @@ The ones known when the card was written; there may be more.
   published with nothing to tell. A `.md` file with a wrong front
   matter keeps the rule of the
   [front matter's card](read-article-fields-from-front-matter.md).
-  A file that is not a `.md` is still to be answered.
+
+  **Answered by the user on 2026-12-04.** A file that is not a `.md`
+  is reported with a warning, and the build goes on: by mistake it may
+  be a misspelt article, but one day it may be an article's own file,
+  such as an image. Articles with files of their own, an article
+  becoming a folder, are the card
+  [make an article a folder with its own files](make-an-article-a-folder-with-its-own-files.md),
+  kept out of this one.
 - Whether only the articles are found this way, or the other pages
   too.
 
@@ -106,3 +113,5 @@ The ones known when the card was written; there may be more.
   the card that waits for this one.
 - [Take the other pages' text from their sources](take-the-other-pages-text-from-their-sources.md):
   the other pages, left out of this card.
+- [Make an article a folder with its own files](make-an-article-a-folder-with-its-own-files.md):
+  the files of an article, left out of this card.

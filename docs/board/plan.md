@@ -39,6 +39,9 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
+- [Make an article a folder with its own files](cards/make-an-article-a-folder-with-its-own-files.md),
+  such as its images: an article without even one image is hard to
+  read.
 - The site in English and Italian, gradually, for the author's clients
   in Italy
   ([ADR-007](../adr/ADR-007-the-site-in-two-languages-behind-a-switch.md)):
