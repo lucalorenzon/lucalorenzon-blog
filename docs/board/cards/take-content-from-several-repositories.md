@@ -67,6 +67,11 @@ site and its publication only.
   articles the build reads is moved, and a version tag publishes it. So
   the site still never publishes what was not tested. Linking the two
   steps automatically may come later.
+
+  **Changed by the user on 2026-12-03:** the build takes the latest
+  state of the public repository, not a version fixed here (see
+  "Questions to answer"). How a new article then reaches the site is
+  a question again, and acceptance tests 6 and 9 are to be revised.
 - **What the build assumes today, which the move breaks** (checked by the agent
   on 2026-12-03):
   - `ARTICLE_FILES` in `src/article_page.rs` lists the articles and
@@ -144,6 +149,54 @@ when it was taken into work; there may be more.
   the source is a public repository, so no credentials. A git
   submodule or a reference written in a file, read by the build,
   is still to be chosen.
+
+  **Answered by the user on 2026-12-03.** Neither: a step of the
+  build fetches the articles, locally and in the pipeline, and builds
+  their pages and the sitemap from them; the articles are not seen in
+  this repository's working copy. The site should not depend on which
+  articles it shows.
+- **Whether the build takes a version fixed here or the latest state
+  of the public repository.** Came up on 2026-12-03: "fetch the changes
+  from the remote" could mean either. A fixed version is what
+  acceptance tests 6 and 9 say, and keeps two builds of the same
+  commit identical; the latest state makes the site independent of
+  its articles, but a rebuild at deploy time could publish an article
+  no test saw.
+
+  **Answered by the user on 2026-12-03.** The latest state: the public
+  repository is the source of the published articles, and keeping a
+  second control here makes no sense.
+- **Where the technical checks of an article run.** Came up on
+  2026-12-04: the user said every check on the content happens before
+  an article reaches the public repository. The agent checked the
+  private workflow: it tests its own publication script only and copies
+  `published/` as it is. The editorial review is the author's, in the
+  private repository; the rules that make an article fit the site
+  (front matter fields, no HTML in the Markdown, the heading's length,
+  the browser, axe and Lighthouse checks of its page) live only here.
+
+  **Answered by the user on 2026-12-04.** In both places. Here,
+  because to the site an article is an external source, which must
+  meet the site's domain rules to be accepted. And in the private
+  repository, when an article passes from draft to published, for the
+  earliest feedback. The rules stay written once, here: the private
+  side uses this site's checks, not a copy of them, since a copy would
+  drift.
+- **How complete the early check in the private repository is.** The
+  article's rules are checked in seconds without building anything;
+  the checks of its page need the whole site built (Rust, Tailwind, the
+  browser), in minutes.
+
+  **Answered by the user on 2026-12-04.** The fast check of the
+  article's rules only. The checks of the page run here.
+- **How a new article reaches the published site**, now that the build
+  takes the latest state and no version is moved here. Came up on
+  2026-12-04.
+- **Whether the list of articles written in the code** (`ARTICLE_FILES`
+  in `src/article_page.rs`) leaves within this card, since while it
+  stays, every new article needs a change of code here: the card
+  [find the articles in the content folder](find-articles-in-content-folder.md)
+  holds that work today. Came up on 2026-12-03.
 - **Who cleans a source of personal data before it is published:** the
   source repository, or this build?
 - **How the site tells which version of each source it shows.**
