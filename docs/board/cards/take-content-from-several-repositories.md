@@ -195,6 +195,25 @@ when it was taken into work; there may be more.
 - **What dates the two articles already published keep** in the
   sitemap once they move.
 
+  **Answered by the user on 2026-12-03.** The date of their first
+  commit in `blog-published-content`, with no special case: the
+  sitemap announces, once, a change their text did not have (on
+  2026-12-03 both still have 2026-11-08, from this repository's
+  history). Articles written from now on are born in the public
+  repository and do not have the jump.
+- **Whether the sitemap's date of an article comes from git or from
+  its front matter.** Came up on 2026-12-03, asked by the user. The
+  front matter's `date` is the day the article first came out, which
+  the reader sees; the sitemap wants the day of the last significant
+  change, which the [sitemap's card](add-sitemap.md) chose to compute
+  from git, so that nobody has to remember to update it. A front
+  matter would need a second date, kept by hand at each significant
+  correction.
+
+  **Answered by the user on 2026-12-03.** From git, the history of
+  `blog-published-content`, as acceptance test 8 says: the tool, not
+  the author, tells when a change is significant.
+
 ## Dependencies
 
 - The private repository `lucalorenzon-blog-content`, where the
@@ -253,3 +272,5 @@ The build that reads the articles:
   live in a separate repository.
 - [Take the other pages' text from their sources](take-the-other-pages-text-from-their-sources.md):
   what the cut took out of this card.
+- [Add a sitemap](add-sitemap.md): why the sitemap's dates come from
+  git, and the step that gathers them.
