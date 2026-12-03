@@ -110,6 +110,28 @@ The ones known when the card was written; there may be more.
   file is a warning on the author's machine, a missing articles'
   folder stops the build everywhere.
 
+## Acceptance tests
+
+Agreed with the user on 2026-12-04, for the whole card, done as one
+slice.
+
+1. The site built has the same pages and the same sitemap as before,
+   and no list of articles is written in the code.
+2. A valid `.md` file added to the folder gives its page at
+   `articles/<name>.html` and its sitemap entry, with no change of
+   code.
+3. When the variable is not set, the build stops and names the
+   variable, everywhere.
+4. When the folder does not exist or holds no `.md` file, the build
+   stops and names the folder, everywhere. A folder holding only files
+   that are not `.md` counts as empty.
+5. A file or a subfolder that is not a `.md` is reported with a warning
+   naming it, and the build goes on with the same pages. A subfolder,
+   which may one day be an article made a folder, gets the same warning
+   as a file.
+6. A `.md` with a wrong front matter keeps its rule: skipped with a
+   warning on the author's machine, a stop in the pipeline.
+
 ## References
 
 - [Add a sitemap](add-sitemap.md): where the user described the model

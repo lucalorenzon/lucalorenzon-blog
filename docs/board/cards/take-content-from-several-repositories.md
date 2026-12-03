@@ -93,6 +93,13 @@ site and its publication only.
     file under `content/` and `src/` to be the source of exactly one
     page, except `content/README.md` and `content/LICENSE-MIT-0`, a
     list written twice, there and in the dates step.
+  - Several unit tests run on the real articles (`real_articles()`
+    in `src/article_page.rs`, used by the home page's and the
+    `robots.txt`'s tests too); once the articles leave this
+    repository they need test articles of their own. Noted by the
+    agent on 2026-12-04, while the card
+    [find the articles in the content folder](find-articles-in-content-folder.md)
+    was cut, which keeps reading the real ones from `content/articles/`.
   - The workflows check out this repository seven times, four in
     `build.yml` and three in `deploy.yml`; each one that builds or
     tests the site would need the articles too.
