@@ -1,7 +1,8 @@
 # Find the articles in the content folder
 
 - **Created:** 2026-11-08
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-04
 
 ## Why
 
@@ -132,6 +133,69 @@ slice.
 6. A `.md` with a wrong front matter keeps its rule: skipped with a
    warning on the author's machine, a stop in the pipeline.
 
+## Recap
+
+Done in one slice, commit `563d138`: the code written by a sub-agent on
+Claude Sonnet 5.5, reviewed by the agent, who ran every check again.
+
+### What the build does now
+
+- `src/articles_folder.rs` reads the folder named by `ARTICLES_FOLDER`:
+  every `.md` file is an article, its page is
+  `articles/<name without .md>.html`, its source the folder as named
+  followed by the file's name, so with `content/articles` the sitemap's
+  dates are found as before. The entries are sorted by name, and no
+  subfolder is entered.
+- It stops the build, everywhere, when the variable is not set, the
+  folder does not exist, the path is not a folder, or the folder holds
+  no `.md` file; every other entry gets the warning "… is not a `.md`
+  file; it is left out of the site". The message for a path that is
+  not a folder was separated from the missing folder's during the
+  review.
+- `scripts/build-site.sh` sets `ARTICLES_FOLDER` to `content/articles`
+  when it is not set, and stops when it names no existing folder.
+- `ARTICLE_FILES` and its `include_str!` are gone; the unit tests read
+  the real articles from `content/articles/` through the same function
+  (`real_article_files()` in `src/article_page.rs`).
+
+### How the acceptance tests were checked
+
+1. The site was built before the change and after it: `diff -r` found
+   no difference, sitemap included. No article's name is left in the
+   code outside the tests.
+2. A unit test, and one build by hand on a folder with a third article:
+   its page and its sitemap entry were written.
+3. to 6. Unit tests on temporary folders, and one run of the built
+   program for each message.
+
+All the pipeline's checks passed on the agent's machine: formatting,
+Clippy, 446 unit tests, the build, the browser tests' types, 331
+browser tests (one skipped, as before).
+
+## Cautions
+
+- **The articles' addresses and sources are leaked** with `Box::leak`
+  in `ArticleFile::new`, because pages, sitemap and errors hold
+  `&'static str`. Accepted by the user on 2026-12-04 as temporary; the
+  card [separate the domain from the adapters](separate-the-domain-from-the-adapters.md)
+  records it, to be removed there. It would matter if the build ever
+  ran in a process that stays alive.
+- **A file's name is the public address:** renaming an article's file
+  changes its address, and a name with spaces or unusual characters
+  goes into the address as it is, until the card
+  [take the pages' addresses from a slug, with redirects](take-page-addresses-from-slug.md).
+- **A word in a comment of `src/` can change the stylesheet:** during
+  the work, "absolute path" in a comment added an `.absolute` rule. The
+  card [let Tailwind read only the presentation](let-tailwind-read-only-the-presentation.md)
+  records it.
+
+## What it leaves
+
+- **An article's own files,** such as its images: the card
+  [make an article a folder with its own files](make-an-article-a-folder-with-its-own-files.md).
+- **The leak above:** the card
+  [separate the domain from the adapters](separate-the-domain-from-the-adapters.md).
+
 ## References
 
 - [Add a sitemap](add-sitemap.md): where the user described the model
@@ -146,3 +210,7 @@ slice.
   the other pages, left out of this card.
 - [Make an article a folder with its own files](make-an-article-a-folder-with-its-own-files.md):
   the files of an article, left out of this card.
+- [Separate the domain from the adapters](separate-the-domain-from-the-adapters.md):
+  where the leaked strings are to be removed.
+- [Let Tailwind read only the presentation](let-tailwind-read-only-the-presentation.md):
+  the comment that added a rule to the stylesheet.
