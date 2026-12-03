@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -14,13 +14,16 @@ live since 2026-10-26
 
 ## Now
 
-- [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
-  for the articles: the build reads them from a public repository of
-  their own, written only by a workflow of the private repository
-  `lucalorenzon-blog-content`, where the articles are written. The
-  drafts are there, and the public repository `blog-published-content`
-  is live with one article; next, this build reads the articles from
-  it.
+- [Find the articles in the content folder](cards/find-articles-in-content-folder.md)
+  when the build runs, instead of a list of files wired into the code,
+  so the site does not depend on which articles it shows.
+- Right after it,
+  [take the site's content from several repositories](cards/take-content-from-several-repositories.md),
+  for the articles: a step of the build fetches the latest state of the
+  public repository `blog-published-content`, written only by a
+  workflow of the private repository `lucalorenzon-blog-content`, where
+  the articles are written. The drafts are there, and the public
+  repository is live with one article.
 
 The article on the style guide is rewritten in the private repository;
 its card here was closed as cut
@@ -100,8 +103,6 @@ brought is in its card and in `CHANGELOG.md`.
 - [Take the pages' addresses from a slug, with redirects](cards/take-page-addresses-from-slug.md),
   so an address can follow the marketing campaigns without breaking
   the old one.
-- [Find the articles in the content folder](cards/find-articles-in-content-folder.md)
-  when the build runs, instead of a list of files wired into the code.
 - [Check the pages' text in the build](cards/check-page-bodies-in-the-build.md):
   not empty, without HTML and without empty table headers, with the
   same rule as a wrong field, instead of HTML checked by unit tests

@@ -1,9 +1,7 @@
 # Find the articles in the content folder
 
-- **Opened:** 2026-11-08, by the user, while reviewing the code of the
-  card on the articles' front matter
-  ([card](read-article-fields-from-front-matter.md)).
-- **Status:** noticed, not started.
+- **Created:** 2026-11-08
+- **Status:** In work
 
 ## Why
 
@@ -21,8 +19,21 @@ build goes through every `.md` file under `content/`, reads its front
 matter and its date of last change, and writes both the page and its
 sitemap entry.
 
-## Known from the start
+Taken into work by the user on 2026-12-04, before the card
+[take the site's content from several repositories](take-content-from-several-repositories.md):
+that card's build takes the latest state of a public repository of
+the articles, so while the list stays in the code, a new article
+published there would not reach the site without a change of code
+here. The site should not depend on which articles it shows.
 
+## What is known
+
+- **How the card changed.** Opened on 2026-11-08 by the user, while
+  reviewing the code of the card on the articles' front matter
+  ([card](read-article-fields-from-front-matter.md)); in the plan's
+  Next. Taken into work on 2026-12-04, and translated into the current
+  format of cards that day: its old "Known from the start" is now
+  "What is known", its old "Questions" are now "Questions to answer".
 - **Kept apart from the slug,** by the user: finding the files and
   taking the address from a slug are two decisions
   ([card](take-page-addresses-from-slug.md)). Until that card, the
@@ -38,7 +49,9 @@ sitemap entry.
 - **The articles' rule for a missing or wrong field** applies to every
   file found ([card](read-article-fields-from-front-matter.md)).
 
-## Questions
+## Questions to answer
+
+The ones known when the card was written; there may be more.
 
 - Where the address comes from until the slug's card: the file's name,
   or something else.
@@ -46,3 +59,14 @@ sitemap entry.
   article, or a folder with no articles at all.
 - Whether only the articles are found this way, or the other pages
   too.
+
+## References
+
+- [Add a sitemap](add-sitemap.md): where the user described the model
+  this card is a step towards.
+- [Read the articles' title, description and date from the front matter](read-article-fields-from-front-matter.md):
+  where this card was opened, and the rule for a wrong field.
+- [Take the pages' addresses from a slug, with redirects](take-page-addresses-from-slug.md):
+  the decision kept apart from this one.
+- [Take the site's content from several repositories](take-content-from-several-repositories.md):
+  the card that waits for this one.

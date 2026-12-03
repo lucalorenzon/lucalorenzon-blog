@@ -1,7 +1,7 @@
 # Take the site's content from several repositories
 
 - **Created:** 2026-10-31
-- **Status:** In work
+- **Status:** Open
 
 ## Why
 
@@ -32,6 +32,10 @@ site and its publication only.
   [write an article on the style guide](write-an-article-on-the-style-guide.md),
   closed that day as cut. Translated into the current format of cards
   that day: its old list of questions is now "Questions to answer".
+  Put back in the backlog by the user on 2026-12-04, to wait for the
+  card [find the articles in the content folder](find-articles-in-content-folder.md)
+  (see "Dependencies"); its acceptance tests and answers stay, to be
+  reviewed when it is taken up again.
 - **The scope: the articles only** (agreed by the user on 2026-12-03).
   The curriculum, the information pages and the style guide's texts
   stay in this repository for now (see "What it leaves").
@@ -271,6 +275,11 @@ when it was taken into work; there may be more.
 
 - The private repository `lucalorenzon-blog-content`, where the
   workflow that writes to the public repository lives.
+- The card [find the articles in the content folder](find-articles-in-content-folder.md),
+  done first (decided by the user on 2026-12-04): with the build taking
+  the latest state of the public repository, the list of articles
+  written in the code would keep a new article off the site until the
+  code here changed.
 
 ## Acceptance tests
 
