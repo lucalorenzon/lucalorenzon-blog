@@ -51,6 +51,14 @@ configuration files.
 - **Tools:** the `hexagonal-architecture` skill for ports and adapters;
   the [full round of `residuality`](run-full-residuality-round.md)
   could stress the result.
+- **A temporary shortcut to remove,** accepted by the user on
+  2026-12-04 in the card
+  [find the articles in the content folder](find-articles-in-content-folder.md):
+  pages, sitemap and errors hold addresses and sources as
+  `&'static str`, so `ArticleFile::new` in `src/article_page.rs`
+  leaks with `Box::leak` the address and source of each article read
+  from the folder. When the types are redesigned here, they should own
+  their strings and the leak should go.
 
 ## Questions
 

@@ -102,33 +102,33 @@ impl Description {
     }
 }
 
-/// An article's file as the code knows it: where the page is written, where the Markdown is,
+/// An article's file as the build knows it: where the page is written, where the Markdown is,
 /// and the Markdown itself. The title, the description and the date are in the Markdown's front
-/// matter, and are read by [`Article::try_from`].
+/// matter, and are read by [`Article::try_from`]. The files are found by reading the articles'
+/// folder ([`crate::articles_folder`]); no list of them is written in the code.
+#[derive(Debug)]
 pub struct ArticleFile {
     /// Where the page is written, relative to the site's root.
     pub address: &'static str,
-    /// The Markdown file `text` is read from, relative to the repository's root (the sitemap's
-    /// dates are looked up by it; a test checks it names the file `text` comes from).
+    /// The Markdown file `text` is read from, as the folder was named (relative to the
+    /// repository's root when the build runs from it): the sitemap's dates are looked up by it.
     pub source: &'static str,
-    text: &'static str,
+    text: String,
 }
 
-/// Every article file of the site. A new article is added here, and nowhere else.
-pub const ARTICLE_FILES: [ArticleFile; 2] = [
-    ArticleFile {
-        address: "articles/after-save-event.html",
-        source: "content/articles/after-save-event.md",
-        text: include_str!("../content/articles/after-save-event.md"),
-    },
-    ArticleFile {
-        address: "articles/how-to-generate-hybris-pk-values-without-hybris.html",
-        source: "content/articles/how-to-generate-hybris-pk-values-without-hybris.md",
-        text: include_str!(
-            "../content/articles/how-to-generate-hybris-pk-values-without-hybris.md"
-        ),
-    },
-];
+impl ArticleFile {
+    /// The rest of the code (pages, sitemap, errors) holds addresses and sources as
+    /// `&'static str`, as the fixed pages' are literals. The files are found once, when the
+    /// build starts, and the program ends with the build, so these few short strings are leaked
+    /// instead of making every page type own its strings.
+    pub fn new(address: String, source: String, text: String) -> Self {
+        Self {
+            address: Box::leak(address.into_boxed_str()),
+            source: Box::leak(source.into_boxed_str()),
+            text,
+        }
+    }
+}
 
 /// What the front matter of an article holds. The fields are the validated types: reading the
 /// YAML builds them, so a front matter that is read is a valid one. Any other field is an
@@ -265,7 +265,7 @@ impl TryFrom<&ArticleFile> for Article {
             file: file.source,
             error,
         };
-        let (front_matter, body) = split_front_matter(file.text).map_err(error)?;
+        let (front_matter, body) = split_front_matter(&file.text).map_err(error)?;
         let fields: FrontMatter = serde_saphyr::from_str(front_matter)
             .map_err(|problem| error(FrontMatterError::invalid(&problem)))?;
         let heading = Heading::try_from(fields.title.as_str())
@@ -363,11 +363,21 @@ pub fn render_article_page(article: &Article, site: &SiteAddress) -> String {
     format!("<!DOCTYPE html>{body}")
 }
 
+/// The real article files of the site, read from `content/articles/` as the build reads its
+/// folder, for the tests. Their sources are named from the repository's root, as in the build.
+#[cfg(test)]
+pub fn real_article_files() -> Vec<ArticleFile> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    crate::articles_folder::read_shown_as(&root.join("content/articles"), "content/articles")
+        .unwrap()
+        .files
+}
+
 /// The real articles of the site, for the tests of the other pages. Panics if one is invalid:
 /// `every_real_article_builds` says which.
 #[cfg(test)]
 pub fn real_articles() -> Vec<Article> {
-    let loaded = load_articles(&ARTICLE_FILES);
+    let loaded = load_articles(&real_article_files());
     assert!(loaded.problems.is_none(), "{:?}", loaded.problems);
     loaded.articles
 }
@@ -603,15 +613,6 @@ mod tests {
         }
 
         #[test]
-        fn names_the_file_its_text_comes_from() {
-            let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-            for file in &ARTICLE_FILES {
-                let text = std::fs::read_to_string(root.join(file.source)).unwrap();
-                assert_eq!(file.text, text, "{}", file.source);
-            }
-        }
-
-        #[test]
         fn lists_the_site_articles_newest_first() {
             let articles = real_articles();
             let titles: Vec<&str> = newest_first(&articles)
@@ -691,7 +692,7 @@ mod tests {
             let file = ArticleFile {
                 address: "articles/a.html",
                 source: "content/articles/a.md",
-                text,
+                text: text.to_owned(),
             };
             Article::try_from(&file).map(|article| article.date.to_string())
         }
@@ -755,7 +756,7 @@ mod tests {
             ArticleFile {
                 address: "articles/a.html",
                 source: "content/articles/a.md",
-                text,
+                text: text.to_owned(),
             }
         }
 
@@ -1038,9 +1039,10 @@ mod tests {
 
         #[test]
         fn every_real_article_builds() {
-            let loaded = load_articles(&ARTICLE_FILES);
+            let files = real_article_files();
+            let loaded = load_articles(&files);
             assert!(loaded.problems.is_none(), "{:?}", loaded.problems);
-            assert_eq!(loaded.articles.len(), ARTICLE_FILES.len());
+            assert_eq!(loaded.articles.len(), files.len());
         }
 
         #[test]

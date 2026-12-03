@@ -1,5 +1,6 @@
 mod about_page;
 mod article_page;
+mod articles_folder;
 mod curriculum_page;
 mod home_page;
 mod icons;
@@ -81,6 +82,8 @@ enum BuildError {
     #[error("SITE_ADDRESS: {0}")]
     SiteAddress(#[from] site_address::InvalidSiteAddress),
     #[error(transparent)]
+    ArticlesFolder(#[from] articles_folder::ArticlesFolderError),
+    #[error(transparent)]
     Articles(#[from] article_page::ArticleProblems),
     #[error(transparent)]
     ContentDates(#[from] MissingContentDates),
@@ -149,7 +152,15 @@ fn build() -> Result<(), BuildError> {
     write_icons()?;
 
     let is_ci = env::var("CI").is_ok_and(|value| !value.is_empty());
-    let loaded = article_page::load_articles(&article_page::ARTICLE_FILES);
+    // Never tolerated, in the pipeline or not: see `articles_folder`.
+    let found = articles_folder::read_from_variable(env::var(articles_folder::VARIABLE).ok())?;
+    for not_article in &found.not_articles {
+        eprintln!(
+            "warning: {}",
+            warning(not_article, "it is left out of the site")
+        );
+    }
+    let loaded = article_page::load_articles(&found.files);
     let skipped = match loaded.problems {
         Some(problems) => Some(tolerate(problems, is_ci)?),
         None => None,

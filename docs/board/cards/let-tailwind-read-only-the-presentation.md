@@ -46,6 +46,12 @@ from the adapters is part of the cause.
 - **Not every answer waits for that card:** the build could list every
   class it puts in a page, as it already does for code blocks and
   tables, and Tailwind would read only that list, no Rust at all.
+- **A case seen on 2026-12-04,** in the card
+  [find the articles in the content folder](find-articles-in-content-folder.md):
+  the words "absolute path" in a comment of a new Rust file added an
+  `.absolute` rule to the stylesheet. The comment was reworded; the
+  site's comparison with the build before the change is what noticed
+  it.
 
 ## Questions
 

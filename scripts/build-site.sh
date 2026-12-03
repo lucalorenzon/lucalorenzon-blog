@@ -34,6 +34,21 @@ else
 fi
 export BLOCKED_ROBOTS_FILE
 
+# The articles are found by reading a folder when the build runs: ARTICLES_FOLDER
+# names it, and is content/articles when not set. The build program stops, here
+# and in the pipeline alike, when the variable is not set, the folder does not
+# exist or it holds no .md file (unlike the two inputs above, which a local
+# build can do without).
+if [[ -n "${ARTICLES_FOLDER:-}" ]]; then
+    if [[ ! -d "$ARTICLES_FOLDER" ]]; then
+        echo "error: ARTICLES_FOLDER does not point to an existing folder: ${ARTICLES_FOLDER}" >&2
+        exit 1
+    fi
+else
+    ARTICLES_FOLDER="content/articles"
+fi
+export ARTICLES_FOLDER
+
 # Empty the site folder first, so a file the site no longer has does not stay
 # from an earlier build. The path is written out in full, with no variable, and
 # is relative to the repository's root, where the script moved above

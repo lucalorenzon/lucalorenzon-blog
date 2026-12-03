@@ -46,6 +46,15 @@ runs it on the full history and the build uses its file, via
 `CONTENT_DATES_FILE`. Its tests:
 `python3 -m unittest discover -s scripts/content-dates -p 'test_*.py'`.
 
+The articles are found by reading a folder when the build runs, not from a
+list in the code: `ARTICLES_FOLDER` names it, and `scripts/build-site.sh` sets
+it to `content/articles` when it is not set. A `.md` file in it is an article,
+and its page is `articles/<file name without .md>.html`, so a new article needs
+no change of code. Any other entry (a file with another extension, a subfolder)
+gets a warning and is left out. Unlike the two inputs around it, the folder is
+required everywhere: if the variable is not set, or the folder does not exist
+or holds no `.md` file, the build stops, on the author's machine too.
+
 It also needs the names of the robots the site's `robots.txt` blocks. A
 second step, `scripts/robots-list/robots_list.py`, reads the community
 list of AI robots (`ai-robots-txt/ai.robots.txt`) from a copy committed in
