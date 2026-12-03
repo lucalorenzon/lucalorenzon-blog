@@ -101,6 +101,15 @@ The ones known when the card was written; there may be more.
   (`CONTENT_DATES_FILE`), instead of `content/articles/` written in the
   code.
 
+  **Answered by the user on 2026-12-04.** As the build already
+  receives its two files from outside: an environment variable names
+  the folder (for example `ARTICLES_FOLDER`), set by
+  `scripts/build-site.sh` to `content/articles/` when it is not set,
+  until the card on the content's sources sets it to the folder its
+  step fetches. One difference from the other two: a missing dates'
+  file is a warning on the author's machine, a missing articles'
+  folder stops the build everywhere.
+
 ## References
 
 - [Add a sitemap](add-sitemap.md): where the user described the model
