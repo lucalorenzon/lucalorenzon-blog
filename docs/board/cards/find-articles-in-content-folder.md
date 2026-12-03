@@ -55,6 +55,14 @@ The ones known when the card was written; there may be more.
 
 - Where the address comes from until the slug's card: the file's name,
   or something else.
+
+  **Answered by the user on 2026-12-04.** The file's name, until the
+  slug's card: `after-save-event.md` gives `articles/after-save-event.html`,
+  as the two addresses written by hand today already do, so no page
+  online changes. Accepted risk: once the articles live in another
+  repository, renaming a file there changes the public address and
+  breaks the links already shared, and the build here sees only an
+  article gone and a new one.
 - What the build does with a file in `content/articles/` that is not an
   article, or a folder with no articles at all.
 - Whether only the articles are found this way, or the other pages
