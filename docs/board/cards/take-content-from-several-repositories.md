@@ -229,6 +229,15 @@ when it was taken into work; there may be more.
   installed on this repository too, with the same permission to write
   contents it has everywhere, or a second App with a narrower one;
   the exact permissions were not checked in GitHub's documentation.
+
+  The risk this brings, accepted by the user on 2026-12-04 as for the
+  daily workflow (`.github/workflows/daily.yml`): GitHub disables
+  scheduled workflows in a public repository after 60 days without
+  activity in it, and with the articles written elsewhere this
+  repository may stay untouched that long; the articles would then
+  stop going online until the workflow is enabled again by hand, in
+  the Actions tab. GitHub also delays or skips scheduled runs when it
+  is busy, which the few minutes accepted cover.
 - **Whether the list of articles written in the code** (`ARTICLE_FILES`
   in `src/article_page.rs`) leaves within this card, since while it
   stays, every new article needs a change of code here: the card
