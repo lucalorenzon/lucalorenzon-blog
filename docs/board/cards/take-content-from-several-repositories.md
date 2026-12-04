@@ -204,6 +204,21 @@ when it was taken into work; there may be more.
 - **How a new article reaches the published site**, now that the build
   takes the latest state and no version is moved here. Came up on
   2026-12-04.
+
+  **Answered by the user on 2026-12-04.** By itself, right after its
+  publication in the public repository, with no act in this
+  repository. Then, as read by the agent and confirmed by the user:
+  the automatic publication builds the last released version of the
+  site (its last tag `vX.Y.Z`) with the latest state of the articles,
+  runs every test, and publishes exactly what it tested; it never
+  builds from `main`, which may hold changes not released. The site
+  online is described by its version together with the state of the
+  articles, and a new version of the site takes the latest articles
+  too. Versions keep describing the site's changes; the articles
+  travel on their own.
+- **What starts the automatic publication here** when the public
+  repository changes, and with which credential, if any. Came up on
+  2026-12-04.
 - **Whether the list of articles written in the code** (`ARTICLE_FILES`
   in `src/article_page.rs`) leaves within this card, since while it
   stays, every new article needs a change of code here: the card
