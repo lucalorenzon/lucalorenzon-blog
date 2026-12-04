@@ -15,16 +15,19 @@ live since 2026-10-26
 ## Now
 
 - [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
-  for the articles: a step of the build fetches the latest state of the
-  public repository `blog-published-content`, written only by a
-  workflow of the private repository `lucalorenzon-blog-content`, where
-  the articles are written; a scheduled workflow here puts a new
-  article online by itself, on the last released version of the site.
-  The drafts are there, and the public repository is live with one
-  article. The build already finds the articles by reading a folder
-  ([card](cards/find-articles-in-content-folder.md), done on
-  2026-12-04). Next: what the scheduled workflow does after a failed
-  publication, then acceptance tests 6 and 9 revised, then the cut.
+  for the articles, written in the private repository
+  `lucalorenzon-blog-content` and published by its workflow only in
+  the public repository `blog-published-content`, live with one
+  article. Cut on 2026-12-04: what is left in the card is articles of
+  their own for the unit tests, so they stop depending on the real
+  ones before these leave this repository. Next: their acceptance
+  tests.
+- [Fetch the articles in the build](cards/fetch-the-articles-in-the-build.md),
+  from the latest state of `blog-published-content`, with their dates
+  from its history; `content/articles/` leaves this repository.
+- [Publish new articles by themselves](cards/publish-new-articles-by-themselves.md),
+  from a scheduled workflow, on the last released version of the site,
+  never from `main`; after three failures it waits for a run by hand.
 
 The article on the style guide is rewritten in the private repository;
 its card here was closed as cut
