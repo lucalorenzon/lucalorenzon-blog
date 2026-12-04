@@ -18,11 +18,13 @@ live since 2026-10-26
   for the articles: a step of the build fetches the latest state of the
   public repository `blog-published-content`, written only by a
   workflow of the private repository `lucalorenzon-blog-content`, where
-  the articles are written. The drafts are there, and the public
-  repository is live with one article. The build already finds the
-  articles by reading a folder
+  the articles are written; a scheduled workflow here puts a new
+  article online by itself, on the last released version of the site.
+  The drafts are there, and the public repository is live with one
+  article. The build already finds the articles by reading a folder
   ([card](cards/find-articles-in-content-folder.md), done on
-  2026-12-04); acceptance tests 6 and 9 are to be revised first.
+  2026-12-04). Next: what the scheduled workflow does after a failed
+  publication, then acceptance tests 6 and 9 revised, then the cut.
 
 The article on the style guide is rewritten in the private repository;
 its card here was closed as cut
