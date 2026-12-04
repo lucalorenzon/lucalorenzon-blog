@@ -22,6 +22,11 @@ live since 2026-10-26
   their own for the unit tests, so they stop depending on the real
   ones before these leave this repository. Next: their acceptance
   tests.
+- [Check the pages' text in the build](cards/check-page-bodies-in-the-build.md):
+  not empty, without HTML and without empty table headers, with the
+  same rule as a wrong field, instead of HTML checked by unit tests
+  only; before the articles leave this repository, so their text does
+  not go unchecked.
 - [Fetch the articles in the build](cards/fetch-the-articles-in-the-build.md),
   from the latest state of `blog-published-content`, with their dates
   from its history; `content/articles/` leaves this repository.
@@ -110,10 +115,6 @@ brought is in its card and in `CHANGELOG.md`.
 - [Take the pages' addresses from a slug, with redirects](cards/take-page-addresses-from-slug.md),
   so an address can follow the marketing campaigns without breaking
   the old one.
-- [Check the pages' text in the build](cards/check-page-bodies-in-the-build.md):
-  not empty, without HTML and without empty table headers, with the
-  same rule as a wrong field, instead of HTML checked by unit tests
-  only.
 - [Give the home page a date in the sitemap](cards/date-the-home-page-in-the-sitemap.md):
   the date of the last addition or removal of an article.
 - [Use the publication date in the sitemap](cards/use-publication-date-in-the-sitemap.md),
