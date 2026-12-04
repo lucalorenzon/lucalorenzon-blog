@@ -1,0 +1,1 @@
+../cards/publish-new-articles-by-themselves.md

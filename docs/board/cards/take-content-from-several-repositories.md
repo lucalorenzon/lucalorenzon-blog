@@ -36,7 +36,13 @@ site and its publication only.
   card [find the articles in the content folder](find-articles-in-content-folder.md)
   (see "Dependencies"); its acceptance tests and answers stay, to be
   reviewed when it is taken up again. Taken into work again by the
-  user on 2026-12-04, once that card was done.
+  user on 2026-12-04, once that card was done. Cut by the user on
+  2026-12-04: the card keeps the way to the public repository, already
+  done, and articles of their own for the unit tests, done first, so
+  that the tests stop depending on the real articles before these leave
+  this repository. The build that fetches the articles and their
+  automatic publication went to two new cards (see "What it leaves");
+  the answers given here stay here, and those cards refer to them.
 - **The scope: the articles only** (agreed by the user on 2026-12-03).
   The curriculum, the information pages and the style guide's texts
   stay in this repository for now (see "What it leaves").
@@ -243,6 +249,9 @@ when it was taken into work; there may be more.
   stays, every new article needs a change of code here: the card
   [find the articles in the content folder](find-articles-in-content-folder.md)
   holds that work today. Came up on 2026-12-03.
+
+  **Answered by the user on 2026-12-04.** Not within this card: in
+  that card, done first (see "Dependencies") and closed on 2026-12-04.
 - **Who cleans a source of personal data before it is published:** the
   source repository, or this build?
 - **How the site tells which version of each source it shows.**
@@ -377,7 +386,9 @@ when it was taken into work; there may be more.
 Agreed with the user on 2026-12-03, for the whole card. Revised with
 the user on 2026-12-04, for the latest state of the articles and their
 automatic publication: tests 6, 7 and 9 rewritten, tests 11 and 12
-added.
+added. With the cut, the same day, tests 6 to 12 moved to the cards
+that hold their work (see "What it leaves"); the tests of the unit
+tests' own articles are to be agreed before that work starts.
 
 The way to the public repository:
 
@@ -392,37 +403,17 @@ The way to the public repository:
    is refused by GitHub.
 5. The public repository's ruleset has the App as its only bypass.
 
-The build that reads the articles:
-
-6. This repository's build fetches the latest state of
-   `blog-published-content` in a step of its own, locally and in the
-   pipeline, without credentials; the articles do not appear in this
-   repository's working copy.
-7. The site built this way has the same pages as the one built from
-   `content/articles/`, except the sitemap's dates.
-8. The articles' dates in the sitemap come from the history of
-   `blog-published-content`.
-9. A new state of `blog-published-content` goes online by itself,
-   with no act in this repository: the scheduled workflow builds the
-   last released version of the site (its last tag `vX.Y.Z`), never
-   `main`, runs every test, publishes exactly what it tested, and the
-   notes of the current version's Release name the commit of the
-   articles now online.
-10. `content/articles/` no longer exists in this repository.
-
-The automatic publication's failures:
-
-11. When the automatic publication fails, nothing is published: the
-    site online and the Release's notes stay as they were.
-12. After three failures on the same state of `blog-published-content`
-    and the same version of the site, the scheduled workflow tries no
-    more; a run started by hand from the Actions tab tries again.
-
 ## What it leaves
 
 - **The curriculum, the information pages and the style guide's
   texts:** the card
   [take the other pages' text from their sources](take-the-other-pages-text-from-their-sources.md).
+- **The build that fetches the articles** from `blog-published-content`,
+  with acceptance tests 6, 7, 8 and 10: the card
+  [fetch the articles in the build](fetch-the-articles-in-the-build.md).
+- **The automatic publication of a new article,** with acceptance tests
+  9, 11 and 12: the card
+  [publish new articles by themselves](publish-new-articles-by-themselves.md).
 
 ## References
 
@@ -442,3 +433,8 @@ The automatic publication's failures:
   what the cut took out of this card.
 - [Add a sitemap](add-sitemap.md): why the sitemap's dates come from
   git, and the step that gathers them.
+- [Fetch the articles in the build](fetch-the-articles-in-the-build.md):
+  what the cut of 2026-12-04 took out of this card, first.
+- [Publish new articles by themselves](publish-new-articles-by-themselves.md):
+  what the cut of 2026-12-04 took out of this card, after the build
+  that fetches the articles.
