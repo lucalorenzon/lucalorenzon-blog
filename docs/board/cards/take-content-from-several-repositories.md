@@ -252,6 +252,25 @@ when it was taken into work; there may be more.
 
   **Answered by the user on 2026-12-04.** Not within this card: in
   that card, done first (see "Dependencies") and closed on 2026-12-04.
+- **What the unit tests' own articles replace.** Came up on 2026-12-04,
+  when the agent read the tests on the real articles: some use them as
+  material for the tests of the pages (the article page's tags and
+  canonical link, the home page's order, the sitemap, `robots.txt`);
+  three check that the real articles follow the site's rules
+  (`every_real_article_builds`,
+  `the_body_of_every_real_article_has_no_raw_html_and_no_front_matter`,
+  `the_real_articles_folder_has_articles`), which test articles would
+  make useless. A wrong front matter already stops the build, while
+  HTML in the Markdown is checked only by those unit tests.
+
+  **Answered by the user on 2026-12-04.** The test articles replace the
+  real ones in the first kind of tests only. The checks on the content
+  go into the build, with the card
+  [check the pages' text in the build](check-page-bodies-in-the-build.md),
+  which comes before the articles leave this repository; until then
+  they keep running on the real articles. The test on the folder leaves
+  with the articles, since a missing or empty folder already stops the
+  build ([card](find-articles-in-content-folder.md)).
 - **Who cleans a source of personal data before it is published:** the
   source repository, or this build?
 - **How the site tells which version of each source it shows.**
@@ -438,3 +457,6 @@ The way to the public repository:
 - [Publish new articles by themselves](publish-new-articles-by-themselves.md):
   what the cut of 2026-12-04 took out of this card, after the build
   that fetches the articles.
+- [Check the pages' text in the build](check-page-bodies-in-the-build.md):
+  where the checks of the real articles' content go, before the
+  articles leave this repository.

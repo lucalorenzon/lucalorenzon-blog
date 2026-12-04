@@ -48,6 +48,14 @@ the build do when a field is missing or wrong?").
 - **The check on HTML concerns every page,** the curriculum, about and
   licence pages too, not only the articles: it is linked to the card on
   [the other pages' fields](read-page-fields-from-markdown.md).
+- **Before the articles leave this repository** (decided by the user on
+  2026-12-04, in the card
+  [take the site's content from several repositories](take-content-from-several-repositories.md)):
+  the unit tests move to articles of their own, except those that check
+  the real articles' content, which this card takes into the build.
+  The card [fetch the articles in the build](fetch-the-articles-in-the-build.md)
+  waits for this one, since without it HTML in an article fetched from
+  the public repository would go unchecked.
 
 ## Questions
 

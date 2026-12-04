@@ -52,7 +52,14 @@ where the decisions behind it were taken and stay written.
     `build.yml` and three in `deploy.yml`; each one that builds or
     tests the site needs the articles too.
 - **The unit tests stop depending on the real articles first,** with
-  articles of their own: the work kept by the card it comes from.
+  articles of their own: the work kept by the card it comes from. The
+  three unit tests that check the real articles' content are not
+  replaced (decided by the user on 2026-12-04, in that card): the
+  checks of the text go into the build first, with the card
+  [check the pages' text in the build](check-page-bodies-in-the-build.md),
+  and the test on the folder, `the_real_articles_folder_has_articles`,
+  leaves with the articles in this card, since a missing or empty
+  folder already stops the build.
 - **The acceptance tests** agreed with the user on 2026-12-03 and
   revised on 2026-12-04 in the card it comes from, with their numbers
   there, to be reviewed when this card is taken into work:
@@ -85,6 +92,10 @@ The ones known when the card was written; there may be more.
 - The card
   [take the site's content from several repositories](take-content-from-several-repositories.md),
   for the unit tests' own articles, done first.
+- The card [check the pages' text in the build](check-page-bodies-in-the-build.md),
+  done first too (decided by the user on 2026-12-04): otherwise HTML
+  in an article's Markdown, checked today only by unit tests on the
+  real articles, would go unchecked once the articles leave.
 
 ## References
 
@@ -96,3 +107,5 @@ The ones known when the card was written; there may be more.
   the automatic publication, which needs this card's build.
 - [Add a sitemap](add-sitemap.md): why the sitemap's dates come from
   git, and the step that gathers them.
+- [Check the pages' text in the build](check-page-bodies-in-the-build.md):
+  the checks of the articles' text, which this card waits for.
