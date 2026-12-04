@@ -271,6 +271,19 @@ when it was taken into work; there may be more.
   they keep running on the real articles. The test on the folder leaves
   with the articles, since a missing or empty folder already stops the
   build ([card](find-articles-in-content-folder.md)).
+- **Where the unit tests' own articles live.** Came up on 2026-12-04:
+  as Markdown files under `content/` or `src/` they would break the
+  sitemap's unit test, which wants every such file to be the source of
+  one page, and the dates step, which reads them all.
+
+  **Answered by the user on 2026-12-04.** In memory, in the tests'
+  code. They are fictitious articles composed from predefined
+  components mixed together (headings, a table, a code block, a link to
+  another article, the closing licence note), and the tests check that
+  each behaves as expected. The real articles cover today some of this
+  composition by chance, through what their text happens to hold; the
+  test articles make it explicit, and the two nearly identical groups
+  of tests, one for each real article, become one.
 - **Who cleans a source of personal data before it is published:** the
   source repository, or this build?
 - **How the site tells which version of each source it shows.**
@@ -406,8 +419,9 @@ Agreed with the user on 2026-12-03, for the whole card. Revised with
 the user on 2026-12-04, for the latest state of the articles and their
 automatic publication: tests 6, 7 and 9 rewritten, tests 11 and 12
 added. With the cut, the same day, tests 6 to 12 moved to the cards
-that hold their work (see "What it leaves"); the tests of the unit
-tests' own articles are to be agreed before that work starts.
+that hold their work (see "What it leaves"), keeping their numbers.
+Tests 13 to 18, on the unit tests' own articles, agreed with the user
+on 2026-12-04.
 
 The way to the public repository:
 
@@ -421,6 +435,28 @@ The way to the public repository:
 4. A push by hand of the user to the public repository's main branch
    is refused by GitHub.
 5. The public repository's ruleset has the App as its only bypass.
+
+The unit tests' own articles:
+
+13. No unit test reads `content/articles/`, except the three that
+    check the real articles' content (`every_real_article_builds`,
+    `the_body_of_every_real_article_has_no_raw_html_and_no_front_matter`,
+    `the_real_articles_folder_has_articles`), which leave with their
+    own cards.
+14. The test articles exist only in memory, in the tests' code: no
+    file of theirs under `content/`, `src/` or elsewhere.
+15. A test article is composed from predefined components (front
+    matter, headings, a table, a code block, a link to another article,
+    the closing licence note), and each test composes the one it needs.
+16. What the tests checked on the real articles is still checked, on
+    the test articles: the page's tags and canonical link, the text in
+    `main` with its components, the closing note as a footer, the
+    relative links, the home page's order, the sitemap's entries,
+    `robots.txt`.
+17. The site built is identical, byte for byte, to the one built
+    before: no code of the site changes.
+18. Every check of `build.yml` passes: formatting, clippy, unit tests,
+    type check, browser tests.
 
 ## What it leaves
 
