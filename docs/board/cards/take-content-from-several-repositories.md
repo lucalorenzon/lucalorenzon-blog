@@ -277,6 +277,24 @@ when it was taken into work; there may be more.
 - **Where the count of failed attempts is kept.** Came up on
   2026-12-04, from the answer above: the current version's Release
   records only what is online, while the count needs what was tried.
+
+  **Answered by the user on 2026-12-04.** Only the workflow needs to
+  know it. Of the two ways proposed by the agent, the user chose the
+  first: each attempt uploads an artifact named after the site's
+  version and the commit of `blog-published-content` it tries, and the
+  workflow counts the artifacts with that name through GitHub's
+  programming interface. The Release keeps meaning only what is online
+  and is not rewritten by a failure, and a new version starts the count
+  again because the name changes. The other way was a hidden counter
+  in the Release's notes, like the markers of the version check's
+  issues.
+
+  Checked by the agent on 2026-12-04: the interface's `name` filter
+  matches the whole name only (tried on this repository's artifacts:
+  `site` finds one, `sit` none), with the read access the workflow has.
+  An artifact is kept from 1 to 90 days, 90 by default; the attempts'
+  artifacts keep 90, since a shorter time would start the count again
+  by itself when they expire, while the user restarts by hand.
 - **How the home page's date of last change is found, for the
   sitemap.** Noted here by the user on 2026-11-06.
 
