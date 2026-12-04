@@ -219,6 +219,16 @@ when it was taken into work; there may be more.
 - **What starts the automatic publication here** when the public
   repository changes, and with which credential, if any. Came up on
   2026-12-04.
+
+  **Answered by the user on 2026-12-04.** A scheduled workflow of this
+  repository looks at intervals whether the public repository changed,
+  and publishes when it did: a delay of a few minutes is fine, and no
+  credential is wanted. The other way known to the agent, a notice
+  sent by the private workflow right after writing, needs a
+  credential able to start workflows here, either the user's App
+  installed on this repository too, with the same permission to write
+  contents it has everywhere, or a second App with a narrower one;
+  the exact permissions were not checked in GitHub's documentation.
 - **Whether the list of articles written in the code** (`ARTICLE_FILES`
   in `src/article_page.rs`) leaves within this card, since while it
   stays, every new article needs a change of code here: the card
