@@ -1,7 +1,7 @@
 # Take the site's content from several repositories
 
 - **Created:** 2026-10-31
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 
@@ -35,7 +35,8 @@ site and its publication only.
   Put back in the backlog by the user on 2026-12-04, to wait for the
   card [find the articles in the content folder](find-articles-in-content-folder.md)
   (see "Dependencies"); its acceptance tests and answers stay, to be
-  reviewed when it is taken up again.
+  reviewed when it is taken up again. Taken into work again by the
+  user on 2026-12-04, once that card was done.
 - **The scope: the articles only** (agreed by the user on 2026-12-03).
   The curriculum, the information pages and the style guide's texts
   stay in this repository for now (see "What it leaves").
