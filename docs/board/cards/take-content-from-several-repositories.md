@@ -262,6 +262,21 @@ when it was taken into work; there may be more.
   record that the state was tried, it would try and fail again at
   every run, every few minutes, until the article is corrected. Came
   up on 2026-12-04.
+
+  **Answered by the user on 2026-12-04.** What matters is that nothing
+  is published after a failure, so the version online survives; the
+  user learns of the failure from GitHub's email, as today. Since, as
+  far as the agent knows, GitHub sends one email for each failed run,
+  the workflow stops trying after the third failure on the same state
+  of `blog-published-content`. A new commit there, the corrected
+  article, starts the count again, as does a new version of the site,
+  which takes the latest articles anyway. After three failures with a
+  passing cause, such as the network or Tailwind's download, the user
+  starts the workflow again by hand from the Actions tab; so a run
+  started by hand tries even after three failures.
+- **Where the count of failed attempts is kept.** Came up on
+  2026-12-04, from the answer above: the current version's Release
+  records only what is online, while the count needs what was tried.
 - **How the home page's date of last change is found, for the
   sitemap.** Noted here by the user on 2026-11-06.
 
