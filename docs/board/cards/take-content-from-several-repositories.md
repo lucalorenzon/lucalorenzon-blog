@@ -246,6 +246,22 @@ when it was taken into work; there may be more.
 - **Who cleans a source of personal data before it is published:** the
   source repository, or this build?
 - **How the site tells which version of each source it shows.**
+
+  **Answered by the user on 2026-12-04.** In the notes of the current
+  version's GitHub Release, readable by the user too: the scheduled
+  workflow needs to know which commit of `blog-published-content` is
+  online, to tell whether there is something new. Only the current
+  state is kept: each automatic publication updates the current
+  version's Release, its notes naming the articles' commit and its zip
+  replaced by the site now online; the earlier zip is lost. Chosen
+  over a Release for each publication, which would keep the history
+  but needs a tag of a form other than `vX.Y.Z`, since those start the
+  deploy and are protected.
+- **What the scheduled workflow does after a failed publication**, for
+  example an article that fails the checks of its page: without a
+  record that the state was tried, it would try and fail again at
+  every run, every few minutes, until the article is corrected. Came
+  up on 2026-12-04.
 - **How the home page's date of last change is found, for the
   sitemap.** Noted here by the user on 2026-11-06.
 
