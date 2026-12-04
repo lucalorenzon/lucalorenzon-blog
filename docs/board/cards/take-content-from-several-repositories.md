@@ -374,7 +374,10 @@ when it was taken into work; there may be more.
 
 ## Acceptance tests
 
-Agreed with the user on 2026-12-03, for the whole card.
+Agreed with the user on 2026-12-03, for the whole card. Revised with
+the user on 2026-12-04, for the latest state of the articles and their
+automatic publication: tests 6, 7 and 9 rewritten, tests 11 and 12
+added.
 
 The way to the public repository:
 
@@ -391,17 +394,29 @@ The way to the public repository:
 
 The build that reads the articles:
 
-6. This repository's build takes the articles from
-   `blog-published-content`, at a version fixed in this repository,
-   locally and in the pipeline, without credentials.
+6. This repository's build fetches the latest state of
+   `blog-published-content` in a step of its own, locally and in the
+   pipeline, without credentials; the articles do not appear in this
+   repository's working copy.
 7. The site built this way has the same pages as the one built from
-   `content/articles/`, except the sitemap's dates, which depend on the
-   answer to the question on the two articles already published.
+   `content/articles/`, except the sitemap's dates.
 8. The articles' dates in the sitemap come from the history of
    `blog-published-content`.
-9. Moving the fixed version and tagging publishes the article; the
-   site published is always the one tested.
+9. A new state of `blog-published-content` goes online by itself,
+   with no act in this repository: the scheduled workflow builds the
+   last released version of the site (its last tag `vX.Y.Z`), never
+   `main`, runs every test, publishes exactly what it tested, and the
+   notes of the current version's Release name the commit of the
+   articles now online.
 10. `content/articles/` no longer exists in this repository.
+
+The automatic publication's failures:
+
+11. When the automatic publication fails, nothing is published: the
+    site online and the Release's notes stay as they were.
+12. After three failures on the same state of `blog-published-content`
+    and the same version of the site, the scheduled workflow tries no
+    more; a run started by hand from the Actions tab tries again.
 
 ## What it leaves
 
