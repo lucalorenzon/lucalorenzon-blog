@@ -14,6 +14,8 @@ mod site_address;
 mod sitemap;
 mod style_guide;
 mod table_widths;
+#[cfg(test)]
+mod test_articles;
 
 use site_address::SiteAddress;
 use std::{

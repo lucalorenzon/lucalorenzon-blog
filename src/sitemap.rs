@@ -267,6 +267,7 @@ fn escape_xml(text: &str) -> String {
 mod tests {
     use super::*;
     use crate::article_page::real_articles;
+    use crate::test_articles::two_articles;
     use std::fs;
     use std::path::{Path, PathBuf};
 
@@ -284,7 +285,7 @@ mod tests {
     }
 
     fn sitemap_of(site: &SiteAddress) -> String {
-        let pages = pages(site, &real_articles(), &crate::style_guide::fonts::real()).unwrap();
+        let pages = pages(site, &two_articles(), &crate::style_guide::fonts::real()).unwrap();
         let dates = ContentDates::parse(&full_dates(&pages)).unwrap();
         build_sitemap(&pages, site, Some(&dates)).xml
     }
@@ -339,8 +340,8 @@ mod tests {
             [
                 "https://www.lucalorenzon.com/",
                 "https://www.lucalorenzon.com/about.html",
-                "https://www.lucalorenzon.com/articles/after-save-event.html",
-                "https://www.lucalorenzon.com/articles/how-to-generate-hybris-pk-values-without-hybris.html",
+                "https://www.lucalorenzon.com/articles/first-test-article.html",
+                "https://www.lucalorenzon.com/articles/second-test-article.html",
                 "https://www.lucalorenzon.com/curriculum.html",
                 "https://www.lucalorenzon.com/licence.html",
                 "https://www.lucalorenzon.com/style-guide/",
@@ -384,13 +385,7 @@ mod tests {
 
     #[test]
     fn indexed_means_not_noindex() {
-        for page in pages(
-            &site(),
-            &real_articles(),
-            &crate::style_guide::fonts::real(),
-        )
-        .unwrap()
-        {
+        for page in pages(&site(), &two_articles(), &crate::style_guide::fonts::real()).unwrap() {
             assert_eq!(
                 page.indexed,
                 !page.html.contains("noindex"),
@@ -403,7 +398,7 @@ mod tests {
     #[test]
     fn each_listed_page_has_its_address_as_canonical_link() {
         let site = site();
-        for page in pages(&site, &real_articles(), &crate::style_guide::fonts::real())
+        for page in pages(&site, &two_articles(), &crate::style_guide::fonts::real())
             .unwrap()
             .iter()
             .filter(|p| p.indexed)
@@ -463,14 +458,12 @@ mod tests {
     #[test]
     fn every_source_is_a_file_that_exists() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        for page in pages(
-            &site(),
-            &real_articles(),
-            &crate::style_guide::fonts::real(),
-        )
-        .unwrap()
-        {
-            if let Some(source) = page.source {
+        for page in pages(&site(), &two_articles(), &crate::style_guide::fonts::real()).unwrap() {
+            // The test articles exist only in memory: their sources are not files.
+            if let Some(source) = page
+                .source
+                .filter(|_| !page.address.starts_with("articles/"))
+            {
                 assert!(root.join(source).is_file(), "{source}");
             }
         }
@@ -481,12 +474,7 @@ mod tests {
     #[test]
     fn each_fixed_page_names_the_file_its_text_comes_from() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let pages = pages(
-            &site(),
-            &real_articles(),
-            &crate::style_guide::fonts::real(),
-        )
-        .unwrap();
+        let pages = pages(&site(), &two_articles(), &crate::style_guide::fonts::real()).unwrap();
         for (file, text) in [
             ("curriculum.html", crate::curriculum_page::CURRICULUM),
             ("about.html", crate::about_page::ABOUT),
@@ -549,7 +537,7 @@ mod tests {
     #[test]
     fn without_dates_no_entry_has_lastmod_and_nothing_is_reported() {
         let site = site();
-        let pages = pages(&site, &real_articles(), &crate::style_guide::fonts::real()).unwrap();
+        let pages = pages(&site, &two_articles(), &crate::style_guide::fonts::real()).unwrap();
         let sitemap = build_sitemap(&pages, &site, None);
         assert!(!sitemap.xml.contains("lastmod"));
         assert_eq!(sitemap.missing, None);
@@ -558,7 +546,7 @@ mod tests {
     #[test]
     fn with_an_empty_dates_file_every_page_with_a_source_is_missing() {
         let site = site();
-        let pages = pages(&site, &real_articles(), &crate::style_guide::fonts::real()).unwrap();
+        let pages = pages(&site, &two_articles(), &crate::style_guide::fonts::real()).unwrap();
         let dates = ContentDates::parse("").unwrap();
         let sitemap = build_sitemap(&pages, &site, Some(&dates));
         assert!(!sitemap.xml.contains("lastmod"));
@@ -575,7 +563,7 @@ mod tests {
     #[test]
     fn a_page_without_a_date_is_reported_and_listed_without_lastmod() {
         let site = site();
-        let pages = pages(&site, &real_articles(), &crate::style_guide::fonts::real()).unwrap();
+        let pages = pages(&site, &two_articles(), &crate::style_guide::fonts::real()).unwrap();
         let dates = ContentDates::parse("content/about.md\t2026-11-06\n").unwrap();
         let sitemap = build_sitemap(&pages, &site, Some(&dates));
         let message = sitemap.missing.unwrap().to_string();
@@ -598,7 +586,7 @@ mod tests {
     #[test]
     fn nothing_is_reported_when_every_page_has_a_date() {
         let site = site();
-        let pages = pages(&site, &real_articles(), &crate::style_guide::fonts::real()).unwrap();
+        let pages = pages(&site, &two_articles(), &crate::style_guide::fonts::real()).unwrap();
         let dates = ContentDates::parse(&full_dates(&pages)).unwrap();
         assert_eq!(build_sitemap(&pages, &site, Some(&dates)).missing, None);
     }

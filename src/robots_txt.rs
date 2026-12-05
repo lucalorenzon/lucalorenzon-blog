@@ -142,7 +142,7 @@ mod tests {
         );
         let pages = sitemap::pages(
             &site,
-            &crate::article_page::real_articles(),
+            &crate::test_articles::two_articles(),
             &crate::style_guide::fonts::real(),
         )
         .unwrap();

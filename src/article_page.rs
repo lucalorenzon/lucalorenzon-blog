@@ -385,11 +385,27 @@ pub fn real_articles() -> Vec<Article> {
 #[cfg(test)]
 mod tests {
 
-    mod after_save_event {
+    mod test_article {
         use super::super::*;
+        use crate::test_articles::{Component, TestArticle};
+
+        /// An article with every component, linking to another one.
+        fn article() -> Article {
+            TestArticle::new("test-article")
+                .title("A Test Article")
+                .description("What the test article is about.")
+                .date("2023-04-30")
+                .linking_to("the-other-article")
+                .with(Component::Heading)
+                .with(Component::Table)
+                .with(Component::CodeBlock)
+                .with(Component::LinkToArticle)
+                .with(Component::LicenceNote)
+                .build()
+        }
 
         fn page() -> String {
-            render_article_page(&real_articles()[0], &site())
+            render_article_page(&article(), &site())
         }
 
         fn site() -> SiteAddress {
@@ -399,11 +415,15 @@ mod tests {
         #[test]
         fn has_its_description_and_preview_tags() {
             let html = page();
-            assert!(html.contains("<meta name=\"description\" content=\"SAP hybris change events system: architecture and inner behaviour.\">"));
-            assert!(html.contains("<meta property=\"og:title\" content=\"After Save Event\">"));
+            assert!(html.contains(
+                "<meta name=\"description\" content=\"What the test article is about.\">"
+            ));
+            assert!(html.contains("<meta property=\"og:title\" content=\"A Test Article\">"));
             assert!(html.contains("<meta property=\"og:type\" content=\"article\">"));
-            assert!(html.contains("<meta property=\"og:url\" content=\"https://www.lucalorenzon.com/articles/after-save-event.html\">"));
-            assert!(html.contains("<meta property=\"og:description\" content=\"SAP hybris change events system: architecture and inner behaviour.\">"));
+            assert!(html.contains("<meta property=\"og:url\" content=\"https://www.lucalorenzon.com/articles/test-article.html\">"));
+            assert!(html.contains(
+                "<meta property=\"og:description\" content=\"What the test article is about.\">"
+            ));
             assert!(html.contains("<meta property=\"og:site_name\" content=\"Luca Lorenzon\">"));
             assert!(html.contains("<meta property=\"og:locale\" content=\"en_GB\">"));
             assert!(
@@ -415,16 +435,16 @@ mod tests {
         #[test]
         fn has_the_canonical_link_with_the_full_address() {
             assert!(page().contains(
-                "<link rel=\"canonical\" href=\"https://www.lucalorenzon.com/articles/after-save-event.html\""
+                "<link rel=\"canonical\" href=\"https://www.lucalorenzon.com/articles/test-article.html\""
             ));
         }
 
         #[test]
         fn canonical_link_follows_the_prefix_of_the_site_address() {
             let site = SiteAddress::parse("https://example.com/blog/").unwrap();
-            let html = render_article_page(&real_articles()[0], &site);
+            let html = render_article_page(&article(), &site);
             assert!(html.contains(
-                "<link rel=\"canonical\" href=\"https://example.com/blog/articles/after-save-event.html\""
+                "<link rel=\"canonical\" href=\"https://example.com/blog/articles/test-article.html\""
             ));
         }
 
@@ -440,22 +460,25 @@ mod tests {
 
         #[test]
         fn sets_tab_title() {
-            assert!(page().contains("<title>After Save Event - Luca Lorenzon</title>"));
+            assert!(page().contains("<title>A Test Article - Luca Lorenzon</title>"));
         }
 
         #[test]
         fn has_the_title_as_only_h1() {
             let html = page();
             assert_eq!(html.matches("<h1").count(), 1);
-            assert!(html.contains(">After Save Event</h1>"));
+            assert!(html.contains(">A Test Article</h1>"));
         }
 
         #[test]
         fn shows_the_article_text_in_main() {
             let html = page();
             let main = &html[html.find("<main").expect("main")..html.find("</main>").expect("end")];
-            assert!(main.contains("<h2>Definition of AfterSaveEvent</h2>"));
+            assert!(main.contains("<h2>A section</h2>"));
             assert!(main.contains("<table>"));
+            assert!(main.contains("<div class=\"code-block"));
+            assert!(main.contains("<pre class=\"code-text\">"));
+            assert!(main.contains("SELECT 1;"));
             assert!(!main.contains("<h1"));
         }
 
@@ -497,89 +520,7 @@ mod tests {
 
         #[test]
         fn links_to_the_other_article_with_a_relative_address() {
-            assert!(
-                page().contains("href=\"how-to-generate-hybris-pk-values-without-hybris.html\"")
-            );
-        }
-    }
-
-    mod hybris_pk {
-        use super::super::*;
-
-        fn page() -> String {
-            render_article_page(
-                &real_articles()[1],
-                &SiteAddress::parse("https://www.lucalorenzon.com/").unwrap(),
-            )
-        }
-
-        #[test]
-        fn starts_with_doctype() {
-            assert!(page().starts_with("<!DOCTYPE html>"));
-        }
-
-        #[test]
-        fn declares_english_language() {
-            assert!(page().contains("lang=\"en\""));
-        }
-
-        #[test]
-        fn sets_tab_title() {
-            assert!(page().contains(
-                "<title>How to generate hybris PK values without hybris - Luca Lorenzon</title>"
-            ));
-        }
-
-        #[test]
-        fn has_the_title_as_only_h1() {
-            let html = page();
-            assert_eq!(html.matches("<h1").count(), 1);
-            assert!(html.contains(">How to generate hybris PK values without hybris</h1>"));
-        }
-
-        #[test]
-        fn shows_the_article_text_in_main() {
-            let html = page();
-            let main = &html[html.find("<main").expect("main")..html.find("</main>").expect("end")];
-            assert!(main.contains("<h2>What is the type code</h2>"));
-            assert!(main.contains("<table>"));
-            assert!(!main.contains("<h1"));
-        }
-
-        #[test]
-        fn ends_the_text_with_the_licence_note_as_a_footer_in_main() {
-            let html = page();
-            let main = &html[html.find("<main").expect("main")..html.find("</main>").expect("end")];
-            assert!(main.contains("<footer>\n<p>"));
-            assert!(!html.contains("<hr"));
-        }
-
-        #[test]
-        fn footer_says_reuse_with_attribution_and_links_to_the_about_page() {
-            let html = page();
-            let footer = &html[html.find("</main>").expect("end")..];
-            let footer = &footer[footer.find("<footer").expect("footer")..];
-            assert!(footer.contains(">Reuse with attribution</a>"));
-            assert!(footer.contains("<a href=\"../about.html\""));
-        }
-
-        #[test]
-        fn logo_links_to_the_home_page_with_a_relative_address() {
-            assert!(page().contains("<a href=\"../\" aria-label=\"Lvk@73r, home page\""));
-        }
-
-        #[test]
-        fn links_favicon_and_stylesheet_with_relative_paths() {
-            let html = page();
-            assert!(html.contains("<link rel=\"icon\" href=\"../favicon.ico\""));
-            assert!(html.contains("href=\"../style.css\""));
-        }
-
-        #[test]
-        fn has_no_root_absolute_references() {
-            let html = page();
-            assert!(!html.contains("href=\"/"));
-            assert!(!html.contains("src=\"/"));
+            assert!(page().contains("href=\"the-other-article.html\""));
         }
     }
 
@@ -613,19 +554,27 @@ mod tests {
         }
 
         #[test]
-        fn lists_the_site_articles_newest_first() {
-            let articles = real_articles();
+        fn lists_test_articles_newest_first() {
+            use crate::test_articles::TestArticle;
+            let articles = [
+                TestArticle::new("old")
+                    .title("Old")
+                    .date("2023-01-10")
+                    .build(),
+                TestArticle::new("new")
+                    .title("New")
+                    .date("2024-05-02")
+                    .build(),
+                TestArticle::new("middle")
+                    .title("Middle")
+                    .date("2023-09-30")
+                    .build(),
+            ];
             let titles: Vec<&str> = newest_first(&articles)
                 .iter()
                 .map(|a| a.title.as_str())
                 .collect();
-            assert_eq!(
-                titles,
-                [
-                    "After Save Event",
-                    "How to generate hybris PK values without hybris"
-                ]
-            );
+            assert_eq!(titles, ["New", "Middle", "Old"]);
         }
     }
 

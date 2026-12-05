@@ -53,15 +53,15 @@ pub fn render_home_page(site: &SiteAddress, articles: &[Article]) -> String {
 #[cfg(test)]
 mod tests {
     use super::render_home_page as render;
-    use crate::article_page::real_articles;
     use crate::site_address::SiteAddress;
+    use crate::test_articles::two_articles;
 
     fn site() -> SiteAddress {
         SiteAddress::parse("https://www.lucalorenzon.com/").unwrap()
     }
 
     fn render_home_page() -> String {
-        render(&site(), &real_articles())
+        render(&site(), &two_articles())
     }
 
     #[test]
@@ -70,7 +70,7 @@ mod tests {
             ("2023-04-30", "2023-04-30", "30 April 2023"),
             ("2024-12-05", "2024-12-05", "5 December 2024"),
         ] {
-            let mut article = real_articles().remove(0);
+            let mut article = two_articles().remove(0);
             article.date = date.parse().unwrap();
             let html = render(&site(), &[article]);
             let expected = format!("<time datetime=\"{for_the_machine}\">{for_the_reader}</time>");
@@ -115,7 +115,7 @@ mod tests {
     fn canonical_link_follows_the_prefix_of_the_site_address() {
         let site = SiteAddress::parse("https://example.com/blog/").unwrap();
         assert!(
-            render(&site, &real_articles())
+            render(&site, &two_articles())
                 .contains("<link rel=\"canonical\" href=\"https://example.com/blog/\">")
         );
     }
@@ -153,9 +153,11 @@ mod tests {
         let main = main_of(&main);
         assert!(main.contains("<ul class=\"article-list\">"));
         assert_eq!(main.matches("<li>").count(), 2);
-        assert!(main.contains("<a href=\"articles/after-save-event.html\">After Save Event</a>"));
         assert!(main.contains(
-            "<a href=\"articles/how-to-generate-hybris-pk-values-without-hybris.html\">How to generate hybris PK values without hybris</a>"
+            "<a href=\"articles/first-test-article.html\">Title of first-test-article</a>"
+        ));
+        assert!(main.contains(
+            "<a href=\"articles/second-test-article.html\">Title of second-test-article</a>"
         ));
         assert!(!main.contains("href=\"/"));
     }
@@ -170,8 +172,8 @@ mod tests {
     fn lists_the_newest_article_first() {
         let html = render_home_page();
         let main = main_of(&html);
-        let newer = main.find("After Save Event").expect("newer");
-        let older = main.find("How to generate hybris PK").expect("older");
+        let newer = main.find("Title of second-test-article").expect("newer");
+        let older = main.find("Title of first-test-article").expect("older");
         assert!(newer < older);
     }
 
@@ -179,10 +181,10 @@ mod tests {
     fn shows_each_description_then_its_date() {
         let html = render_home_page();
         let main = main_of(&html);
-        let first = "<p>SAP hybris change events system: architecture and inner behaviour.</p>\
-            <time datetime=\"2023-04-30\">30 April 2023</time>";
-        let second = "<p>Dive into the PK generation logic of SAP hybris, for extreme use cases.</p>\
-            <time datetime=\"2023-04-25\">25 April 2023</time>";
+        let first = "<p>Description of first-test-article.</p>\
+            <time datetime=\"2024-01-15\">15 January 2024</time>";
+        let second = "<p>Description of second-test-article.</p>\
+            <time datetime=\"2024-03-20\">20 March 2024</time>";
         assert!(main.contains(first), "{main}");
         assert!(main.contains(second), "{main}");
     }

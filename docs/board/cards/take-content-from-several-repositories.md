@@ -153,6 +153,21 @@ site and its publication only.
     branch were refused too;
   - test 5 holds: both rulesets, read back from GitHub, name the App
     as their only bypass.
+- **The third step, done on 2026-12-05: the unit tests' own
+  articles.** A test module, `src/test_articles.rs`, composes
+  fictitious articles in memory from the predefined components and
+  reads them through the same loading path as a real one. The two
+  groups of tests on the real articles became one, on a test article
+  with every component; the ten tests of the second group repeated
+  those of the first. Written by a sub-agent on Sonnet, reviewed by the
+  agent, who had the check of the code block made to look for the
+  component, not only its text. Tests 13 to 18 hold, checked by the
+  agent: the site built is identical, byte for byte, to the one built
+  before, and every check of the pipeline passes. Accepted by the user:
+  the sitemap's test `every_source_is_a_file_that_exists` no longer
+  looks at the articles' sources, which test articles do not have; a
+  real article's file exists by construction, since the build finds it
+  by reading the folder.
 
 ## Questions to answer
 
