@@ -23,15 +23,11 @@ live since 2026-10-26
   one check on a real event in the private repository: a changed or
   removed file in `published/`; a push that does not touch it was
   checked on 2026-12-05.
-- [Check the articles' text in the build](cards/check-page-bodies-in-the-build.md):
-  not empty, without HTML and without a second front matter, with the
-  same rule as a wrong field, instead of unit tests on the real
-  articles; before the articles leave this repository, so their text
-  does not go unchecked. Cut on 2026-12-05: the empty table headers
-  and the other pages wait in cards of their own.
 - [Fetch the articles in the build](cards/fetch-the-articles-in-the-build.md),
   from the latest state of `blog-published-content`, with their dates
-  from its history; `content/articles/` leaves this repository.
+  from its history; `content/articles/` leaves this repository. Its
+  articles' text is checked by the build since 2026-12-05
+  ([card](cards/check-page-bodies-in-the-build.md)).
 - [Publish new articles by themselves](cards/publish-new-articles-by-themselves.md),
   from a scheduled workflow, on the last released version of the site,
   never from `main`; after three failures it waits for a run by hand.

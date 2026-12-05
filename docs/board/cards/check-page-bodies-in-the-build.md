@@ -1,7 +1,8 @@
 # Check the articles' text in the build
 
 - **Created:** 2026-11-08
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-05
 
 ## Why
 
@@ -47,12 +48,13 @@ the build do when a field is missing or wrong?").
   joined them on 2026-12-05, decided by the user: the text does not
   start with a line `---`, which would be a second front matter (see
   the last question below).
-- **The two checks were kept together,** in this card, rather than
-  checking the empty text in the articles' card: the type for the text
-  is born once, with both rules.
+- **The checks on the text were kept together,** in this card, rather
+  than checking the empty text in the articles' card: the type for the
+  text is born once, with all its rules.
 - **The check on HTML concerns every page,** the curriculum, about and
   licence pages too, not only the articles: it is linked to the card on
-  [the other pages' fields](read-page-fields-from-markdown.md).
+  [the other pages' fields](read-page-fields-from-markdown.md). The
+  other pages left this card with the cut (see "What it leaves").
 - **The unit tests that check the real articles' content come here**
   (decided by the user on 2026-12-04, in the card
   [take the site's content from several repositories](take-content-from-several-repositories.md)):
@@ -63,18 +65,9 @@ the build do when a field is missing or wrong?").
 
 The ones known when the card was written; there may be more.
 
-- **How the error names the table and the column with the empty
-  header,** so the author can find it in the Markdown.
+Two questions known from the start, on the empty table headers and on
+the other pages, left with the cut and are listed in "What it leaves".
 
-  Left to the card
-  [check empty table headers in the build](check-empty-table-headers-in-the-build.md),
-  with the check itself (see "What it leaves").
-- **Whether the other pages get the same type,** and what skipping one
-  of them means.
-
-  Left to the card
-  [check the other pages' text in the build](check-the-other-pages-text-in-the-build.md),
-  with the check itself (see "What it leaves").
 - **What happens to the unit tests that check HTML today:** removed, or
   kept as a check on the real files.
 
@@ -156,14 +149,63 @@ The code and its tests:
 8. Every check of `build.yml` passes: formatting, clippy, unit tests,
    type check, browser tests.
 
+## Recap
+
+The card was taken into work and translated into the current format
+(`41130a8`), cut (`32df0e1`) and given its acceptance tests
+(`90abba9`), all on 2026-12-05.
+
+### What the build checks now
+
+Written by a sub-agent on Sonnet and reviewed by the agent (`7dfbfc5`).
+An article's text is a type of its own, `ArticleText` in
+`src/article_page.rs`, built with `TryFrom` and holding only a text
+that follows the three rules: not empty, no HTML, no line `---` as its
+first line that is not blank. An article's error is now either a
+problem of its front matter or of its text, and a text's error follows
+the same path as a wrong field. The HTML is looked for with the same
+reader and options that write the page; the unit test it replaces used
+a reader without tables. Nine unit tests on the test articles cover
+the rules; the test on the real articles' text is removed. Two
+descriptions of where HTML is checked were brought up to date, in
+`CLAUDE.md` ("Stack") and in the comment of the other pages' test in
+`src/markdown.rs`.
+
+### How it was checked
+
+Every acceptance test holds, checked again by the agent after the
+sub-agent: formatting, clippy, 444 unit tests, the type check and 331
+browser tests pass (one skipped, as before), and the site built is
+identical, byte for byte, to a copy taken before the work. Test 5 was
+also tried on a real build: a copy of the articles' folder with an
+article holding `<b>bold</b>`, read through `ARTICLES_FOLDER`, was
+skipped and listed by the local build, and stopped the build run as
+the pipeline runs it (exit 1), both naming the file's line 7.
+
+## Cautions
+
+- **Only the first problem of an article is reported,** in this order:
+  an empty text, a second front matter, HTML. As for the front matter,
+  fixing one may show the next.
+- **The HTML quoted is the first piece the reader gives:** the opening
+  tag alone for inline HTML (`<b>` in `<b>bold</b>`), the first line
+  for a block of several lines.
+- **An article cannot open with a horizontal line:** a `---` as the
+  first line that is not blank of its text is always taken for a second
+  front matter.
+
 ## What it leaves
 
 Cut on 2026-12-05, by the user:
 
-- **The empty header cell of a table,** in the articles: card
+- **The empty header cell of a table,** in the articles, with the
+  question of how the error names the table and the column, so the
+  author can find it in the Markdown: card
   [check empty table headers in the build](check-empty-table-headers-in-the-build.md).
 - **The check on HTML in the other pages,** the curriculum, about,
-  licence, style guide and frame pages: card
+  licence, style guide and frame pages, with the questions whether they
+  get the same type for their text and what skipping one of them
+  means: card
   [check the other pages' text in the build](check-the-other-pages-text-in-the-build.md).
 
 ## References
