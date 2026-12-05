@@ -20,8 +20,9 @@ live since 2026-10-26
   the public repository `blog-published-content`, live with one
   article. Cut on 2026-12-04: what is left in the card is articles of
   their own for the unit tests, done on 2026-12-05. The card waits for
-  two checks on real events in the private repository: a changed or
-  removed file in `published/`, and a push that does not touch it.
+  one check on a real event in the private repository: a changed or
+  removed file in `published/`; a push that does not touch it was
+  checked on 2026-12-05.
 - [Check the pages' text in the build](cards/check-page-bodies-in-the-build.md):
   not empty, without HTML and without empty table headers, with the
   same rule as a wrong field, instead of HTML checked by unit tests

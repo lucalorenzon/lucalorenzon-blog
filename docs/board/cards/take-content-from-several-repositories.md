@@ -168,6 +168,14 @@ site and its publication only.
   looks at the articles' sources, which test articles do not have; a
   real article's file exists by construction, since the build finds it
   by reading the folder.
+- **Test 3 holds** (checked by the agent on 2026-12-05, on the user's
+  remark that such a push had already happened). The user's push of
+  2026-12-04 to the private repository's main branch, from `9550d41`
+  to `cf11b4c`, touched only `research/` and the private board, not
+  `published/`. It started no run of the workflow `publish`, whose
+  only run is still the one of 2026-12-03 for `9550d41`, and the
+  public repository's last commit is still `9f5ff8d`. Test 1 still
+  waits for a changed and a removed file in `published/`.
 
 ## Questions to answer
 
