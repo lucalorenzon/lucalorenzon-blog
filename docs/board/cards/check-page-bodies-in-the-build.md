@@ -101,10 +101,13 @@ The ones known when the card was written; there may be more.
   **Answered by the user on 2026-12-05.** The articles first; the
   other pages can wait. Among the articles' checks, the empty text and
   the HTML now; the empty table header can wait. The agent had noted
-  that the first two are decided on the whole text and named by the
-  file alone, as a wrong field is, while the third needs to say where
-  the table is, an open question, and is a matter of accessibility
-  rather than of HTML coming from outside.
+  that the first two are decided on the whole text, while the third
+  needs to say where the table is, an open question, and is a matter
+  of accessibility rather than of HTML coming from outside. Corrected
+  by the agent the same day: it had said the first two are named by
+  the file alone, as a wrong field is, but a field the YAML reader
+  finds wrong is named by its line and column; the empty text is
+  named by the file, the HTML by its line (acceptance test 2).
 
 ## Dependencies
 
@@ -114,6 +117,44 @@ The ones known when the card was written; there may be more.
   The card [fetch the articles in the build](fetch-the-articles-in-the-build.md)
   waits for this one, since without it HTML in an article fetched from
   the public repository would go unchecked.
+
+## Acceptance tests
+
+Agreed with the user on 2026-12-05. The article's text is what
+follows its front matter.
+
+The rules on the text:
+
+1. A text that is empty, or holds only spaces and blank lines, is an
+   error of the article; the message names the file.
+2. A text that holds HTML, as a block or inline, is an error of the
+   article; the message names the file and the line, counted in the
+   file's lines as for the front matter, and quotes the HTML found.
+   When there is more than one, the first is enough.
+3. What looks like HTML but is not is no error: a tag inside a code
+   block or inline code, and an address between angle brackets such as
+   `<https://example.org>`.
+4. A text whose first line that is not blank is `---` is an error of
+   the article, since it would be a second front matter; the message
+   names the file and the line. Blank lines before it count, unlike the
+   unit test it replaces, which looked at the first character only: a
+   front matter pasted twice easily has a blank line before it.
+
+What the build does, as for a wrong field:
+
+5. On the author's machine an article with one of these errors is
+   skipped and listed in the summary; in the pipeline the build stops.
+
+The code and its tests:
+
+6. The unit test
+   `the_body_of_every_real_article_has_no_raw_html_and_no_front_matter`
+   is removed; each rule has its unit tests on the test articles, in
+   memory.
+7. The site built is identical, byte for byte, to the one built
+   before, since the real articles already follow every rule.
+8. Every check of `build.yml` passes: formatting, clippy, unit tests,
+   type check, browser tests.
 
 ## What it leaves
 
