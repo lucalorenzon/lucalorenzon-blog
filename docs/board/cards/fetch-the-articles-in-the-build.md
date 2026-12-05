@@ -1,7 +1,8 @@
 # Fetch the articles in the build
 
 - **Created:** 2026-12-04
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-05
 
 ## Why
 
@@ -126,6 +127,23 @@ The ones known when the card was written; there may be more.
   together to the job that builds the site. If each job fetched them,
   an article published in between would reach the build without a
   date, and the build would stop.
+- **What `content/README.md` and `README.md` say about the licences
+  once the articles leave.** Their rows on the articles also stood for
+  the text that stays here: the Markdown files in `src/` were "under
+  CC BY 4.0, as the articles", and the other pages had no row of their
+  own. (Added by the agent on 2026-12-05, while writing the
+  documentation.)
+
+  **Answered by the user on 2026-12-05.** Two readers: the visitor of
+  the site reads the site's licence page, which already covers the
+  articles and does not change; the reader of `content/` on GitHub
+  finds no articles there, so nothing needs describing about them. The
+  text left in `content/` and `src/` is under CC BY 4.0, as before,
+  now written as a row of its own, and the curriculum under CC BY-ND
+  4.0. `content/LICENSE-MIT-0`, which covered only the articles' code
+  samples, is removed (also decided by the user). One sentence in each
+  file says the articles are in `blog-published-content`, with their
+  licences.
 
 ## Dependencies
 
@@ -141,7 +159,9 @@ The ones known when the card was written; there may be more.
   (checked by the agent with a clone). The user publishes the hybris
   PK article from the private repository before the site takes its
   articles from there (said by the user on 2026-12-05); otherwise it
-  would leave the site, against acceptance test 7.
+  would leave the site, against acceptance test 7. Published the same
+  day, at commit `2ac67ae` of `blog-published-content`, identical to
+  the copy in `content/articles/`.
 
 ## Acceptance tests
 
@@ -167,6 +187,75 @@ and keep their numbers; 6 is reworded, 19 and 20 are new.
     message names the setting.
 20. In the pipeline, the articles and their dates come from the same
     commit of `blog-published-content`.
+
+## Recap
+
+Done in commit `2c7f98e`, after the card was taken into work
+(`74fdc9c`) and its tests agreed (`227f8b4`).
+
+### What the build does now
+
+- `scripts/fetch-articles.sh` clones the repository named by
+  `ARTICLES_REPOSITORY` (by default `blog-published-content` on GitHub)
+  into `target/articles-repository`, removing an earlier clone first.
+  If git cannot read it, the script stops with a message that names
+  the setting.
+- `scripts/content-dates/content_dates.py`, with `--articles-repo`,
+  dates the clone's `articles/*.md` from its history and writes them
+  in the one dates file, under the path the build gives each article
+  (the clone's path joined with `articles/<name>.md`), which is how the
+  sitemap looks a date up.
+- On the author's machine, `scripts/build-site.sh` runs both when
+  `ARTICLES_FOLDER` is not set. In the pipeline, the `gather-inputs`
+  job runs both and puts the articles' folder in its artifact beside
+  the dates; the `build` job downloads it into `target/` and sets
+  `ARTICLES_FOLDER`, so it does not fetch again.
+- Of the seven checkouts counted on 2026-12-03, only the two jobs above
+  needed a change: the others test or publish a site already built.
+  `deploy.yml` calls `build.yml` and did not change.
+- `content/articles/` and `content/LICENSE-MIT-0` are removed, with the
+  unit tests that read the real articles (`every_real_article_builds`,
+  `the_real_articles_folder_has_articles`); the sitemap's test on the
+  Markdown files of `content/` and `src/` runs on the unit tests' own
+  articles.
+
+### How the tests were checked
+
+- 6, 8, 19: on the author's machine, by the agent, with a build from
+  GitHub, one from a `file://` clone and one from an address that
+  cannot be reached.
+- 7: by the agent, building the commit before the change and the
+  change itself: the same files, and in `sitemap.xml` only the two
+  articles' dates differ (2026-11-08 before; 2026-12-03 and 2026-12-05
+  after).
+- 10: `content/articles/` is gone from the repository.
+- 20: on the pipeline's run of `2c7f98e` (run 47545570887): the
+  articles were fetched once, in `gather-inputs`, at `2ac67ae`; the
+  build used the folder from the artifact; the built sitemap has the
+  dates 2026-12-03 and 2026-12-05.
+
+## Cautions
+
+- Every build on the author's machine now needs to reach the articles'
+  repository: without a network, set `ARTICLES_REPOSITORY` to a local
+  clone (`file:///...`). Articles fetched by an earlier build are never
+  reused.
+- The articles' dates are keyed by the clone's path as given to the
+  dates step: the dates step and `ARTICLES_FOLDER` must name the same
+  clone, or the build stops for missing dates.
+- `fetch-articles.sh` has no unit test of its own; the builds above
+  exercise it.
+- The README of `blog-published-content`, written in the private
+  repository, still says the site takes the articles at a version
+  fixed here, and names the site `lucalorenzon.it`: a card was written
+  there on 2026-12-05 (`docs/board/cards/correct-the-public-readme.md`
+  of `lucalorenzon-blog-content`).
+
+## What it leaves
+
+Nothing in this repository: every acceptance test holds and every
+question has its answer. The card on the public README lives in the
+private repository (see "Cautions").
 
 ## References
 
