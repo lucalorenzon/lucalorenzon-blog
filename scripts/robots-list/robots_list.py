@@ -32,15 +32,15 @@ from pathlib import Path
 from typing import Any
 
 # The pinned source: robots.json of https://github.com/ai-robots-txt/ai.robots.txt
-# at this commit (2026-11-05), committed as ai-robots-txt/robots.json. The
+# at this commit (2026-12-04), committed as ai-robots-txt/robots.json. The
 # commit records where the copy came from and is where --check-updates starts.
 # Moving the pin is a deliberate act: run --check-updates, read what would
 # change, then replace ai-robots-txt/robots.json (and LICENSE, if it changed)
 # with the project's files at the new commit and change the two constants
 # below.
 PROJECT = "ai-robots-txt/ai.robots.txt"
-PINNED_COMMIT = "508985e256295b837210c8d13cf8dd8f1bd04673"
-PINNED_SHA256 = "4695fa6839dfb2ff8dbd9e00f673b9685fa5c16d0cb86e3fb779469baf185337"
+PINNED_COMMIT = "3843f690112a89a1c20e2a76826103ec1351d831"
+PINNED_SHA256 = "ee273f788684f25f57057c90024083bde97ad535506601dd9810575f469e12c0"
 
 # Where the committed copy lives, relative to the repository.
 COMMITTED_LIST = Path("scripts/robots-list/ai-robots-txt/robots.json")
