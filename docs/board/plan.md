@@ -23,11 +23,12 @@ live since 2026-10-26
   one check on a real event in the private repository: a changed or
   removed file in `published/`; a push that does not touch it was
   checked on 2026-12-05.
-- [Check the pages' text in the build](cards/check-page-bodies-in-the-build.md):
-  not empty, without HTML and without empty table headers, with the
-  same rule as a wrong field, instead of HTML checked by unit tests
-  only; before the articles leave this repository, so their text does
-  not go unchecked.
+- [Check the articles' text in the build](cards/check-page-bodies-in-the-build.md):
+  not empty, without HTML and without a second front matter, with the
+  same rule as a wrong field, instead of unit tests on the real
+  articles; before the articles leave this repository, so their text
+  does not go unchecked. Cut on 2026-12-05: the empty table headers
+  and the other pages wait in cards of their own.
 - [Fetch the articles in the build](cards/fetch-the-articles-in-the-build.md),
   from the latest state of `blog-published-content`, with their dates
   from its history; `content/articles/` leaves this repository.
@@ -113,6 +114,9 @@ brought is in its card and in `CHANGELOG.md`.
 - [Read the other pages' title and description from the Markdown](cards/read-page-fields-from-markdown.md),
   the curriculum, about and licence pages, and where the home page's
   description goes, after the articles.
+- [Check the other pages' text in the build](cards/check-the-other-pages-text-in-the-build.md),
+  the curriculum, about, licence, style guide and frame pages, whose
+  HTML only unit tests check today; cut from the articles' card.
 - [Take the pages' addresses from a slug, with redirects](cards/take-page-addresses-from-slug.md),
   so an address can follow the marketing campaigns without breaking
   the old one.
@@ -121,6 +125,9 @@ brought is in its card and in `CHANGELOG.md`.
 - [Use the publication date in the sitemap](cards/use-publication-date-in-the-sitemap.md),
   instead of the day a change was written, without publishing something
   other than what was tested.
+- [Check empty table headers in the build](cards/check-empty-table-headers-in-the-build.md),
+  in the articles, so a screen reader never hears a value without its
+  label; cut from the articles' card.
 - [Cover the WCAG criteria axe cannot check](cards/cover-wcag-criteria-axe-cannot-check.md),
   criterion by criterion, levels A, AA and AAA, now that readability
   is done ([card](cards/improve-site-readability.md)): for

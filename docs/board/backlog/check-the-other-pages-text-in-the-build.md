@@ -1,0 +1,1 @@
+../cards/check-the-other-pages-text-in-the-build.md
