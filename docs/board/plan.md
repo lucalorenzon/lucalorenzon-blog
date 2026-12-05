@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -19,9 +19,9 @@ live since 2026-10-26
   `lucalorenzon-blog-content` and published by its workflow only in
   the public repository `blog-published-content`, live with one
   article. Cut on 2026-12-04: what is left in the card is articles of
-  their own for the unit tests, so they stop depending on the real
-  ones before these leave this repository. Next: their acceptance
-  tests.
+  their own for the unit tests, done on 2026-12-05. The card waits for
+  two checks on real events in the private repository: a changed or
+  removed file in `published/`, and a push that does not touch it.
 - [Check the pages' text in the build](cards/check-page-bodies-in-the-build.md):
   not empty, without HTML and without empty table headers, with the
   same rule as a wrong field, instead of HTML checked by unit tests
