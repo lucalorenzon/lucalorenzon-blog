@@ -266,7 +266,6 @@ fn escape_xml(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::article_page::real_articles;
     use crate::test_articles::two_articles;
     use std::fs;
     use std::path::{Path, PathBuf};
@@ -425,17 +424,12 @@ mod tests {
     #[test]
     fn every_markdown_file_in_content_and_src_is_the_source_of_exactly_one_entry() {
         // Not pages. Mirrors EXCLUDED in scripts/content-dates/content_dates.py: change both.
-        const NOT_PAGES: [&str; 2] = ["content/README.md", "content/LICENSE-MIT-0"];
+        const NOT_PAGES: [&str; 1] = ["content/README.md"];
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let mut files = Vec::new();
         walk(&root.join("content"), &mut files);
         walk(&root.join("src"), &mut files);
-        let pages = pages(
-            &site(),
-            &real_articles(),
-            &crate::style_guide::fonts::real(),
-        )
-        .unwrap();
+        let pages = pages(&site(), &two_articles(), &crate::style_guide::fonts::real()).unwrap();
         for file in files {
             let relative = file
                 .strip_prefix(root)

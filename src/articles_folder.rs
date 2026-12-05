@@ -3,9 +3,9 @@
 //!
 //! The folder is named by the environment variable [`VARIABLE`], as the build's other inputs
 //! are (`CONTENT_DATES_FILE`, `BLOCKED_ROBOTS_FILE`). One difference: a missing folder is
-//! never tolerated, not even on the author's machine. Once the folder is fetched from another
-//! repository, a wrong publication could empty it, and a site with no articles would be built
-//! and published with nothing to tell.
+//! never tolerated, not even on the author's machine. The folder is fetched from another
+//! repository (`blog-published-content`), so a wrong publication could empty it, and a site
+//! with no articles would be built and published with nothing to tell.
 
 use crate::article_page::ArticleFile;
 use std::{fs, io, path::Path};
@@ -101,8 +101,7 @@ pub fn read(folder: &str) -> Result<Found, ArticlesFolderError> {
 }
 
 /// Reads `folder`, but names the files as if it were `shown_as`: the sitemap's dates are
-/// looked up by the file's path relative to the repository, and the tests read the real
-/// articles from the manifest folder.
+/// looked up by the file's path as the build shows it.
 pub fn read_shown_as(folder: &Path, shown_as: &str) -> Result<Found, ArticlesFolderError> {
     if !folder.exists() {
         return Err(ArticlesFolderError::Missing {
@@ -386,13 +385,5 @@ mod tests {
                 temp.shown()
             )
         );
-    }
-
-    #[test]
-    fn the_real_articles_folder_has_articles() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let found = read_shown_as(&root.join("content/articles"), "content/articles").unwrap();
-        assert!(!found.files.is_empty());
-        assert!(found.not_articles.is_empty());
     }
 }

@@ -463,25 +463,6 @@ pub fn render_article_page(article: &Article, site: &SiteAddress) -> String {
     format!("<!DOCTYPE html>{body}")
 }
 
-/// The real article files of the site, read from `content/articles/` as the build reads its
-/// folder, for the tests. Their sources are named from the repository's root, as in the build.
-#[cfg(test)]
-pub fn real_article_files() -> Vec<ArticleFile> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    crate::articles_folder::read_shown_as(&root.join("content/articles"), "content/articles")
-        .unwrap()
-        .files
-}
-
-/// The real articles of the site, for the tests of the other pages. Panics if one is invalid:
-/// `every_real_article_builds` says which.
-#[cfg(test)]
-pub fn real_articles() -> Vec<Article> {
-    let loaded = load_articles(&real_article_files());
-    assert!(loaded.problems.is_none(), "{:?}", loaded.problems);
-    loaded.articles
-}
-
 #[cfg(test)]
 mod tests {
 
@@ -1231,14 +1212,6 @@ mod tests {
                     .starts_with("2 article(s) have problems:\n  - content/articles/a.md: ")
             );
             assert!(!problems.to_string().ends_with('\n'));
-        }
-
-        #[test]
-        fn every_real_article_builds() {
-            let files = real_article_files();
-            let loaded = load_articles(&files);
-            assert!(loaded.problems.is_none(), "{:?}", loaded.problems);
-            assert_eq!(loaded.articles.len(), files.len());
         }
     }
 }

@@ -1,7 +1,8 @@
 //! Fictitious articles for the unit tests. They exist only in memory: each test composes the one
 //! it needs from the components below, and the article goes through the same loading path as a
 //! real one (an [`ArticleFile`], then [`load_articles`]), so the front matter is read too. The
-//! tests of the other pages therefore do not depend on the articles in `content/articles/`.
+//! tests of the other pages therefore do not depend on the real articles, which live in another
+//! repository.
 
 use crate::article_page::{Article, ArticleFile, load_articles};
 
@@ -35,7 +36,7 @@ pub struct TestArticle {
 }
 
 impl TestArticle {
-    /// An article whose file is `content/articles/<name>.md` and whose page is
+    /// An article whose file is (as a made-up path) `content/articles/<name>.md` and whose page is
     /// `articles/<name>.html`.
     pub fn new(name: &str) -> Self {
         Self {

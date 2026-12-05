@@ -6,9 +6,12 @@
 # "snapshot" up to date with a zip of the tested site (job snapshot), which
 # deploy.yml publishes when it was built from the tagged commit.
 # Job gather-inputs collects what comes from outside the build and hands it to
-# job build as files (artifact "inputs"): the date of the last change of each
-# content file, read from the full git history (build checks out the last
-# commit only), and the names of the robots robots.txt blocks, from the
+# job build as files (artifact "inputs"): the articles, fetched once from the
+# public repository blog-published-content (scripts/fetch-articles.sh, no
+# credentials); the date of the last change of each content file, read from the
+# full git history (build checks out the last commit only) and, for the articles,
+# from the history of that same clone, so the articles and their dates come from
+# one commit; and the names of the robots robots.txt blocks, from the
 # community list of AI robots committed in scripts/robots-list/ (no download).
 # The browser test (end2end/) runs on the freshly built site served locally
 # (job browser-test).
@@ -148,8 +151,18 @@ jobs:
       - name: Test the dates step
         run: python3 -m unittest discover -s scripts/content-dates -p 'test_*.py'
 
+      # One fetch: the dates step below reads the history of this same clone, and
+      # the clone's articles folder goes to the build in the artifact.
+      - name: Fetch the articles
+        run: scripts/fetch-articles.sh
+
+      # The articles' dates are written under the path the build gives the articles
+      # (ARTICLES_FOLDER in the build job: the clone's path joined with "articles").
       - name: Find the date of the last change of each content file
-        run: python3 scripts/content-dates/content_dates.py --output target/generated/content-dates.tsv
+        run: >
+          python3 scripts/content-dates/content_dates.py
+          --output target/generated/content-dates.tsv
+          --articles-repo target/articles-repository
 
       - name: Test the robots list step
         run: python3 -m unittest discover -s scripts/robots-list -p 'test_*.py'
@@ -157,8 +170,10 @@ jobs:
       - name: Filter the list of robots
         run: python3 scripts/robots-list/robots_list.py --output target/generated/blocked-robots.txt
 
-      # Both files are in target/generated, so the artifact holds them at its
-      # root and the build downloads them back into the same folder.
+      # The three paths are under target/, which is their least common ancestor, so
+      # the artifact holds them as generated/... and articles-repository/articles/...
+      # and the build downloads them back into target/, at the same paths. The clone's
+      # .git folder is not in the artifact: it is hidden and not wanted.
       - name: Keep the inputs for the build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -166,6 +181,7 @@ jobs:
           path: |
             target/generated/content-dates.tsv
             target/generated/blocked-robots.txt
+            target/articles-repository/articles
           retention-days: 1
           if-no-files-found: error
 
@@ -217,10 +233,11 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: inputs
-          path: target/generated
+          path: target
 
       - name: Build the site
         env:
+          ARTICLES_FOLDER: target/articles-repository/articles
           CONTENT_DATES_FILE: target/generated/content-dates.tsv
           BLOCKED_ROBOTS_FILE: target/generated/blocked-robots.txt
         run: scripts/build-site.sh

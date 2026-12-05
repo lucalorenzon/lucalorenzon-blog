@@ -78,7 +78,6 @@ class CollectTest(RepoTestCase):
         self.commit(
             {
                 "content/README.md": "r",
-                "content/LICENSE-MIT-0": "l",
                 "content/a.md": "a",
             }
         )
@@ -108,6 +107,97 @@ class CollectTest(RepoTestCase):
     def test_files_outside_content_are_ignored(self):
         self.commit({"other/a.md": "a", "content/a.txt": "t"})
         self.assertEqual(content_dates.collect(self.repo), [])
+
+
+class ArticlesRepositoryTest(RepoTestCase):
+    """The articles are dated from the history of their own repository."""
+
+    def test_articles_are_keyed_by_the_clone_path_joined_with_their_path(self):
+        self.commit({"articles/a.md": "a"}, author="2026-03-01")
+        self.commit({"articles/b.md": "b"}, author="2026-03-02")
+        self.commit({"articles/a.md": "a2"}, author="2026-03-03")
+        self.assertEqual(
+            content_dates.collect_articles(self.repo),
+            [
+                (f"{self.repo.as_posix()}/articles/a.md", "2026-03-03"),
+                (f"{self.repo.as_posix()}/articles/b.md", "2026-03-02"),
+            ],
+        )
+
+    def test_only_markdown_files_directly_in_the_articles_folder_count(self):
+        self.commit(
+            {
+                "articles/a.md": "a",
+                "articles/notes.txt": "t",
+                "articles/sub/b.md": "b",
+                "README.md": "r",
+                "other/c.md": "c",
+            }
+        )
+        self.assertEqual(content_dates.article_files(self.repo), ["articles/a.md"])
+
+    def test_a_file_without_a_commit_has_no_date(self):
+        self.commit({"articles/a.md": "a"})
+        (self.repo / "articles" / "new.md").write_text("n", encoding="utf-8")
+        self.assertEqual(
+            [p for p, _ in content_dates.collect_articles(self.repo)],
+            [f"{self.repo.as_posix()}/articles/a.md"],
+        )
+
+    def test_main_writes_both_repositories_in_one_sorted_file(self):
+        articles = Path(self._tmp.name) / "articles-clone"
+        articles.mkdir()
+        run_git(articles, "init", "-q")
+        run_git(articles, "config", "user.name", "Test")
+        run_git(articles, "config", "user.email", "test@example.com")
+        run_git(articles, "config", "commit.gpgsign", "false")
+        (articles / "articles").mkdir()
+        (articles / "articles" / "x.md").write_text("x", encoding="utf-8")
+        run_git(articles, "add", "-A")
+        run_git(articles, "commit", "-q", "-m", "x", author="2026-02-02")
+        self.commit({"content/a.md": "a"}, author="2026-01-01")
+        output = Path(self._tmp.name) / "out" / "dates.tsv"
+        code = content_dates.main(
+            [
+                "--repo",
+                str(self.repo),
+                "--output",
+                str(output),
+                "--articles-repo",
+                str(articles),
+            ]
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            output.read_text(encoding="utf-8"),
+            f"{articles.as_posix()}/articles/x.md\t2026-02-02\ncontent/a.md\t2026-01-01\n",
+        )
+
+    def test_in_ci_a_clone_that_is_not_a_repository_fails(self):
+        plain = Path(self._tmp.name) / "plain"
+        (plain / "articles").mkdir(parents=True)
+        (plain / "articles" / "a.md").write_text("a", encoding="utf-8")
+        output = Path(self._tmp.name) / "out" / "dates.tsv"
+        stderr = io.StringIO()
+        with (
+            mock.patch.dict(
+                os.environ,
+                {"CI": "true", "GIT_CEILING_DIRECTORIES": self._tmp.name},
+            ),
+            contextlib.redirect_stderr(stderr),
+        ):
+            code = content_dates.main(
+                [
+                    "--repo",
+                    str(self.repo),
+                    "--output",
+                    str(output),
+                    "--articles-repo",
+                    str(plain),
+                ]
+            )
+        self.assertNotEqual(code, 0)
+        self.assertIn("error: git rev-parse --git-dir failed", stderr.getvalue())
 
 
 class OutputTest(RepoTestCase):

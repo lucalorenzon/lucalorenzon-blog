@@ -39,28 +39,42 @@ The build takes the site's full address from `SITE_ADDRESS`, by default
 relative paths; only `404.html` uses the address's path part, so it works
 at any depth. Why: `docs/adr/ADR-002-relative-paths-and-site-address-at-build.md`.
 
-The build also needs the date of the last change of each content file, read
-from git (author date) by `scripts/content-dates/content_dates.py`. Locally
-`scripts/build-site.sh` runs it; in the pipeline the `gather-inputs` job
-runs it on the full history and the build uses its file, via
-`CONTENT_DATES_FILE`. Its tests:
-`python3 -m unittest discover -s scripts/content-dates -p 'test_*.py'`.
+The articles are not in this repository. They are written in a private
+repository and published in the public repository
+[`blog-published-content`](https://github.com/lucalorenzon/blog-published-content),
+in its folder `articles/`; the build fetches them from there with git
+(`scripts/fetch-articles.sh`), into `target/articles-repository`, starting
+clean each time. `ARTICLES_REPOSITORY` sets the address, by default the
+public repository on GitHub; a local one (`file:///path/to/a/clone`) lets
+the build work without a network. If git cannot read the repository, the
+build stops and says so. Why:
+`docs/board/cards/fetch-the-articles-in-the-build.md`.
 
-The articles are found by reading a folder when the build runs, not from a
-list in the code: `ARTICLES_FOLDER` names it, and `scripts/build-site.sh` sets
-it to `content/articles` when it is not set. A `.md` file in it is an article,
-and its page is `articles/<file name without .md>.html`, so a new article needs
-no change of code. Any other entry (a file with another extension, a subfolder)
-gets a warning and is left out. Unlike the two inputs around it, the folder is
-required everywhere: if the variable is not set, or the folder does not exist
-or holds no `.md` file, the build stops, on the author's machine too.
+The build reads the fetched folder, named by `ARTICLES_FOLDER`, when it
+runs, not a list in the code. A `.md` file in it is an article, and its
+page is `articles/<file name without .md>.html`, so a new article needs no
+change of code. Any other entry (a file with another extension, a
+subfolder) gets a warning and is left out. Unlike the inputs below, the
+folder is required everywhere: if it does not exist or holds no `.md`
+file, the build stops, on the author's machine too.
+
+The build also needs the date of the last change of each content file, read
+from git (author date) by `scripts/content-dates/content_dates.py`: this
+repository's history for its own files, and the history of the fetched
+clone for the articles (option `--articles-repo`), all in one file. Locally
+`scripts/build-site.sh` fetches the articles and runs it; in the pipeline the
+`gather-inputs` job fetches the articles once, runs it on the full history,
+and hands the articles and the dates file to the build, via
+`ARTICLES_FOLDER` and `CONTENT_DATES_FILE`, so both come from the same
+commit of the articles. Its tests:
+`python3 -m unittest discover -s scripts/content-dates -p 'test_*.py'`.
 
 It also needs the names of the robots the site's `robots.txt` blocks. A
 second step, `scripts/robots-list/robots_list.py`, reads the community
 list of AI robots (`ai-robots-txt/ai.robots.txt`) from a copy committed in
 `scripts/robots-list/ai-robots-txt/` at a pinned commit, together with the
 project's MIT licence, checks its SHA-256, and writes the names to block to a
-file. It uses no network, so a build does not depend on GitHub's servers.
+file. It uses no network, so this step does not depend on GitHub's servers.
 Locally `scripts/build-site.sh` runs it; in the pipeline the
 `gather-inputs` job does, and the build uses its file via
 `BLOCKED_ROBOTS_FILE`. A wrong checksum stops the build.
@@ -187,11 +201,12 @@ at the same time it runs the browser test again on the public address.
 ## License
 
 The site's code is under the [MIT](LICENSE) licence. The site's text in
-`content/` has licences of its own: CC BY 4.0 for the articles, MIT-0
-for their code samples, CC BY-ND 4.0 for the curriculum
-([details](content/README.md)). The Markdown files in `src/` that
-explain a component, shown as pages of the style guide, are text of the
-site, not code: they are under CC BY 4.0, as the articles. The fonts in
+`content/` has licences of its own: CC BY 4.0, except the curriculum,
+under CC BY-ND 4.0 ([details](content/README.md)). The Markdown files in
+`src/` that explain a component, shown as pages of the style guide, are
+text of the site, not code: they are under CC BY 4.0 too. The articles
+are not in this repository: their licences are in
+[`blog-published-content`](https://github.com/lucalorenzon/blog-published-content). The fonts in
 `assets/fonts/` keep their
 authors' licences, beside each font.
 
