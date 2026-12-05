@@ -64,7 +64,8 @@ where the decisions behind it were taken and stay written.
   card: once they leave, it no longer needs them.
 - **The acceptance tests** agreed with the user on 2026-12-03 and
   revised on 2026-12-04 in the card it comes from, with their numbers
-  there, to be reviewed when this card is taken into work:
+  there; reviewed when this card was taken into work (section
+  "Acceptance tests"):
   - 6. This repository's build fetches the latest state of
     `blog-published-content` in a step of its own, locally and in the
     pipeline, without credentials; the articles do not appear in this
@@ -81,13 +82,50 @@ The ones known when the card was written; there may be more.
 
 - **How the step fetches the articles:** a clone with git, which
   brings the history the dates need, or another way.
+
+  **Answered by the user on 2026-12-05.** A clone with git, and the
+  articles' dates are read from that clone's history, as the dates
+  step reads this repository's today. The front matter's `date` cannot
+  stand in for them: it is the publication date, shown to the reader,
+  while the sitemap's date is the last significant change of the text
+  ([card](add-sitemap.md)). Fetching and dating therefore go together:
+  without a date for every article the build stops.
+- **Whether the author's machine and the pipeline change in one step
+  or in two.** In the pipeline the dates are gathered by one job and
+  handed to the job that builds the site; changing the build on the
+  author's machine alone would leave the pipeline without dates for
+  the fetched articles, unless a temporary setting kept it on
+  `content/articles/`. (Added by the agent on 2026-12-05, while
+  cutting the card.)
+
+  **Answered by the user on 2026-12-05.** In one step: both places
+  fetch the articles and date them from the same change, and no
+  temporary setting is needed.
 - **Where the fetched articles are put,** outside the working copy's
   tracked files.
+
+  **Answered by the agent on 2026-12-05, agreed by the user.** In a
+  folder under `target/`, which git already ignores, so the articles
+  never become files of this repository.
 - **What the build does locally without a network,** or when GitHub
   cannot be reached.
+
+  **Answered by the user on 2026-12-05.** The articles always come
+  from a git repository, whose address is a setting: GitHub's address
+  of `blog-published-content` by default, and on the author's machine
+  a local one (`file://`) when wanted, so the build works without a
+  network. Which git operation reads it is the implementation's
+  choice. Reusing the articles fetched the last time was considered
+  and set aside for the local address.
 - **Whether the pipeline fetches the articles once,** for example in
   the `gather-inputs` job that already runs the dates step, and hands
   them to the other jobs, or each job fetches them.
+
+  **Answered by the agent on 2026-12-05, agreed by the user.** Once,
+  in the `gather-inputs` job, which hands the articles and their dates
+  together to the job that builds the site. If each job fetched them,
+  an article published in between would reach the build without a
+  date, and the build would stop.
 
 ## Dependencies
 
@@ -98,6 +136,37 @@ The ones known when the card was written; there may be more.
   done first too (decided by the user on 2026-12-04): otherwise HTML
   in an article's Markdown, checked today only by unit tests on the
   real articles, would go unchecked once the articles leave.
+- **The hybris PK article in `blog-published-content`.** On 2026-12-05
+  the public repository held only `articles/after-save-event.md`
+  (checked by the agent with a clone). The user publishes the hybris
+  PK article from the private repository before the site takes its
+  articles from there (said by the user on 2026-12-05); otherwise it
+  would leave the site, against acceptance test 7.
+
+## Acceptance tests
+
+Agreed with the user on 2026-12-05, when the card was taken into work.
+Tests 6, 7, 8 and 10 come from the card
+[take the site's content from several repositories](take-content-from-several-repositories.md)
+and keep their numbers; 6 is reworded, 19 and 20 are new.
+
+6. The build fetches the latest state of `blog-published-content`
+   with git, in a step of its own, on the author's machine and in the
+   pipeline, without credentials; the articles are not among this
+   repository's tracked files.
+7. The site built this way has the same pages as the one built from
+   `content/articles/`, except the sitemap's dates. It can be checked
+   only once the hybris PK article is published there (see
+   "Dependencies").
+8. The articles' dates in the sitemap come from the history of
+   `blog-published-content`.
+10. `content/articles/` no longer exists in this repository.
+19. The address of the articles' repository is a setting. With a
+    local address (`file://`) the build works without a network; with
+    the default address and no network, the build stops and its
+    message names the setting.
+20. In the pipeline, the articles and their dates come from the same
+    commit of `blog-published-content`.
 
 ## References
 
