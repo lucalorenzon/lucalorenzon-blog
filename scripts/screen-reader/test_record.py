@@ -4,7 +4,10 @@ Run: python3 -m unittest discover -s scripts/screen-reader -p 'test_*.py'
 """
 
 import array
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 import record
 
@@ -79,6 +82,20 @@ class EndDetectorTest(unittest.TestCase):
         reason, at = self.run_blocks(detector, [True] * 400)
         self.assertEqual(reason, record.REASON_MAX)
         self.assertEqual(at, 90.0)
+
+
+class HelpWithoutDocstringsTest(unittest.TestCase):
+    def test_help_works_when_docstrings_are_stripped(self):
+        script = Path(__file__).resolve().parent / "record.py"
+        result = subprocess.run(
+            [sys.executable, "-OO", str(script), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("usage:", result.stdout)
 
 
 if __name__ == "__main__":

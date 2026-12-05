@@ -29,13 +29,17 @@ EXPECTED = [
 
 
 def utterance(text: str, orca_line: str = "") -> str:
-    return (f"07:00:00.000000 - SPEECH DISPATCHER: Speaking "
-            f"'<speak><mark name=\"0:3\"/>{text}</speak>' \n{orca_line}")
+    return (
+        f"07:00:00.000000 - SPEECH DISPATCHER: Speaking "
+        f"'<speak><mark name=\"0:3\"/>{text}</speak>' \n{orca_line}"
+    )
 
 
 def orca_line(language: str) -> str:
-    return (f"                  ORCA rate 50, pitch 5.0, volume 10.0, "
-            f"language{language}, punctuation: MOST\n")
+    return (
+        f"                  ORCA rate 50, pitch 5.0, volume 10.0, "
+        f"language{language}, punctuation: MOST\n"
+    )
 
 
 SAY_ALL = "07:00:00.000000 - SAY ALL PRESENTER: Speaking (contents): [x]'y' (0 - 1)\n"
@@ -50,8 +54,13 @@ class ExtractTranscript(unittest.TestCase):
 
     def test_noise_is_excluded(self):
         texts = [text for _, text in check.extract_transcript(self.log)]
-        for noise in ("Screen reader on.", "Screen reader off.", "Browse mode",
-                      "Luca Lorenzon - Home Page", "document web"):
+        for noise in (
+            "Screen reader on.",
+            "Screen reader off.",
+            "Browse mode",
+            "Luca Lorenzon - Home Page",
+            "document web",
+        ):
             self.assertNotIn(noise, texts)
 
     def test_noise_is_in_the_fixture(self):
@@ -74,10 +83,18 @@ class ExtractTranscript(unittest.TestCase):
         self.assertEqual(check.extract_transcript(log), [])
 
     def test_reading_stops_at_first_non_say_all_utterance(self):
-        log = (utterance("Page has 1 landmark.") + SAY_ALL + utterance("one")
-               + utterance("stray") + SAY_ALL + utterance("two"))
-        self.assertEqual([text for _, text in check.extract_transcript(log)],
-                         ["Page has 1 landmark.", "one"])
+        log = (
+            utterance("Page has 1 landmark.")
+            + SAY_ALL
+            + utterance("one")
+            + utterance("stray")
+            + SAY_ALL
+            + utterance("two")
+        )
+        self.assertEqual(
+            [text for _, text in check.extract_transcript(log)],
+            ["Page has 1 landmark.", "one"],
+        )
 
 
 class Language(unittest.TestCase):
@@ -87,8 +104,9 @@ class Language(unittest.TestCase):
 
     def test_empty_language_is_the_default_voice(self):
         log = utterance("hello", orca_line(""))
-        self.assertEqual(check.parse_utterances(log),
-                         [(check.SYSTEM_LANGUAGE, "hello", False)])
+        self.assertEqual(
+            check.parse_utterances(log), [(check.SYSTEM_LANGUAGE, "hello", False)]
+        )
 
     def test_sd_line_is_not_used(self):
         sd = "                  SD rate 0, pitch 0, volume 100, language it\n"
@@ -96,8 +114,10 @@ class Language(unittest.TestCase):
         self.assertEqual(check.parse_utterances(log)[0][0], check.SYSTEM_LANGUAGE)
 
     def test_missing_language_line_means_system(self):
-        self.assertEqual(check.parse_utterances(utterance("one")),
-                         [(check.SYSTEM_LANGUAGE, "one", False)])
+        self.assertEqual(
+            check.parse_utterances(utterance("one")),
+            [(check.SYSTEM_LANGUAGE, "one", False)],
+        )
 
 
 class StripSsml(unittest.TestCase):
@@ -108,8 +128,10 @@ class StripSsml(unittest.TestCase):
 
 class Transcripts(unittest.TestCase):
     def test_format_is_language_tab_text(self):
-        self.assertEqual(check.format_transcript([("it", "Ciao"), ("system", "banner")]),
-                         "it\tCiao\nsystem\tbanner\n")
+        self.assertEqual(
+            check.format_transcript([("it", "Ciao"), ("system", "banner")]),
+            "it\tCiao\nsystem\tbanner\n",
+        )
 
     def test_diff_is_empty_when_equal(self):
         self.assertEqual(check.diff_transcripts("a\nb\n", "a\nb\n"), "")
@@ -123,8 +145,10 @@ class Transcripts(unittest.TestCase):
 class Versions(unittest.TestCase):
     def test_parse(self):
         text = "Orca\t51.1-1~bpo13+1\nFirefox\t140.0esr-1\n\nbroken line\n"
-        self.assertEqual(check.parse_versions(text),
-                         [("Orca", "51.1-1~bpo13+1"), ("Firefox", "140.0esr-1")])
+        self.assertEqual(
+            check.parse_versions(text),
+            [("Orca", "51.1-1~bpo13+1"), ("Firefox", "140.0esr-1")],
+        )
 
     def test_empty(self):
         self.assertEqual(check.parse_versions(""), [])
@@ -146,13 +170,17 @@ class DockerCommand(unittest.TestCase):
 
 class FormatRecord(unittest.TestCase):
     def test_clean_tree(self):
-        text = check.format_record("2026-10-30 09:00", "abc1234", False,
-                                   [("Orca", "51.1")], check.RESULT_SAME)
-        self.assertEqual(text, "## 2026-10-30 09:00\n\n"
-                               "- **Commit:** `abc1234`\n"
-                               "- **Where:** container\n"
-                               "- **Orca:** 51.1\n"
-                               "- **Transcript:** same as the reference\n")
+        text = check.format_record(
+            "2026-10-30 09:00", "abc1234", False, [("Orca", "51.1")], check.RESULT_SAME
+        )
+        self.assertEqual(
+            text,
+            "## 2026-10-30 09:00\n\n"
+            "- **Commit:** `abc1234`\n"
+            "- **Where:** container\n"
+            "- **Orca:** 51.1\n"
+            "- **Transcript:** same as the reference\n",
+        )
 
     def test_dirty_tree_is_said(self):
         text = check.format_record("t", "abc1234", True, [], check.RESULT_REGRESSION)

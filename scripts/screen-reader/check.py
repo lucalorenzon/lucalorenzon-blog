@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """On-demand screen reader check in a Docker container: Orca 51 reads the built
 site in Firefox, the transcript is compared with the reference, the run is
 recorded.
@@ -30,6 +29,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from typing import NoReturn
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
@@ -123,7 +123,9 @@ def parse_utterances(log_text: str) -> list[tuple[str, str, bool]]:
             continue
         match = _SPOKEN_RE.search(line)
         if match:
-            utterances.append((SYSTEM_LANGUAGE, strip_ssml(match.group(1)), say_all_seen))
+            utterances.append(
+                (SYSTEM_LANGUAGE, strip_ssml(match.group(1)), say_all_seen)
+            )
             say_all_seen = False
             awaiting_language = True
     return utterances
@@ -136,12 +138,14 @@ def extract_transcript(log_text: str) -> list[tuple[str, str]]:
     every following utterance that came from say-all. It ends at the first
     utterance after that which did not (e.g. "Screen reader off.")."""
     utterances = parse_utterances(log_text)
-    start = next((i for i, (_, text, _) in enumerate(utterances)
-                  if _SUMMARY_RE.match(text)), None)
+    start = next(
+        (i for i, (_, text, _) in enumerate(utterances) if _SUMMARY_RE.match(text)),
+        None,
+    )
     if start is None:
         return []
     transcript = [utterances[start][:2]]
-    for language, text, from_say_all in utterances[start + 1:]:
+    for language, text, from_say_all in utterances[start + 1 :]:
         if not from_say_all:
             break
         transcript.append((language, text))
@@ -156,9 +160,15 @@ def format_transcript(transcript: list[tuple[str, str]]) -> str:
 
 def diff_transcripts(reference: str, current: str) -> str:
     """Unified diff of the reference against this run; empty when equal."""
-    return "\n".join(difflib.unified_diff(
-        reference.splitlines(), current.splitlines(),
-        "reference", "this run", lineterm=""))
+    return "\n".join(
+        difflib.unified_diff(
+            reference.splitlines(),
+            current.splitlines(),
+            "reference",
+            "this run",
+            lineterm="",
+        )
+    )
 
 
 def parse_versions(text: str) -> list[tuple[str, str]]:
@@ -171,8 +181,9 @@ def parse_versions(text: str) -> list[tuple[str, str]]:
     return versions
 
 
-def docker_command(docker_found: bool, docker_info_works: bool,
-                   sudo_found: bool) -> list[str] | None:
+def docker_command(
+    docker_found: bool, docker_info_works: bool, sudo_found: bool
+) -> list[str] | None:
     """The command prefix for docker: plain when the user may talk to the
     daemon, `sudo docker` otherwise (only docker commands get sudo), None when
     neither is possible."""
@@ -183,23 +194,27 @@ def docker_command(docker_found: bool, docker_info_works: bool,
     return ["sudo", "docker"] if sudo_found else None
 
 
-def format_record(when: str, commit: str, dirty: bool,
-                  versions: list[tuple[str, str]], result: str) -> str:
+def format_record(
+    when: str, commit: str, dirty: bool, versions: list[tuple[str, str]], result: str
+) -> str:
     """One `## <date and time>` section of the record."""
     commit_text = f"`{commit}`" + (" with uncommitted changes" if dirty else "")
     version_lines = "".join(f"- **{name}:** {version}\n" for name, version in versions)
-    return (f"## {when}\n\n"
-            f"- **Commit:** {commit_text}\n"
-            f"- **Where:** container\n"
-            f"{version_lines}"
-            f"- **Transcript:** {result}\n")
+    return (
+        f"## {when}\n\n"
+        f"- **Commit:** {commit_text}\n"
+        f"- **Where:** container\n"
+        f"{version_lines}"
+        f"- **Transcript:** {result}\n"
+    )
 
 
 # ---------------------------------------------------------------------------
 # Processes and files: everything below touches the machine
 # ---------------------------------------------------------------------------
 
-def fail(message: str) -> None:
+
+def fail(message: str) -> NoReturn:
     print(f"error: {message}", file=sys.stderr)
     sys.exit(1)
 
@@ -208,9 +223,13 @@ def find_docker() -> list[str]:
     """Docker command prefix, or stop with a clear message."""
     found = shutil.which("docker") is not None
     if not found:
-        fail("'docker' is not installed or not in PATH; this check runs Orca in a container")
-    works = subprocess.run(["docker", "info"], capture_output=True,
-                           check=False).returncode == 0
+        fail(
+            "'docker' is not installed or not in PATH; this check runs Orca in a container"
+        )
+    works = (
+        subprocess.run(["docker", "info"], capture_output=True, check=False).returncode
+        == 0
+    )
     command = docker_command(found, works, shutil.which("sudo") is not None)
     if command is None:
         fail("docker is not usable by this user and 'sudo' is not available")
@@ -220,8 +239,9 @@ def find_docker() -> list[str]:
 
 
 def run_text(command: list[str], timeout: float = 20) -> str:
-    result = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
-                            check=False)
+    result = subprocess.run(
+        command, capture_output=True, text=True, timeout=timeout, check=False
+    )
     return (result.stdout or "").strip()
 
 
@@ -278,11 +298,21 @@ def run_container(docker: list[str], out_dir: Path) -> None:
     """Build the image and run the reading; output is streamed to the terminal."""
     subprocess.run([*docker, "build", "-t", IMAGE, str(SCRIPT_DIR)], check=True)
     # Same uid as the host user, so what the container writes in /out is ours.
-    subprocess.run([*docker, "run", "--rm",
-                    "--user", f"{os.getuid()}:{os.getgid()}",
-                    "-v", f"{SITE_DIR}:/site:ro",
-                    "-v", f"{out_dir}:/out",
-                    IMAGE], check=True)
+    subprocess.run(
+        [
+            *docker,
+            "run",
+            "--rm",
+            "--user",
+            f"{os.getuid()}:{os.getgid()}",
+            "-v",
+            f"{SITE_DIR}:/site:ro",
+            "-v",
+            f"{out_dir}:/out",
+            IMAGE,
+        ],
+        check=True,
+    )
 
 
 def keep_audio(out_dir: Path) -> bool:
@@ -301,8 +331,9 @@ def main() -> int:
     commit, dirty = git_state()  # before the run writes anything under docs/
 
     try:
-        subprocess.run([str(REPO_ROOT / "scripts" / "build-site.sh")],
-                       cwd=REPO_ROOT, check=True)
+        subprocess.run(
+            [str(REPO_ROOT / "scripts" / "build-site.sh")], cwd=REPO_ROOT, check=True
+        )
     except subprocess.CalledProcessError:
         fail("the site build failed")
 
@@ -311,20 +342,28 @@ def main() -> int:
         try:
             run_container(docker, out_dir)
         except subprocess.CalledProcessError as error:
-            fail(f"docker failed: {' '.join(map(str, error.cmd[:3]))} ... "
-                 f"exited with {error.returncode}")
+            fail(
+                f"docker failed: {' '.join(map(str, error.cmd[:3]))} ... "
+                f"exited with {error.returncode}"
+            )
         audio_kept = keep_audio(out_dir)
         log_path = out_dir / "orca-debug.log"
-        log_text = (log_path.read_text(encoding="utf-8", errors="replace")
-                    if log_path.exists() else "")
+        log_text = (
+            log_path.read_text(encoding="utf-8", errors="replace")
+            if log_path.exists()
+            else ""
+        )
         versions_path = out_dir / "versions.txt"
-        versions = parse_versions(versions_path.read_text(encoding="utf-8")
-                                  if versions_path.exists() else "")
+        versions = parse_versions(
+            versions_path.read_text(encoding="utf-8") if versions_path.exists() else ""
+        )
         transcript = extract_transcript(log_text)
         when = datetime.now().strftime("%Y-%m-%d %H:%M")
         if not transcript:
-            print("\nNo page reading was found in Orca's debug file: the run failed "
-                  "and nothing is compared. The container's log above shows why.")
+            print(
+                "\nNo page reading was found in Orca's debug file: the run failed "
+                "and nothing is compared. The container's log above shows why."
+            )
             result = RESULT_NO_READING
         else:
             result = compare_with_reference(format_transcript(transcript))
@@ -340,8 +379,9 @@ def main() -> int:
     else:
         print("\nNo audio file was produced by the container.")
     print("\nNothing was committed. Files changed, to be committed:")
-    print(run_text(["git", "status", "--short", "--", "docs/accessibility"])
-          or "  (none)")
+    print(
+        run_text(["git", "status", "--short", "--", "docs/accessibility"]) or "  (none)"
+    )
     return 1 if result in (RESULT_NO_READING, RESULT_REGRESSION) else 0
 
 

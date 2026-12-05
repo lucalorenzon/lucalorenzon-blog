@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Records the container's null sink to a WAV file and stops when the reading
 is over. Runs inside the container (started by entrypoint.sh), standard
 library only.
@@ -79,6 +78,7 @@ class EndDetector:
 # Process and files
 # ---------------------------------------------------------------------------
 
+
 def step(message: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {message}", flush=True)
 
@@ -96,55 +96,73 @@ def read_block(stream) -> bytes:
 
 def record(device: str, quiet: float, maximum: float, out: str) -> int:
     parec = subprocess.Popen(
-        ["parec", f"--device={device}", "--format=s16le", f"--rate={RATE}",
-         "--channels=1", "--raw"],
-        stdout=subprocess.PIPE)
-    # SIGTERM becomes a normal exit, so the finally block closes the WAV.
+        [
+            "parec",
+            f"--device={device}",
+            "--format=s16le",
+            f"--rate={RATE}",
+            "--channels=1",
+            "--raw",
+        ],
+        stdout=subprocess.PIPE,
+    )
+    # SIGTERM becomes a normal exit, so the with block closes the WAV.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     detector = EndDetector(quiet, maximum)
     start = time.monotonic()
     reason = "interrupted"
     samples = 0
-    wav = wave.open(out, "wb")
-    try:
-        wav.setnchannels(1)
-        wav.setsampwidth(2)
-        wav.setframerate(RATE)
-        step(f"recording started: {out}")
-        while True:
-            data = read_block(parec.stdout)
-            if not data:
-                reason = "parec exited"
-                break
-            wav.writeframes(data[: len(data) // 2 * 2])
-            samples += len(data) // 2
-            loud = not is_silent(block_rms(data))
-            was_heard = detector.heard_sound
-            result = detector.feed(loud, time.monotonic() - start)
-            if detector.heard_sound and not was_heard:
-                step("sound heard")
-            if result:
-                reason = result
-                break
-    finally:
-        wav.close()
-        parec.terminate()
+    with wave.open(out, "wb") as wav:
         try:
-            parec.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            parec.kill()
-        step(f"recording ended: {reason}")
-        step(f"recorded {samples / RATE:.1f}s")
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(RATE)
+            step(f"recording started: {out}")
+            while True:
+                data = read_block(parec.stdout)
+                if not data:
+                    reason = "parec exited"
+                    break
+                wav.writeframes(data[: len(data) // 2 * 2])
+                samples += len(data) // 2
+                loud = not is_silent(block_rms(data))
+                was_heard = detector.heard_sound
+                result = detector.feed(loud, time.monotonic() - start)
+                if detector.heard_sound and not was_heard:
+                    step("sound heard")
+                if result:
+                    reason = result
+                    break
+        finally:
+            parec.terminate()
+            try:
+                parec.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                parec.kill()
+            step(f"recording ended: {reason}")
+            step(f"recorded {samples / RATE:.1f}s")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(
+        description="Records the container's null sink to a WAV file "
+        "and stops when the reading is over."
+    )
     parser.add_argument("--device", default="null_out.monitor")
-    parser.add_argument("--quiet", type=float, default=10,
-                        help="seconds of silence after sound that end the reading")
-    parser.add_argument("--max", type=float, default=90, dest="maximum",
-                        help="seconds after which recording stops anyway")
+    parser.add_argument(
+        "--quiet",
+        type=float,
+        default=10,
+        help="seconds of silence after sound that end the reading",
+    )
+    parser.add_argument(
+        "--max",
+        type=float,
+        default=90,
+        dest="maximum",
+        help="seconds after which recording stops anyway",
+    )
     parser.add_argument("--out", default="/out/reading.wav")
     args = parser.parse_args()
     return record(args.device, args.quiet, args.maximum, args.out)

@@ -1,0 +1,1 @@
+../cards/fix-type-errors-in-the-screen-reader-scripts.md
