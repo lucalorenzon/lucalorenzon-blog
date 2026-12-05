@@ -1,7 +1,7 @@
 # Fetch the articles in the build
 
 - **Created:** 2026-12-04
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 
