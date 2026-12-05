@@ -4,6 +4,7 @@ use crate::page_frame::{
 };
 use crate::site_address::SiteAddress;
 use leptos::prelude::*;
+use pulldown_cmark::{Event, Parser};
 use serde::Deserialize;
 
 /// The title of an article: the content's own name for it. Not empty. It has no length limit:
@@ -196,24 +197,117 @@ impl FrontMatterError {
     }
 }
 
+/// The text of an article: the Markdown after the front matter. It can only hold a text that
+/// has something in it, that holds no HTML (the Markdown writes none, and a page that had some
+/// would carry markup nobody checked) and that does not start with a line `---` (a second front
+/// matter, which would be shown as a line across the page and is almost always a mistake). The
+/// rules are those the real articles already follow; they are checked here, when the article is
+/// read, so a text that is read is a valid one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ArticleText(String);
+
+/// What is wrong in an article's text. Lines are counted from 1 in the text itself; reading the
+/// article moves them to the file's lines ([`ArticleTextError::shifted`]).
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum ArticleTextError {
+    /// Nothing, or only spaces and blank lines: the page would be empty.
+    #[error("the text is empty")]
+    Empty,
+    /// The first line that is not blank is `---`: a second front matter.
+    #[error("the text starts with a line `---`, which would be a second front matter")]
+    SecondFrontMatter { line: u64 },
+    /// HTML, as a block or inside a line. What looks like HTML but is not (a tag in code, an
+    /// autolink) is not HTML for the Markdown reader, so it does not come here.
+    #[error("the text has HTML, which the Markdown must not hold: {html}")]
+    Html { line: u64, html: String },
+}
+
+impl ArticleTextError {
+    /// The line in the file, for the errors that have one.
+    fn line(&self) -> Option<u64> {
+        match self {
+            Self::Empty => None,
+            Self::SecondFrontMatter { line } | Self::Html { line, .. } => Some(*line),
+        }
+    }
+
+    /// The same error with its line moved down by the lines that come before the text in the
+    /// file (the front matter's), so it points at the file's line.
+    fn shifted(mut self, lines_before: u64) -> Self {
+        if let Self::SecondFrontMatter { line } | Self::Html { line, .. } = &mut self {
+            *line += lines_before;
+        }
+        self
+    }
+}
+
+impl TryFrom<&str> for ArticleText {
+    type Error = ArticleTextError;
+
+    fn try_from(text: &str) -> Result<Self, ArticleTextError> {
+        let Some((first, first_line)) = text
+            .lines()
+            .enumerate()
+            .find(|(_, line)| !line.trim().is_empty())
+        else {
+            return Err(ArticleTextError::Empty);
+        };
+        if first_line.trim_end() == "---" {
+            return Err(ArticleTextError::SecondFrontMatter {
+                line: first as u64 + 1,
+            });
+        }
+        // The same reader, with the same options, as the one that writes the page.
+        for (event, range) in Parser::new_ext(text, markdown::PARSER_OPTIONS).into_offset_iter() {
+            if let Event::Html(html) | Event::InlineHtml(html) = event {
+                return Err(ArticleTextError::Html {
+                    line: text[..range.start].matches('\n').count() as u64 + 1,
+                    html: html.trim().to_owned(),
+                });
+            }
+        }
+        Ok(Self(text.to_owned()))
+    }
+}
+
+impl ArticleText {
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// What is wrong in an article's file: its front matter or its text.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum ArticleProblem {
+    #[error(transparent)]
+    FrontMatter(#[from] FrontMatterError),
+    #[error(transparent)]
+    Text(#[from] ArticleTextError),
+}
+
 /// Why an article's file cannot become an [`Article`]: which file, and what is wrong in its
-/// front matter.
+/// front matter or its text.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 #[error("{}", self.text())]
 pub struct ArticleError {
     pub file: &'static str,
-    pub error: FrontMatterError,
+    pub error: ArticleProblem,
 }
 
 impl ArticleError {
-    /// The message: where, then what. A reader's position follows the file the way compilers
-    /// put it (`file:line:column: message`), which terminals and editors turn into a link.
+    /// The message: where, then what. A position follows the file the way compilers put it
+    /// (`file:line:column: message`, or `file:line: message` when only the line is known),
+    /// which terminals and editors turn into a link.
     fn text(&self) -> String {
         match &self.error {
-            FrontMatterError::Invalid {
+            ArticleProblem::FrontMatter(FrontMatterError::Invalid {
                 position: Some(Position { line, column }),
                 ..
-            } => format!("{}:{line}:{column}: {}", self.file, self.error),
+            }) => format!("{}:{line}:{column}: {}", self.file, self.error),
+            ArticleProblem::Text(text) => match text.line() {
+                Some(line) => format!("{}:{line}: {}", self.file, self.error),
+                None => format!("{}: {}", self.file, self.error),
+            },
             other => format!("{}: {other}", self.file),
         }
     }
@@ -254,22 +348,28 @@ pub struct Article {
     /// The Markdown file, relative to the repository's root.
     pub source: &'static str,
     /// The Markdown after the front matter.
-    body: String,
+    body: ArticleText,
 }
 
 impl TryFrom<&ArticleFile> for Article {
     type Error = ArticleError;
 
     fn try_from(file: &ArticleFile) -> Result<Self, ArticleError> {
-        let error = |error| ArticleError {
+        let error = |error: ArticleProblem| ArticleError {
             file: file.source,
             error,
         };
-        let (front_matter, body) = split_front_matter(&file.text).map_err(error)?;
+        let (front_matter, body) =
+            split_front_matter(&file.text).map_err(|problem| error(problem.into()))?;
         let fields: FrontMatter = serde_saphyr::from_str(front_matter)
-            .map_err(|problem| error(FrontMatterError::invalid(&problem)))?;
+            .map_err(|problem| error(FrontMatterError::invalid(&problem).into()))?;
         let heading = Heading::try_from(fields.title.as_str())
-            .map_err(|problem| error(FrontMatterError::Heading(problem)))?;
+            .map_err(|problem| error(FrontMatterError::Heading(problem).into()))?;
+        // The text starts on the line after the front matter's closing line.
+        let before = &file.text[..file.text.len() - body.len()];
+        let body = ArticleText::try_from(body).map_err(|problem| {
+            error(problem.shifted(before.matches('\n').count() as u64).into())
+        })?;
         Ok(Self {
             title: fields.title,
             heading,
@@ -277,7 +377,7 @@ impl TryFrom<&ArticleFile> for Article {
             date: fields.date,
             address: file.address,
             source: file.source,
-            body: body.to_owned(),
+            body,
         })
     }
 }
@@ -335,7 +435,7 @@ pub fn newest_first(articles: &[Article]) -> Vec<&Article> {
 /// the title is the page heading.
 #[component]
 pub fn ArticlePage(article: Article, canonical: String) -> impl IntoView {
-    let html = markdown::to_html(&article.body);
+    let html = markdown::to_html(article.body.as_str());
     view! {
         <PageFrame
             title=article.title.tab_title()
@@ -535,7 +635,7 @@ mod tests {
                 date: date.parse().unwrap(),
                 address: "",
                 source: "",
-                body: String::new(),
+                body: ArticleText::try_from("Text.\n").unwrap(),
             }
         }
 
@@ -695,6 +795,125 @@ mod tests {
         }
     }
 
+    mod text {
+        use super::super::*;
+        use crate::test_articles::TestArticle;
+
+        /// The error of an article whose file is the test article's front matter followed by
+        /// `text`. The front matter is 5 lines, so the text starts at line 6 of the file.
+        fn error_of_text(text: &str) -> ArticleError {
+            let file = TestArticle::new("a").with_raw_text(text).file();
+            Article::try_from(&file).unwrap_err()
+        }
+
+        fn text_error(text: &str) -> ArticleTextError {
+            match error_of_text(text).error {
+                ArticleProblem::Text(error) => error,
+                other => panic!("not a text error: {other:?}"),
+            }
+        }
+
+        fn builds(text: &str) {
+            let file = TestArticle::new("a").with_raw_text(text).file();
+            assert!(Article::try_from(&file).is_ok(), "{text:?}");
+        }
+
+        #[test]
+        fn an_empty_text_is_an_error_naming_the_file() {
+            for text in ["", "   \n", "\n\n  \n\t\n"] {
+                let error = error_of_text(text);
+                assert_eq!(error.error, ArticleTextError::Empty.into(), "{text:?}");
+                assert_eq!(
+                    error.to_string(),
+                    "content/articles/a.md: the text is empty"
+                );
+            }
+        }
+
+        #[test]
+        fn html_as_a_block_is_an_error_with_the_files_line_and_the_html() {
+            // Front matter on lines 1-5, a blank line 6, a paragraph on 7, the block on 9.
+            let error = error_of_text("\nA paragraph.\n\n<div>raw</div>\n");
+            assert_eq!(
+                error.error,
+                ArticleTextError::Html {
+                    line: 9,
+                    html: "<div>raw</div>".to_owned()
+                }
+                .into()
+            );
+            assert_eq!(
+                error.to_string(),
+                "content/articles/a.md:9: the text has HTML, which the Markdown must not hold: <div>raw</div>"
+            );
+        }
+
+        #[test]
+        fn html_inside_a_line_is_an_error_with_the_files_line_and_the_html() {
+            let error = text_error("\nSome <b>bold</b> text.\n");
+            assert_eq!(
+                error,
+                ArticleTextError::Html {
+                    line: 7,
+                    html: "<b>".to_owned()
+                }
+            );
+        }
+
+        #[test]
+        fn only_the_first_html_is_reported() {
+            let error = text_error("\n<div>one</div>\n\n<p>two</p>\n");
+            assert!(
+                matches!(error, ArticleTextError::Html { line: 7, .. }),
+                "{error:?}"
+            );
+        }
+
+        #[test]
+        fn what_looks_like_html_but_is_not_is_no_error() {
+            builds("\n```html\n<div>in a fence</div>\n```\n");
+            builds("\nInline `<b>code</b>` here.\n");
+            builds("\nSee <https://example.org> for more.\n");
+        }
+
+        #[test]
+        fn a_text_starting_with_a_line_of_dashes_is_an_error_with_the_files_line() {
+            let error = error_of_text("---\n\nText.\n");
+            assert_eq!(
+                error.error,
+                ArticleTextError::SecondFrontMatter { line: 6 }.into()
+            );
+            assert!(
+                error.to_string().starts_with("content/articles/a.md:6: "),
+                "{error}"
+            );
+        }
+
+        #[test]
+        fn blank_lines_and_trailing_spaces_do_not_hide_the_second_front_matter() {
+            assert_eq!(
+                text_error("\n\n---  \nText.\n"),
+                ArticleTextError::SecondFrontMatter { line: 8 }
+            );
+        }
+
+        #[test]
+        fn a_line_of_dashes_after_some_text_is_no_error() {
+            builds("\nText.\n\n---\n\nThe closing note.\n");
+        }
+
+        #[test]
+        fn a_bad_text_is_a_problem_of_the_articles_like_a_bad_field() {
+            let good = TestArticle::new("good").file();
+            let bad = TestArticle::new("bad").with_raw_text("<div>x</div>").file();
+            let loaded = load_articles(&[good, bad]);
+            assert_eq!(loaded.articles.len(), 1);
+            let problems = loaded.problems.unwrap();
+            assert_eq!(problems.0.len(), 1);
+            assert!(problems.to_string().contains("content/articles/bad.md:6: "));
+        }
+    }
+
     mod construction {
         use super::super::*;
         use crate::page_frame::heading_max_graphemes;
@@ -720,7 +939,7 @@ mod tests {
             assert_eq!(article.description.as_str(), "A: description.");
             assert_eq!(article.date.to_string(), "2023-04-30");
             assert_eq!(article.address, "articles/a.html");
-            assert_eq!(article.body, "\nBody *text*.\n");
+            assert_eq!(article.body.as_str(), "\nBody *text*.\n");
         }
 
         #[test]
@@ -730,7 +949,7 @@ mod tests {
             assert_eq!(article.title.as_str(), "Order does not matter");
             assert_eq!(article.description.as_str(), "Blank lines neither.");
             assert_eq!(article.date.to_string(), "2024-02-29");
-            assert_eq!(article.body, "\nThe body.\n");
+            assert_eq!(article.body.as_str(), "\nThe body.\n");
         }
 
         #[test]
@@ -741,10 +960,10 @@ mod tests {
             assert!(
                 matches!(
                     error.error,
-                    FrontMatterError::Invalid {
+                    ArticleProblem::FrontMatter(FrontMatterError::Invalid {
                         position: Some(Position { line: 6, column: 7 }),
                         ..
-                    }
+                    })
                 ),
                 "{error}"
             );
@@ -763,33 +982,41 @@ mod tests {
         #[test]
         fn a_file_without_front_matter_is_an_error() {
             let error = error_of("Just a body.\n");
-            assert_eq!(error.error, FrontMatterError::Missing);
+            assert_eq!(error.error, FrontMatterError::Missing.into());
             assert!(error.to_string().starts_with("content/articles/a.md:"));
         }
 
         #[test]
         fn a_front_matter_never_closed_is_an_error() {
             let error = error_of("---\ntitle: T\ndescription: D\ndate: 2023-04-30\nBody\n");
-            assert_eq!(error.error, FrontMatterError::Unclosed);
+            assert_eq!(error.error, FrontMatterError::Unclosed.into());
         }
 
         #[test]
         fn malformed_yaml_is_an_error() {
             let error = error_of("---\ntitle: [unclosed\ndescription: D\n---\nBody\n");
-            assert!(matches!(error.error, FrontMatterError::Invalid { .. }));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { .. })
+            ));
             assert!(error.to_string().contains("content/articles/a.md"));
         }
 
         #[test]
         fn a_missing_field_is_an_error_naming_it() {
             let error = error_of("---\ntitle: T\ndate: 2023-04-30\n---\nBody\n");
-            assert!(matches!(error.error, FrontMatterError::Invalid { .. }));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { .. })
+            ));
             assert!(error.to_string().contains("description"), "{error}");
         }
 
         fn invalid_of(text: &'static str) -> (Option<Position>, String) {
             match error_of(text).error {
-                FrontMatterError::Invalid { position, message } => (position, message),
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { position, message }) => {
+                    (position, message)
+                }
                 other => panic!("not an Invalid: {other:?}"),
             }
         }
@@ -819,7 +1046,8 @@ mod tests {
                 error: FrontMatterError::Invalid {
                     position: Some(Position { line: 3, column: 1 }),
                     message: "missing field `description`".to_owned(),
-                },
+                }
+                .into(),
             };
             assert_eq!(
                 error.to_string(),
@@ -834,7 +1062,8 @@ mod tests {
                 error: FrontMatterError::Invalid {
                     position: None,
                     message: "something".to_owned(),
-                },
+                }
+                .into(),
             };
             assert_eq!(
                 error.to_string(),
@@ -846,14 +1075,20 @@ mod tests {
         fn an_unknown_field_is_an_error_naming_it() {
             let error =
                 error_of("---\ntitle: T\ndescription: D\ndate: 2023-04-30\ntittle: x\n---\nBody\n");
-            assert!(matches!(error.error, FrontMatterError::Invalid { .. }));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { .. })
+            ));
             assert!(error.to_string().contains("tittle"), "{error}");
         }
 
         #[test]
         fn a_wrong_title_names_the_file_the_field_and_the_reason() {
             let error = error_of("---\ntitle: \" \"\ndescription: D\ndate: 2023-04-30\n---\nB\n");
-            assert!(matches!(error.error, FrontMatterError::Invalid { .. }));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { .. })
+            ));
             let message = error.to_string();
             assert!(
                 message.starts_with("content/articles/a.md:2:8: front matter: "),
@@ -871,7 +1106,10 @@ mod tests {
                     .into_boxed_str(),
             );
             let error = error_of(text);
-            assert!(matches!(error.error, FrontMatterError::Heading(_)));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Heading(_))
+            ));
             assert_eq!(
                 error.to_string(),
                 format!(
@@ -914,7 +1152,10 @@ mod tests {
         fn a_wrong_description_names_the_reason() {
             let text = "---\ntitle: T\ndescription: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ndate: 2023-04-30\n---\nB\n";
             let error = error_of(text);
-            assert!(matches!(error.error, FrontMatterError::Invalid { .. }));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { .. })
+            ));
             let message = error.to_string();
             assert!(
                 message.contains("field `description` has 161 characters"),
@@ -926,7 +1167,10 @@ mod tests {
         #[test]
         fn a_wrong_date_names_the_reason() {
             let error = error_of("---\ntitle: T\ndescription: D\ndate: 2023-02-30\n---\nB\n");
-            assert!(matches!(error.error, FrontMatterError::Invalid { .. }));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { .. })
+            ));
             let message = error.to_string();
             // The reason is the date library's own message.
             assert!(message.contains("parameter 'day'"), "{message}");
@@ -936,7 +1180,10 @@ mod tests {
         #[test]
         fn a_date_that_is_not_text_is_an_error() {
             let error = error_of("---\ntitle: T\ndescription: D\ndate: [1, 2]\n---\nB\n");
-            assert!(matches!(error.error, FrontMatterError::Invalid { .. }));
+            assert!(matches!(
+                error.error,
+                ArticleProblem::FrontMatter(FrontMatterError::Invalid { .. })
+            ));
         }
 
         #[test]
@@ -992,18 +1239,6 @@ mod tests {
             let loaded = load_articles(&files);
             assert!(loaded.problems.is_none(), "{:?}", loaded.problems);
             assert_eq!(loaded.articles.len(), files.len());
-        }
-
-        #[test]
-        fn the_body_of_every_real_article_has_no_raw_html_and_no_front_matter() {
-            use pulldown_cmark::{Event, Parser};
-            for article in real_articles() {
-                assert!(!article.body.starts_with("---"), "{}", article.source);
-                let raw: Vec<Event> = Parser::new(&article.body)
-                    .filter(|e| matches!(e, Event::Html(_) | Event::InlineHtml(_)))
-                    .collect();
-                assert!(raw.is_empty(), "{}: {raw:?}", article.source);
-            }
         }
     }
 }

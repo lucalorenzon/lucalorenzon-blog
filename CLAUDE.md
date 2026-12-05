@@ -159,7 +159,8 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   pages to static HTML at build time (no server, no WebAssembly yet)
 - [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) 0.13,
   converting the content's Markdown to HTML at build time; the Markdown
-  holds no HTML (a unit test checks it)
+  holds no HTML (the build checks it in the articles, a unit test in the
+  other pages)
 - [serde-saphyr](https://crates.io/crates/serde-saphyr) 2.2, reading
   only, for the YAML front matter at the top of each article (why:
   `docs/board/cards/read-article-fields-from-front-matter.md`)

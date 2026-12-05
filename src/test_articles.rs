@@ -31,6 +31,7 @@ pub struct TestArticle {
     date: String,
     other: String,
     components: Vec<Component>,
+    raw_text: Option<String>,
 }
 
 impl TestArticle {
@@ -44,6 +45,7 @@ impl TestArticle {
             date: "2024-01-15".to_owned(),
             other: "another-article".to_owned(),
             components: Vec::new(),
+            raw_text: None,
         }
     }
 
@@ -74,12 +76,24 @@ impl TestArticle {
         self
     }
 
+    /// A text of its own, put after the front matter in place of the first paragraph and the
+    /// components: for the tests of what the text may hold, bad texts included.
+    pub fn with_raw_text(mut self, text: &str) -> Self {
+        self.raw_text = Some(text.to_owned());
+        self
+    }
+
     /// The whole Markdown file: the front matter, then the components.
     pub fn markdown(&self) -> String {
         let mut text = format!(
-            "---\ntitle: {:?}\ndescription: {:?}\ndate: {}\n---\n\nThe first paragraph.\n",
+            "---\ntitle: {:?}\ndescription: {:?}\ndate: {}\n---\n",
             self.title, self.description, self.date
         );
+        if let Some(raw) = &self.raw_text {
+            text.push_str(raw);
+            return text;
+        }
+        text.push_str("\nThe first paragraph.\n");
         for component in &self.components {
             text.push('\n');
             text.push_str(&match component {
@@ -98,13 +112,18 @@ impl TestArticle {
         text
     }
 
-    /// The article, read as the build reads a real one.
-    pub fn build(&self) -> Article {
-        let file = ArticleFile::new(
+    /// The article's file, as the folder's reading gives it.
+    pub fn file(&self) -> ArticleFile {
+        ArticleFile::new(
             format!("articles/{}.html", self.name),
             format!("content/articles/{}.md", self.name),
             self.markdown(),
-        );
+        )
+    }
+
+    /// The article, read as the build reads a real one.
+    pub fn build(&self) -> Article {
+        let file = self.file();
         let loaded = load_articles(&[file]);
         assert!(loaded.problems.is_none(), "{:?}", loaded.problems);
         loaded.articles.into_iter().next().unwrap()

@@ -538,8 +538,8 @@ mod tests {
         assert!(to_html("`x`").contains("<code>x</code>"));
     }
 
-    /// The author writes no raw HTML inside Markdown. (The articles' bodies are checked in
-    /// `article_page`, after their front matter is taken away.)
+    /// The author writes no raw HTML inside Markdown. (The articles' texts are checked by the
+    /// build, when they are read: `article_page::ArticleText`.)
     #[test]
     fn curriculum_contains_no_raw_html() {
         for source in [

@@ -363,11 +363,11 @@ mod tests {
         let skipped = article_page::ArticleProblems(vec![
             article_page::ArticleError {
                 file: "content/articles/a.md",
-                error: article_page::FrontMatterError::Missing,
+                error: article_page::FrontMatterError::Missing.into(),
             },
             article_page::ArticleError {
                 file: "content/articles/b.md",
-                error: article_page::FrontMatterError::Unclosed,
+                error: article_page::FrontMatterError::Unclosed.into(),
             },
         ]);
         let summary = skipped_summary(&skipped);
