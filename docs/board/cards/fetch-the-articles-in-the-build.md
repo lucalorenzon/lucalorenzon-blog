@@ -59,7 +59,9 @@ where the decisions behind it were taken and stay written.
   [check the pages' text in the build](check-page-bodies-in-the-build.md),
   and the test on the folder, `the_real_articles_folder_has_articles`,
   leaves with the articles in this card, since a missing or empty
-  folder already stops the build.
+  folder already stops the build. The sitemap's test that checks this
+  repository's Markdown files also keeps the real articles until this
+  card: once they leave, it no longer needs them.
 - **The acceptance tests** agreed with the user on 2026-12-03 and
   revised on 2026-12-04 in the card it comes from, with their numbers
   there, to be reviewed when this card is taken into work:

@@ -442,7 +442,14 @@ The unit tests' own articles:
     check the real articles' content (`every_real_article_builds`,
     `the_body_of_every_real_article_has_no_raw_html_and_no_front_matter`,
     `the_real_articles_folder_has_articles`), which leave with their
-    own cards.
+    own cards, and the sitemap's test that checks this repository's
+    Markdown files
+    (`every_markdown_file_in_content_and_src_is_the_source_of_exactly_one_entry`),
+    which needs the real articles while they are in `content/articles/`
+    and stops needing them when they leave, with the card
+    [fetch the articles in the build](fetch-the-articles-in-the-build.md).
+    Corrected by the agent on 2026-12-05, before development: the
+    sitemap's test was missed when the test was agreed.
 14. The test articles exist only in memory, in the tests' code: no
     file of theirs under `content/`, `src/` or elsewhere.
 15. A test article is composed from predefined components (front
