@@ -13,6 +13,12 @@
     "moduleResolution": "NodeNext",
     "types": ["node"],
     "strict": true,
+    // The libraries' own .d.ts files are not searched for errors; the
+    // test's code is still checked against the types they declare.
+    // Lighthouse 13.7 publishes type files that use a namespace only its
+    // own code can see. Why:
+    // docs/board/cards/let-the-type-check-pass-with-lighthouse-13-7.md
+    "skipLibCheck": true,
     "noEmit": true
   },
   // tools/ holds plain JavaScript scripts run by hand (they generate source
