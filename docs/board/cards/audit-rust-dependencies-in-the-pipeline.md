@@ -33,6 +33,32 @@ Checked by the agent on 2026-12-07.
 - **Every action in the workflows is pinned by commit**, and the
   Tailwind tool by version and checksum: the project does not run
   third-party code at a moving version.
+- **Neither `cargo audit` nor `cargo deny` runs in the pipeline today**,
+  and neither did since the restart of 2026-10-26. The previous site,
+  on the branch `old_main`, had a `deny.toml` (an allowlist of
+  licences and two ignored advisories, for `paste` and
+  `proc-macro-error2`), and its pipeline left `cargo audit` out on
+  purpose, because it already failed on a vulnerability in `h2`.
+- **Why Dependabot did not report the three vulnerabilities**: GitHub's
+  advisory database, which Dependabot's alerts read, had no advisory
+  for `serde_json` or `url` in the Rust ecosystem on 2026-12-07, while
+  RustSec had them. GitHub's dependency graph does see both crates, so
+  the gap is in the database, not in what Dependabot looks at.
+  Vulnerability alerts and Dependabot's security updates are both
+  enabled.
+- **`cargo deny check` with the old `deny.toml`**, tried on today's
+  lock file on 2026-12-07 (version 0.22.3 is installed locally):
+  advisories, bans and sources pass; licences fail on one crate,
+  `encoding_rs` 0.8.44, whose licence includes BSD-3-Clause, not in the
+  old allowlist; it comes in through `encoding_rs_io`, which
+  serde-saphyr, a direct dependency, pulls in. Both ignored advisories are no longer reported, so
+  their entries are unused.
+- **`cargo deny check` with its defaults and only the allowlist of
+  licences plus BSD-3-Clause** passes on today's lock file (tried on
+  2026-12-07). It reports four crates present in two versions each
+  (`syn`, `thiserror`, `thiserror-impl`, `convert_case`) as warnings,
+  which do not fail it, and does not report `paste`, which
+  `cargo audit` reports as no longer maintained.
 - **The dependencies of `end2end/`** (Playwright, Lighthouse, axe,
   TypeScript) are not covered by `cargo audit`; `npm audit` would cover
   them. The user asked for `cargo audit`.
@@ -46,15 +72,96 @@ The ones known when the card was written; there may be more.
   the lock file already holds, with no change in the repository. A
   check on push sees only the first; a scheduled check sees the
   second, but only after the change has landed.
-- **What makes the check fail**: vulnerabilities only, or also
-  warnings, such as `paste`, which no update can solve today.
-- **How the pipeline gets `cargo audit`**, at a fixed version, like
-  everything else it runs.
+
+  **Answered by the user on 2026-12-07.** Both. The user expected
+  Dependabot to cover this, and remembered `cargo audit` and
+  `cargo deny check` as already part of the pipeline: whichever is
+  missing has to be put back. The agent found neither in the current
+  workflows (see "What is known").
+- **Whether both tools run, or `cargo deny` alone.** `cargo deny check
+  advisories` reads the same RustSec database as `cargo audit`;
+  `cargo deny` also checks licences, banned crates and sources.
+
+  **Answered by the user on 2026-12-07.** `cargo deny` alone: running
+  both would check the vulnerabilities twice, with two configurations
+  to keep in line.
+
+  **Changed by the user on 2026-12-07.** Both tools, each on its own
+  part: `cargo audit` checks the vulnerabilities, and `cargo deny`
+  checks licences, banned crates and sources only
+  (`cargo deny check bans licenses sources`), so nothing is checked
+  twice.
+- **Which licences the dependencies may have**, if `cargo deny` checks
+  them: the old allowlist, or the old one with BSD-3-Clause, which
+  today's tree needs.
+
+  **Answered by the user on 2026-12-07.** The old allowlist with
+  BSD-3-Clause, for every crate. It is a permissive licence approved
+  by the Open Source Initiative like the others; the agent had noted
+  that an exception for `encoding_rs` alone would instead stop the
+  build at the next crate under it.
+- **What makes the check fail**: `cargo deny`'s defaults, or stricter
+  or looser rules.
+
+  **Answered by the user on 2026-12-07.** A vulnerability fails it;
+  crates in two versions and crates no longer maintained give a
+  warning. These are the defaults of both tools: `cargo audit` fails
+  on a vulnerability and warns about a crate no longer maintained or
+  withdrawn, and `cargo deny` warns about crates in two versions.
+- **How a warning reaches the user.** A warning that stays in the log
+  of a green run is read by nobody.
+
+  **Answered by the user on 2026-12-07.** By email. Of the two ways
+  GitHub sends one, the user chose an issue for each new finding of
+  the daily check, as `check-pinned-versions` does, over a failed run:
+  a mail when a finding appears, not every day for the same one, such
+  as `paste`. The same holds for a vulnerability the daily check finds;
+  in `build.yml` a vulnerability fails the build, and warnings stay in
+  the log, since the daily check collects them within a day. The run
+  fails, and so mails, only when the check itself cannot run.
+- **How the pipeline gets `cargo audit` and `cargo deny`**, at a fixed
+  version, like everything else it runs.
+
+  **Answered by the user on 2026-12-07.** As for Tailwind: the
+  prebuilt programs from each project's GitHub releases, version and
+  checksum pinned in the repository. The agent had also offered
+  `cargo install --locked` of a fixed version (no checksum to keep, but
+  minutes of compiling without a cache) and each project's ready-made
+  action pinned by commit (simplest to write, but another third party
+  deciding how the tool is fetched). Dependabot does not watch these
+  pins, as it does not watch Tailwind's.
 - **Whether `npm audit` for `end2end/` belongs here** or in a card of
   its own.
-- **Acceptance tests**, to agree once the questions above are answered.
+
+  **Answered by the user on 2026-12-08.** In a card of its own, in the
+  backlog: [audit-the-browser-tests-dependencies](audit-the-browser-tests-dependencies.md).
+- **How much of this goes in one card.** Together, the answers touch a
+  new script, `build.yml`, `daily.yml`, the check of the pinned
+  versions with its issues, and a new `deny.toml`.
+
+  **Answered by the user on 2026-12-08.** Cut it: this card keeps the
+  check on every push, which is usable on its own; the rest goes to
+  new cards (see "What it leaves").
+
+## Acceptance tests
+
+To agree with the user before development starts.
+
+## What it leaves
+
+- The daily check, with an issue for each new finding, and the
+  question whether issues reach the user by email:
+  [audit-rust-dependencies-every-day](audit-rust-dependencies-every-day.md).
+- Watching the versions of the two tools, which Dependabot does not:
+  [watch-the-audit-tools-versions](watch-the-audit-tools-versions.md).
+- `npm audit` for `end2end/`:
+  [audit-the-browser-tests-dependencies](audit-the-browser-tests-dependencies.md).
 
 ## References
 
 - [update-every-dependency-in-the-rust-lock-file](update-every-dependency-in-the-rust-lock-file.md):
   the update that found the vulnerabilities by hand.
+- [audit-rust-dependencies-every-day](audit-rust-dependencies-every-day.md),
+  [watch-the-audit-tools-versions](watch-the-audit-tools-versions.md),
+  [audit-the-browser-tests-dependencies](audit-the-browser-tests-dependencies.md):
+  the cards cut from this one.

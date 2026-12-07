@@ -1,0 +1,1 @@
+../cards/audit-rust-dependencies-every-day.md
