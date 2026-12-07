@@ -164,7 +164,7 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
 - [serde-saphyr](https://crates.io/crates/serde-saphyr) 2.2, reading
   only, for the YAML front matter at the top of each article (why:
   `docs/board/cards/read-article-fields-from-front-matter.md`)
-- [jiff](https://github.com/BurntSushi/jiff) 1.0, without time zones,
+- [jiff](https://github.com/BurntSushi/jiff) 1.1, without time zones,
   reading the dates of the articles and of the sitemap (strict ISO
   form, `YYYY-MM-DD`) and writing them for the reader (why:
   `docs/board/cards/give-dates-a-module-of-their-own.md`)
@@ -183,7 +183,7 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   tag `vX.Y.Z` is pushed (how: `README.md`, "Publish a version")
 - [Playwright](https://playwright.dev/) end-to-end test, run on every build
   and again on the live site after each publication
-- [Lighthouse](https://github.com/GoogleChrome/lighthouse) 13.6.0, driven
+- [Lighthouse](https://github.com/GoogleChrome/lighthouse) 13.7.0, driven
   from a Playwright project of its own: the search-engine rules on every
   page of the sitemap, in both moments (why:
   `docs/board/cards/check-seo-with-lighthouse.md`)

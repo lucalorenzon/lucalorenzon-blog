@@ -1,7 +1,8 @@
 # Let the type check pass with Lighthouse 13.7
 
 - **Created:** 2026-12-06
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-07
 
 ## Why
 
@@ -68,6 +69,37 @@ The ones known when the card was written; there may be more.
   reported by `npm run typecheck`.
 - The pipeline of pull request 47 passes once Dependabot's branch
   carries the change.
+
+## Recap
+
+- **`bef09de`**, on 2026-12-06: `"skipLibCheck": true` in
+  `end2end/tsconfig.json`, with a comment that says what is skipped,
+  what is still checked and points to this card. Before the commit,
+  in a copy of Dependabot's branch with Lighthouse 13.7.0, the type
+  check passed, the site built, and the browser tests passed (331
+  passed, 1 skipped), the Lighthouse search-engine test included. On
+  `main`, still with Lighthouse 13.6.0, the type check passed too.
+- **Pull request 47**: on the user's go-ahead, the agent asked
+  Dependabot to rebase it on `bef09de`; its pipeline then passed, and
+  the user merged it as `8789e28` on 2026-12-07. The build on `main`
+  for that commit passed, every job included.
+- **The commit that closes this card**: the section "Stack" of
+  `CLAUDE.md` names Lighthouse 13.7.0, and jiff 1.1, which Dependabot
+  had moved in the lock file the same day (`5236177`), so the rules
+  name the versions the build uses.
+
+## Cautions
+
+- **`skipLibCheck` hides defects in the libraries' declarations**, not
+  in the project's code. When Lighthouse publishes type files that no
+  longer use its internal namespace `LH`, the option can be weighed
+  again: removing it and running `npm run typecheck` in `end2end/`
+  tells whether the libraries' type files check clean.
+- **The jiff requirement in `Cargo.toml` still says 1.0.1**, while the
+  lock file and `CLAUDE.md` say 1.1. The requirement allows 1.1, so
+  nothing breaks; whether to raise it, as was done for serde-saphyr in
+  [update-the-versions-dependabot-moved](update-the-versions-dependabot-moved.md),
+  was not discussed in this card.
 
 ## References
 
