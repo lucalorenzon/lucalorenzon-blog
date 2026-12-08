@@ -91,8 +91,61 @@ The ones known when the card was written; there may be more.
   none of their open questions: the issues follow the pattern of
   `version-check`, the pull requests bring a token, a right to write
   the repository's content and a setting of the repository.
+
+  **Confirmed by the user on 2026-12-09.** Until pull requests are
+  built, every finding of `cargo audit` opens an issue, whether an
+  allowed update corrects it or not.
 - **What marks two findings as the same**, so the issue is updated and
   not opened again: the advisory's identifier, the crate, its version.
+
+  **Answered by the user on 2026-12-09.** The advisory: one issue for
+  each RustSec identifier, updated with the crate's versions when the
+  lock file changes and the advisory still applies. The agent had
+  noted that a key with the version would open a new issue at each
+  update that leaves the crate vulnerable, and that one crate can be
+  in the lock file at two versions hit by the same advisory.
+
+  **Confirmed by the user on 2026-12-09.** A version withdrawn from
+  crates.io has no RustSec identifier: its key is the crate with that
+  version. Moving to another version ends it; another version
+  withdrawn later is a new finding with an issue of its own.
+- **What happens when a finding's issue is closed while the finding is
+  still in the lock file**, and when the finding disappears while its
+  issue is open. Raised by the agent on 2026-12-09.
+
+  **Answered in part by the user on 2026-12-09**, for a closed issue.
+  Closing means either accepted or corrected. An accepted finding is
+  written, with its reason, in the list of advisories `cargo audit`
+  ignores, a file of the repository, so `cargo audit` stops reporting
+  it; a corrected one leaves the lock file. A closed issue whose
+  finding is still reported is therefore neither: the check reopens it
+  and updates its versions. The agent noted, and the user agreed, that
+  the build reads the same list, so an accepted vulnerability stops
+  failing the build too.
+
+  **Answered by the user on 2026-12-09**, for a finding that
+  disappears: the check closes its open issue, with a comment that
+  says why. The agent had noted three ways it can disappear (corrected
+  in the lock file, withdrawn by RustSec, written in the list to
+  ignore) and that a closing by the check, without a comment, would
+  not say which.
+
+  **Confirmed by the user on 2026-12-09**, how the check finds the
+  reason, since `cargo audit` reports what it finds and not why
+  something is no longer there: accepted, if the advisory is in the
+  list to ignore; corrected, if the crate's versions written in the
+  issue are no longer in the lock file; otherwise "no longer reported
+  by RustSec, probably withdrawn", a deduction and not something read
+  from the database.
+- **How a withdrawn version the user decides to keep is accepted.**
+  The list to ignore takes RustSec identifiers only, and a version
+  withdrawn from crates.io has none; `cargo audit` 0.23.0 can only
+  stop checking withdrawn versions altogether (`--no-yanked`). Raised
+  by the agent on 2026-12-09.
+
+  **Answered by the user on 2026-12-09.** It is not kept: a withdrawn
+  version is to be updated, so its closed issue is reopened every day
+  while the version stays in the lock file.
 
 ## Dependencies
 
