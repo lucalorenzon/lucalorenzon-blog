@@ -25,6 +25,11 @@
 # @playwright/test then needs no workflow edit.
 # The pinned Tailwind tool comes from the cache or is downloaded by the
 # local action .github/actions/get-tailwind, also used by daily.yml.
+# Job build also audits the Rust dependencies (scripts/audit-dependencies.sh:
+# cargo audit for known vulnerabilities, cargo deny for licences, banned crates
+# and sources, both pinned by checksum). It is a step of build, not a job of its
+# own, because build is the required check and job snapshot needs it, so a
+# vulnerable lock file can neither be merged nor produce a snapshot.
 # Documentation-only changes skip build and tests. The workflow is
 # still always triggered (no paths filters) because the "build" check is
 # required: a job skipped by a job-level "if" is reported as skipped, which
@@ -225,6 +230,9 @@ jobs:
 
       - name: Test
         run: cargo test
+
+      - name: Audit the Rust dependencies
+        run: scripts/audit-dependencies.sh
 
       - name: Get Tailwind, from the cache or downloaded
         uses: ./.github/actions/get-tailwind

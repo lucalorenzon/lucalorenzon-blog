@@ -179,6 +179,13 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   `docs/board/cards/turn-the-code-wrap-toggle-into-an-icon.md`)
 - [Tailwind CSS](https://tailwindcss.com/) v4, standalone command-line tool
   pinned by version and checksum in `scripts/get-tailwind.sh`
+- [cargo audit](https://github.com/rustsec/rustsec) 0.23.0, known
+  vulnerabilities in `Cargo.lock`, and
+  [cargo deny](https://github.com/EmbarkStudios/cargo-deny) 0.22.3,
+  licences, banned crates and sources (`deny.toml`); both prebuilt and
+  pinned by checksum in `scripts/audit-dependencies.sh`, run by the
+  pipeline's build job (why:
+  `docs/board/cards/audit-rust-dependencies-in-the-pipeline.md`)
 - Hosting on GitHub Pages, published by GitHub Actions only when a version
   tag `vX.Y.Z` is pushed (how: `README.md`, "Publish a version")
 - [Playwright](https://playwright.dev/) end-to-end test, run on every build
@@ -201,6 +208,8 @@ Why each choice was made: `docs/board/cards/put-working-skeleton-live.md`.
 | `assets/` | Files copied as they are into the site: the favicon, the logo's round icons in four sizes with their notice of rights (`logo/`), the fonts, one folder each, with their licences and attribution, and the licence and attribution of the icons' set (`icons/`) |
 | `style/input.css` | Tailwind entry point; the colours, the fonts and the icons' masks are imported from the files the build writes, so it names no font |
 | `scripts/build-site.sh` | The single build entry point, used locally and in the pipeline |
+| `deny.toml` | Settings of `cargo deny` (allowed licences, unknown registries and git sources denied); it checks only bans, licences and sources, since `cargo audit` checks the vulnerabilities (why: `docs/board/cards/audit-rust-dependencies-in-the-pipeline.md`) |
+| `scripts/audit-dependencies.sh` | The single entry point of the Rust dependency audit, used locally and by the pipeline: gets the pinned `cargo audit` and `cargo deny` (version and checksum live here, archives kept in `target/tools/`, checked on every run), runs both even if the first fails, and exits non-zero if either does |
 | `scripts/get-tailwind.sh` | Gets the pinned Tailwind CSS tool (version and checksum live here): checks a tool already in `target/tools/`, downloads with retries otherwise, prints its path; `--cache-info` prints the pipeline's cache key and path; `--version` prints only the pinned version; used by `scripts/build-site.sh` and by the pipeline's "Get Tailwind" step |
 | `scripts/playwright-version.sh` | Prints the Playwright version locked in `end2end/`, which picks the test container image in both workflows |
 | `scripts/screen-reader/` | The on-demand screen reader check: Orca 51 and Firefox ESR in a Docker container (`Dockerfile`, `entrypoint.sh`), the host program `check.py`, its unit tests and a log sample (`test_check.py`, `fixtures/`) |
@@ -210,7 +219,7 @@ Why each choice was made: `docs/board/cards/put-working-skeleton-live.md`.
 | `scripts/version-check/` | The check for newer versions of what is pinned by hand: `version_check.py` asks GitHub for Tailwind's latest release and runs `robots_list.py --check-updates --json`, and turns a newer Tailwind, or a robots list that would change the blocked robots, into findings (title, Markdown body, hidden marker); by default it prints what it would do about each one (open an issue, update the open one, or nothing because an issue already covers it), and with `--apply` it does it, through GitHub's API, with the label `version-check`; its unit tests (`test_version_check.py`) |
 | `end2end/` | Playwright end-to-end test, every test listed in `end2end/README.md` (see "The browser tests' README"); in `end2end/tools/`, the script that measures Literata's character widths in Chromium and writes `src/literata_widths.rs`, the on-demand check of axe's best practices on every built page (`check-axe-best-practices.mjs`), and the on-demand page that measures how wide a browser draws the code font, for a browser the agent cannot reach (`make-code-font-page.mjs`, writes `target/code-font-page.html`) |
 | `.zed/settings.json` | Editor settings for this project: CSS files are checked by Tailwind's CSS server, not the generic one, which does not know Tailwind 4's syntax |
-| `.github/workflows/build.yml` | Check, build and test the site on every push and pull request; on `main`, keep the tested site in the `snapshot` Release; the pinned Tailwind tool comes from the Actions cache or is downloaded, through the local action below; never publishes |
+| `.github/workflows/build.yml` | Check, build and test the site on every push and pull request; audit the Rust dependencies (`scripts/audit-dependencies.sh`) in the `build` job; on `main`, keep the tested site in the `snapshot` Release; the pinned Tailwind tool comes from the Actions cache or is downloaded, through the local action below; never publishes |
 | `.github/actions/get-tailwind/action.yml` | Local action: restore the pinned Tailwind from the Actions cache, or download it and save it in the cache; used by `build.yml` and `daily.yml` |
 | `.github/workflows/daily.yml` | Scheduled every day (and by hand): restore the Tailwind cache entry so it does not expire after 7 days without a build, and recreate it if it is gone; and run the check for newer versions of the pinned tools with `--apply`, which opens or updates issues (the only job with `issues: write`) |
 | `.github/workflows/deploy.yml` | On a version tag: check the tag, take the snapshot of that commit or rebuild it, publish, create the version's Release, test the live site |

@@ -1,0 +1,29 @@
+# Settings of `cargo deny`, run by scripts/audit-dependencies.sh with only the
+# checks "bans", "licenses" and "sources". Known vulnerabilities are not
+# checked here: `cargo audit` does that, so nothing is checked twice and there
+# is one configuration only. Why:
+# docs/board/cards/audit-rust-dependencies-in-the-pipeline.md
+
+[licenses]
+# Permissive licences only, the allowlist of the previous site plus
+# BSD-3-Clause, which encoding_rs (pulled in by serde-saphyr through
+# encoding_rs_io) needs. A crate under any other licence fails the check.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+    "CC0-1.0",
+    "Unlicense",
+    "BSL-1.0",
+    "Zlib",
+    "BSD-3-Clause",
+]
+
+[sources]
+# The default for both is only a warning. A crate from another registry or
+# from a git repository is code that crates.io has not seen, so it fails.
+unknown-registry = "deny"
+unknown-git = "deny"
+
+[bans]
+# The defaults: a crate present in two versions is a warning, not a failure.

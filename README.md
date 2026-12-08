@@ -27,6 +27,11 @@ npm run typecheck                # checks the browser test's types
 npx playwright test              # opens the built site in a browser
 ```
 
+To audit the Rust dependencies (known vulnerabilities, licences, banned
+crates and sources), run `scripts/audit-dependencies.sh` from the repository
+root. It downloads the two pinned tools, `cargo audit` and `cargo deny`, on
+first use, and needs the network to read the RustSec advisory database.
+
 On demand, after building, `node tools/check-axe-best-practices.mjs` (from
 `end2end/`) runs all of axe's best-practice rules on every built page, at
 three widths and in both colour themes, and prints how the site fares. It is
