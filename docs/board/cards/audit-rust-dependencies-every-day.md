@@ -1,7 +1,8 @@
 # Audit Rust dependencies every day
 
 - **Created:** 2026-12-08
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-09
 
 ## Why
 
@@ -20,16 +21,20 @@ before that card was cut.
 
 - **The check runs once a day**, in `.github/workflows/daily.yml`,
   with the same tools and versions as the check on every push.
+  Changed on 2026-12-09: `cargo audit` alone (see "Questions to
+  answer").
 - **A finding reaches the user by email, through an issue**: one issue
   for each new finding, updated when it changes, as the job
   `check-pinned-versions` does with the label `version-check`
   (`scripts/version-check/version_check.py`). This holds for
   vulnerabilities and for warnings (crates no longer maintained or
-  withdrawn, crates in two versions). The run stays green when it
+  withdrawn, crates in two versions; the last no longer, since
+  `cargo deny` stays in the build). The run stays green when it
   finds something, and fails, so GitHub mails, only when the check
   itself cannot run.
 - **One warning would be there from the first run**: `paste`, no longer
   maintained, pulled in by Leptos, which no update can solve today.
+  The first run found three more (see acceptance test 11).
 
 ## Questions to answer
 
@@ -214,6 +219,62 @@ script that already fetches it for the build and checks its checksum.
     `serde_derive` 1.0.229, withdrawn from crates.io on 2026-12-08.
     Changed on 2026-12-09, when the agent found the three withdrawn
     versions: the test named `paste` alone.
+
+## Recap
+
+Since 2026-12-09 the Rust dependencies are audited every day, besides
+on every build, and each finding reaches the user as an issue.
+
+- **The check** (`7ddc1f0`): `scripts/rust-audit/rust_audit.py` runs
+  `cargo audit` 0.23.0 on `Cargo.lock`, taken from
+  `scripts/audit-dependencies.sh --print-audit`, so its version and
+  checksum stay in one place. It keeps one issue with the label
+  `rust-audit` per RustSec advisory, or per crate and version for a
+  version withdrawn from crates.io, recognised by a hidden marker
+  that also holds the versions: it opens it, updates it when the
+  versions change, reopens it when it was closed and the finding is
+  still reported, and closes it with a comment giving the reason
+  (accepted, corrected, probably withdrawn) when the finding is gone.
+  By default it only prints what it would do; `--apply` writes. A new
+  job of `daily.yml`, `audit-rust-dependencies`, runs it with
+  `--apply`, with the right to write issues and nothing else, and no
+  Rust toolchain.
+- **What the user accepts** goes in `.cargo/audit.toml`, created
+  empty, with its reason; the build's `cargo audit` reads the same
+  file.
+- **The card was answered, cut and given its acceptance tests**
+  (`6baa085`, `6c982cc`, `7f4385d`, `d1bb5a7`), and two tests were
+  changed when the read-only runs found what had changed since they
+  were agreed (`a863397`).
+- **Acceptance tests 1 to 10** are covered by 58 unit tests, named
+  after the tests they cover, and by read-only runs on the lock file
+  from before `8c38ee3` (four advisories, `paste` and four withdrawn
+  versions) and on the lock file of 2026-12-09; test 8 also by putting
+  `paste` in the list to ignore, which removed it from both the build
+  and the daily check.
+- **Acceptance test 11** passed on 2026-12-09, with the daily workflow
+  started by hand on `main` at `7ddc1f0`: every job passed, and the
+  audit opened issue 48 (`paste`) and issues 49, 50 and 51 (`serde`,
+  `serde_core` and `serde_derive` 1.0.229). A read-only run right
+  after found nothing to do on the four, as test 2 requires.
+
+## Cautions
+
+- **The check finds an issue by its label.** An issue whose label
+  `rust-audit` is removed is no longer seen: the next run opens a new
+  one for the same finding.
+- **"Probably withdrawn" is a deduction.** The check does not read
+  the RustSec database; it says so when a finding disappears with its
+  versions still in the lock file and outside the list to ignore.
+- **Three crates released together give three issues.** `serde`,
+  `serde_core` and `serde_derive` are one cause and one update; their
+  issues close together, as corrected, the day after the update. The
+  requirement in `Cargo.toml` is still the withdrawn 1.0.229, best
+  raised with the update.
+- **The issues reach the user only through GitHub's notifications.**
+  They arrived by email on 2026-12-09 because the user watches the
+  repository with all its activity; a change to that setting silences
+  them.
 
 ## What it leaves
 

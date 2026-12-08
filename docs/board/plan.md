@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -14,10 +14,6 @@ live since 2026-10-26
 
 ## Now
 
-- [Audit Rust dependencies every day](cards/audit-rust-dependencies-every-day.md),
-  with an issue for each new finding, since a new advisory can come
-  for a version already in the lock file. Taken into work on
-  2026-12-08.
 - [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
   for the articles, written in the private repository
   `lucalorenzon-blog-content` and published by its workflow only in
@@ -33,7 +29,12 @@ live since 2026-10-26
 
 Since 2026-12-08 every build audits the Rust dependencies with
 `cargo audit` and `cargo deny`
-([card](cards/audit-rust-dependencies-in-the-pipeline.md)).
+([card](cards/audit-rust-dependencies-in-the-pipeline.md)), and since
+2026-12-09 `cargo audit` also runs every day, with an issue for each
+finding ([card](cards/audit-rust-dependencies-every-day.md)). Its
+first run found `serde`, `serde_core` and `serde_derive` 1.0.229
+withdrawn from crates.io: they wait for their update, probably from
+Dependabot.
 
 Since 2026-12-05 the build fetches the articles from
 `blog-published-content`, with their dates from its history, and
