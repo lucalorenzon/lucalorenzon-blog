@@ -1,7 +1,8 @@
 # Audit Rust dependencies in the pipeline
 
 - **Created:** 2026-12-07
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-08
 
 ## Why
 
@@ -173,6 +174,53 @@ Agreed with the user on 2026-12-08.
    `README.md`.
 7. The pipeline on `main` passes with the check in place, and the
    snapshot of the site is made only if the check passed too.
+
+## Recap
+
+The Rust dependencies are audited on every build, locally and in the
+pipeline, since 2026-12-08.
+
+- **The check** (`4b7635a`): `scripts/audit-dependencies.sh` fetches
+  `cargo audit` 0.23.0 and `cargo deny` 0.22.3 as prebuilt programs
+  pinned by checksum, keeps them in `target/tools/`, runs both even if
+  the first fails, and fails if either does. `cargo audit` checks the
+  known vulnerabilities; `cargo deny` checks bans, licences and
+  sources only, with the settings in `deny.toml`: the old allowlist of
+  licences plus BSD-3-Clause, unknown registries and git sources
+  denied. The check is a step of the `build` job in `build.yml`, so
+  the snapshot of the site, which needs that job, is made only when
+  the check passes. `README.md` gives the command to run it locally,
+  and `CLAUDE.md` lists the tools and the script.
+- **Acceptance tests 1 to 6** were checked by hand on 2026-12-08, as
+  the commit says: the check passes on the lock file of that day with
+  the warnings on `paste` and on the four crates in two versions; it
+  fails on the lock file from before `8c38ee3` naming the three
+  advisories, without BSD-3-Clause naming `encoding_rs`, and with a
+  dependency taken from a git repository; an archive with a wrong
+  checksum is downloaded again.
+- **Acceptance test 7** passed on 2026-12-08 with the first run on
+  `main` that held the check (the build of `f6ed465`): every job
+  passed, the log of the `build` job shows the warning on `paste`
+  (RUSTSEC-2024-0436) and ends `cargo deny` with "bans ok, licenses
+  ok, sources ok", and the snapshot of that commit was kept in the
+  `snapshot` Release.
+
+## Cautions
+
+- **Dependabot is not enough for Rust.** On 2026-12-07 GitHub's
+  advisory database, which Dependabot's alerts read, lacked advisories
+  that RustSec had. The check in the build reads RustSec, but only
+  when the code changes: a new advisory for a version already in the
+  lock file waits for the daily check, still to be built.
+- **A warning in the log of a green run is read by nobody.** Until the
+  daily check opens an issue for each new finding, the warning on
+  `paste`, and any new one, stays in the log only.
+- **Nobody watches the two tools' versions yet.** Dependabot does not
+  follow pins written in a script, as with Tailwind; a new version is
+  noticed only by hand until its card is done.
+- **`cargo audit` downloads the RustSec database on every run.** The
+  build needs to reach GitHub for it, as it already does for the
+  articles.
 
 ## What it leaves
 

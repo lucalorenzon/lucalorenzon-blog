@@ -14,11 +14,6 @@ live since 2026-10-26
 
 ## Now
 
-- [Audit Rust dependencies in the pipeline](cards/audit-rust-dependencies-in-the-pipeline.md),
-  with `cargo audit` and `cargo deny` in the build, since three known
-  vulnerabilities in the lock file went unreported until 2026-12-07.
-  Done and committed on 2026-12-08; the card waits for its last
-  acceptance test, the pipeline on `main`, so for a push.
 - [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
   for the articles, written in the private repository
   `lucalorenzon-blog-content` and published by its workflow only in
@@ -31,6 +26,10 @@ live since 2026-10-26
 - [Publish new articles by themselves](cards/publish-new-articles-by-themselves.md),
   from a scheduled workflow, on the last released version of the site,
   never from `main`; after three failures it waits for a run by hand.
+
+Since 2026-12-08 every build audits the Rust dependencies with
+`cargo audit` and `cargo deny`
+([card](cards/audit-rust-dependencies-in-the-pipeline.md)).
 
 Since 2026-12-05 the build fetches the articles from
 `blog-published-content`, with their dates from its history, and
