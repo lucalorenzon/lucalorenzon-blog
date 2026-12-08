@@ -1,7 +1,7 @@
 # Audit Rust dependencies every day
 
 - **Created:** 2026-12-08
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 

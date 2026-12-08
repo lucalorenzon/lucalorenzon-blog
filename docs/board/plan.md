@@ -14,6 +14,10 @@ live since 2026-10-26
 
 ## Now
 
+- [Audit Rust dependencies every day](cards/audit-rust-dependencies-every-day.md),
+  with an issue for each new finding, since a new advisory can come
+  for a version already in the lock file. Taken into work on
+  2026-12-08.
 - [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
   for the articles, written in the private repository
   `lucalorenzon-blog-content` and published by its workflow only in
@@ -52,11 +56,8 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
-- [Audit Rust dependencies every day](cards/audit-rust-dependencies-every-day.md),
-  with an issue for each new finding, since a new advisory can come
-  for a version already in the lock file; then
-  [watch the audit tools' versions](cards/watch-the-audit-tools-versions.md),
-  which Dependabot does not follow.
+- [Watch the audit tools' versions](cards/watch-the-audit-tools-versions.md),
+  which Dependabot does not follow, after the daily audit.
 - [Make an article a folder with its own files](cards/make-an-article-a-folder-with-its-own-files.md),
   such as its images: an article without even one image is hard to
   read.
