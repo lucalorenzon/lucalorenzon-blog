@@ -146,6 +146,24 @@ The ones known when the card was written; there may be more.
   **Answered by the user on 2026-12-09.** It is not kept: a withdrawn
   version is to be updated, so its closed issue is reopened every day
   while the version stays in the lock file.
+- **What to do with `serde`, `serde_core` and `serde_derive` 1.0.229**,
+  found withdrawn from crates.io on 2026-12-09 by the read-only run of
+  the new check, after the build of 2026-12-08 had reported `paste`
+  alone. The agent found that 1.0.230 of the three crates was
+  published on 2026-12-08 and 1.0.229 withdrawn at the same time,
+  with no stated reason; serde's issues 3141 and 3088, and its pull
+  request 3140 in 1.0.230, point to inconsistent minimum Rust versions
+  among the three crates, which broke builds on older compilers: not a
+  security matter, and with no effect on this project, which builds
+  with a recent Rust. 1.0.230 is allowed by `Cargo.toml`. The agent
+  also noted that the three crates are one cause but give three
+  issues, and that Dependabot, weekly for Cargo, will probably propose
+  1.0.230 by itself, and that the requirement in `Cargo.toml`, today
+  the withdrawn 1.0.229, is best raised with the update.
+
+  **Answered by the user on 2026-12-09.** The first run opens the
+  three issues, as a test of the check on a real case; acceptance
+  test 11 changes accordingly.
 
 ## Dependencies
 
@@ -161,8 +179,12 @@ would do and acts only with `--apply`; `cargo audit` fetched by the
 script that already fetches it for the build and checks its checksum.
 
 1. With the lock file from before `8c38ee3`, the check opens one issue
-   for each of the three advisories, two on `serde_json` and one on
-   `url`, with the crate, its versions and a link to the advisory.
+   for each of the four advisories, three on `serde_json` and one on
+   `url`, with the crate, its versions and a link to the advisory,
+   besides the issues for `paste` and for the versions withdrawn from
+   crates.io that lock file holds. Changed on 2026-12-09: the test
+   named three advisories, two on `serde_json`; RustSec published a
+   third one on `serde_json` (RUSTSEC-2026-0659) after it was agreed.
 2. Run again on the same findings, the check opens and changes
    nothing.
 3. When the crate's version changes and the advisory still applies,
@@ -187,8 +209,11 @@ script that already fetches it for the build and checks its checksum.
 10. The daily job uses only `cargo audit` 0.23.0 with its pinned
     checksum, and is the only job besides `check-pinned-versions` that
     may write issues.
-11. The first run on `main` opens the issue for `paste`
-    (RUSTSEC-2024-0436), today's only finding.
+11. The first run on `main` opens four issues: one for `paste`
+    (RUSTSEC-2024-0436), and one each for `serde`, `serde_core` and
+    `serde_derive` 1.0.229, withdrawn from crates.io on 2026-12-08.
+    Changed on 2026-12-09, when the agent found the three withdrawn
+    versions: the test named `paste` alone.
 
 ## What it leaves
 
