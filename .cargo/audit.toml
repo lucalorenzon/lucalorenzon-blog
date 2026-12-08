@@ -1,0 +1,17 @@
+# Settings of `cargo audit`, read from here by the build
+# (scripts/audit-dependencies.sh) and by the daily check of the advisories
+# (scripts/rust-audit/rust_audit.py), so that both judge the same way.
+# Why: docs/board/cards/audit-rust-dependencies-every-day.md
+#
+# To accept a finding, write its RustSec identifier in `ignore`, with the
+# reason in a comment above it, for example:
+#
+#   # RUSTSEC-0000-0000: why this crate is kept and for how long
+#   "RUSTSEC-0000-0000",
+#
+# `cargo audit` then stops reporting it, so the build stops failing on it and
+# the next daily run closes its issue with the reason "accepted". Only
+# identifiers go here: a version withdrawn from crates.io has none, and is to
+# be updated, not accepted.
+[advisories]
+ignore = []

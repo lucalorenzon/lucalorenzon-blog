@@ -185,7 +185,11 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   licences, banned crates and sources (`deny.toml`); both prebuilt and
   pinned by checksum in `scripts/audit-dependencies.sh`, run by the
   pipeline's build job (why:
-  `docs/board/cards/audit-rust-dependencies-in-the-pipeline.md`)
+  `docs/board/cards/audit-rust-dependencies-in-the-pipeline.md`); `cargo
+  audit` alone also runs every day, in `.github/workflows/daily.yml`, and
+  turns each finding into an issue, since a new advisory can hit a version
+  the lock file already holds (why:
+  `docs/board/cards/audit-rust-dependencies-every-day.md`)
 - Hosting on GitHub Pages, published by GitHub Actions only when a version
   tag `vX.Y.Z` is pushed (how: `README.md`, "Publish a version")
 - [Playwright](https://playwright.dev/) end-to-end test, run on every build
@@ -209,7 +213,9 @@ Why each choice was made: `docs/board/cards/put-working-skeleton-live.md`.
 | `style/input.css` | Tailwind entry point; the colours, the fonts and the icons' masks are imported from the files the build writes, so it names no font |
 | `scripts/build-site.sh` | The single build entry point, used locally and in the pipeline |
 | `deny.toml` | Settings of `cargo deny` (allowed licences, unknown registries and git sources denied); it checks only bans, licences and sources, since `cargo audit` checks the vulnerabilities (why: `docs/board/cards/audit-rust-dependencies-in-the-pipeline.md`) |
-| `scripts/audit-dependencies.sh` | The single entry point of the Rust dependency audit, used locally and by the pipeline: gets the pinned `cargo audit` and `cargo deny` (version and checksum live here, archives kept in `target/tools/`, checked on every run), runs both even if the first fails, and exits non-zero if either does |
+| `scripts/audit-dependencies.sh` | The single entry point of the Rust dependency audit, used locally and by the pipeline: gets the pinned `cargo audit` and `cargo deny` (version and checksum live here, archives kept in `target/tools/`, checked on every run), runs both even if the first fails, and exits non-zero if either does; with `--print-audit` it only gets `cargo audit` and prints its path, so the daily check uses the same pinned program |
+| `.cargo/audit.toml` | Settings of `cargo audit`, read by the build and by the daily check: the `ignore` list of RustSec identifiers, empty, where a finding the user accepts is written with its reason (why: `docs/board/cards/audit-rust-dependencies-every-day.md`) |
+| `scripts/rust-audit/` | The daily audit of the advisories: `rust_audit.py` runs the pinned `cargo audit --json` on `Cargo.lock` and keeps one issue, with the label `rust-audit`, for each RustSec advisory (all the versions of a crate it hits in one issue) and for each version withdrawn from crates.io; it opens, updates, reopens (a closed issue whose finding is still reported) or closes, with a comment giving the reason (accepted, corrected, or probably withdrawn), and by default prints what it would do, acting only with `--apply`; `--project` points it at another lock file; its unit tests (`test_rust_audit.py`) and real `cargo audit` output (`fixtures/`) |
 | `scripts/get-tailwind.sh` | Gets the pinned Tailwind CSS tool (version and checksum live here): checks a tool already in `target/tools/`, downloads with retries otherwise, prints its path; `--cache-info` prints the pipeline's cache key and path; `--version` prints only the pinned version; used by `scripts/build-site.sh` and by the pipeline's "Get Tailwind" step |
 | `scripts/playwright-version.sh` | Prints the Playwright version locked in `end2end/`, which picks the test container image in both workflows |
 | `scripts/screen-reader/` | The on-demand screen reader check: Orca 51 and Firefox ESR in a Docker container (`Dockerfile`, `entrypoint.sh`), the host program `check.py`, its unit tests and a log sample (`test_check.py`, `fixtures/`) |
@@ -221,7 +227,7 @@ Why each choice was made: `docs/board/cards/put-working-skeleton-live.md`.
 | `.zed/settings.json` | Editor settings for this project: CSS files are checked by Tailwind's CSS server, not the generic one, which does not know Tailwind 4's syntax |
 | `.github/workflows/build.yml` | Check, build and test the site on every push and pull request; audit the Rust dependencies (`scripts/audit-dependencies.sh`) in the `build` job; on `main`, keep the tested site in the `snapshot` Release; the pinned Tailwind tool comes from the Actions cache or is downloaded, through the local action below; never publishes |
 | `.github/actions/get-tailwind/action.yml` | Local action: restore the pinned Tailwind from the Actions cache, or download it and save it in the cache; used by `build.yml` and `daily.yml` |
-| `.github/workflows/daily.yml` | Scheduled every day (and by hand): restore the Tailwind cache entry so it does not expire after 7 days without a build, and recreate it if it is gone; and run the check for newer versions of the pinned tools with `--apply`, which opens or updates issues (the only job with `issues: write`) |
+| `.github/workflows/daily.yml` | Scheduled every day (and by hand): restore the Tailwind cache entry so it does not expire after 7 days without a build, and recreate it if it is gone; run the check for newer versions of the pinned tools with `--apply`, which opens or updates issues; and run the audit of the advisories with `--apply`, which opens, updates, reopens and closes issues (the only two jobs with `issues: write`) |
 | `.github/workflows/deploy.yml` | On a version tag: check the tag, take the snapshot of that commit or rebuild it, publish, create the version's Release, test the live site |
 | `AGENTS.md` | A symbolic link to this file, for the tools that read their project rules from `AGENTS.md` instead of `CLAUDE.md` |
 | `CHANGELOG.md` | What each published version brought, and the rules for version numbers and tags |

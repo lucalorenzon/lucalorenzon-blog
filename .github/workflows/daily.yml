@@ -21,7 +21,23 @@
 # when it finds something, because the issue is the signal and a red run every
 # day until someone acts would only be noise. It fails, and so GitHub mails the
 # user, only when the check itself cannot run (no network, unexpected answers).
-# It is the only job that writes: issues, and nothing else.
+# It is one of the two jobs that write: issues, and nothing else.
+#
+# Job audit-rust-dependencies: a new advisory can be published for a version
+# Cargo.lock already holds, with no change in the repository, and the audit in
+# build.yml does not run until someone pushes. This job runs the pinned
+# `cargo audit` (scripts/audit-dependencies.sh gets it, with its checksum
+# checked) on Cargo.lock every day and keeps one issue (label rust-audit) for
+# each finding: it opens it, updates it when the versions change, reopens it if
+# it was closed and the finding is still there, and closes it, with a comment
+# that says why, when the finding is gone. scripts/rust-audit/rust_audit.py
+# holds the rules. Findings are accepted by writing them in .cargo/audit.toml,
+# which the build reads too. The job stays green when it finds something and
+# fails, so GitHub mails the user, only when the check cannot run (the program
+# does not start, the advisory database cannot be fetched, GitHub answers
+# unexpectedly). No Rust toolchain is needed: cargo audit only reads
+# Cargo.lock. It writes issues, and nothing else. Why:
+# docs/board/cards/audit-rust-dependencies-every-day.md
 name: Daily
 
 on:
@@ -70,5 +86,25 @@ jobs:
 
       - name: Open or update an issue for each newer version
         run: python3 scripts/version-check/version_check.py --apply
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  audit-rust-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the unit tests of the audit
+        run: python3 -m unittest discover -s scripts/rust-audit -p 'test_*.py'
+
+      - name: Open, update, reopen or close an issue for each finding
+        run: python3 scripts/rust-audit/rust_audit.py --apply
         env:
           GITHUB_TOKEN: ${{ github.token }}

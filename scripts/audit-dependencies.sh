@@ -27,7 +27,17 @@
 # Both always run, even if the first fails, so one run shows every problem.
 #
 # Usage:
-#   scripts/audit-dependencies.sh
+#   scripts/audit-dependencies.sh                  run both checks
+#   scripts/audit-dependencies.sh --print-audit    only get the pinned cargo
+#                                                  audit (checksum checked) and
+#                                                  print its path, the only
+#                                                  line on stdout; runs no check
+#
+# --print-audit exists so that the version and checksum of cargo audit have a
+# single source: the daily check of the advisories
+# (scripts/rust-audit/rust_audit.py, why:
+# docs/board/cards/audit-rust-dependencies-every-day.md) runs the same program
+# as the build. Both read the advisories to accept from `.cargo/audit.toml`.
 set -euo pipefail
 
 # cargo audit publishes no checksum: this one was computed from the download
@@ -42,8 +52,17 @@ DENY_VERSION="0.22.3"
 DENY_SHA256="f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c"
 DENY_URL="https://github.com/EmbarkStudios/cargo-deny/releases/download/${DENY_VERSION}/cargo-deny-${DENY_VERSION}-x86_64-unknown-linux-musl.tar.gz"
 
-if [[ $# -ne 0 ]]; then
-    echo "usage: $0" >&2
+print_audit_only=0
+case "${1-}" in
+    "") ;;
+    --print-audit) print_audit_only=1 ;;
+    *)
+        echo "usage: $0 [--print-audit]" >&2
+        exit 2
+        ;;
+esac
+if [[ $# -gt 1 ]]; then
+    echo "usage: $0 [--print-audit]" >&2
     exit 2
 fi
 
@@ -98,6 +117,10 @@ get_tool() {
 }
 
 AUDIT="$(get_tool cargo-audit "$AUDIT_VERSION" "$AUDIT_SHA256" "$AUDIT_URL")"
+if [[ "$print_audit_only" -eq 1 ]]; then
+    echo "$AUDIT"
+    exit 0
+fi
 DENY="$(get_tool cargo-deny "$DENY_VERSION" "$DENY_SHA256" "$DENY_URL")"
 
 # set -e is off around the two checks, so both run and the exit status says

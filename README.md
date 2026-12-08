@@ -30,7 +30,30 @@ npx playwright test              # opens the built site in a browser
 To audit the Rust dependencies (known vulnerabilities, licences, banned
 crates and sources), run `scripts/audit-dependencies.sh` from the repository
 root. It downloads the two pinned tools, `cargo audit` and `cargo deny`, on
-first use, and needs the network to read the RustSec advisory database.
+first use, and needs the network to read the RustSec advisory database. A
+finding it accepts is written, with its reason, in the `ignore` list of
+`.cargo/audit.toml`, which both the build and the daily check below read.
+
+A new advisory can be published for a version the lock file already holds, so
+the workflow `.github/workflows/daily.yml` also runs `cargo audit` every day
+(the same pinned program, got with `scripts/audit-dependencies.sh
+--print-audit`) through `scripts/rust-audit/rust_audit.py`. It keeps one issue,
+labelled `rust-audit`, for each advisory and for each version withdrawn from
+crates.io: it opens it, updates it when the versions change, reopens it if it
+was closed while the finding is still there, and closes it, with a comment
+that says why, when the finding is gone. By hand it is read-only and prints
+what it would do (the token is optional, but without it GitHub allows only 60
+requests an hour):
+
+```
+GITHUB_TOKEN=$(gh auth token) python3 scripts/rust-audit/rust_audit.py
+```
+
+`--apply` (which needs a token that may write issues) does it, and is what the
+daily workflow runs; `--project` takes another lock file, or a directory with
+one, to check it instead. The run stays green when it finds something; it
+fails only when the check itself cannot run. Its tests:
+`python3 -m unittest discover -s scripts/rust-audit -p 'test_*.py'`.
 
 On demand, after building, `node tools/check-axe-best-practices.mjs` (from
 `end2end/`) runs all of axe's best-practice rules on every built page, at

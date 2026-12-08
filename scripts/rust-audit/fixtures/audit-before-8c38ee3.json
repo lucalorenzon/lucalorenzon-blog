@@ -1,0 +1,300 @@
+{
+ "database": {
+  "advisory-count": 1629,
+  "last-commit": "35cac1c5054654c38bccc4e77818412dd03f1f3d",
+  "last-updated": "2026-12-08T12:47:55+01:00"
+ },
+ "lockfile": {
+  "dependency-count": 208
+ },
+ "settings": {
+  "target_arch": [],
+  "target_os": [],
+  "severity": null,
+  "ignore": [],
+  "informational_warnings": [
+   "unmaintained",
+   "unsound",
+   "notice"
+  ]
+ },
+ "vulnerabilities": {
+  "found": true,
+  "count": 4,
+  "list": [
+   {
+    "advisory": {
+     "id": "RUSTSEC-2026-0650",
+     "package": "serde_json",
+     "title": "Parsing Value from untrusted input can overflow stack",
+     "description": "(shortened)",
+     "date": "2026-12-06",
+     "aliases": [],
+     "related": [],
+     "collection": "crates",
+     "categories": [
+      "denial-of-service"
+     ],
+     "keywords": [],
+     "cvss": null,
+     "informational": null,
+     "references": [],
+     "source": null,
+     "url": "https://github.com/serde-rs/json/issues/1383",
+     "withdrawn": null,
+     "license": "CC0-1.0",
+     "expect-deleted": false
+    },
+    "versions": {
+     "patched": [
+      ">=1.0.157"
+     ],
+     "unaffected": [
+      "<1.0.29"
+     ]
+    },
+    "affected": null,
+    "package": {
+     "name": "serde_json",
+     "version": "1.0.154",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+     "dependencies": [],
+     "replace": null
+    }
+   },
+   {
+    "advisory": {
+     "id": "RUSTSEC-2026-0649",
+     "package": "serde_json",
+     "title": "Deserializing RawValue from Map skips JSON validation",
+     "description": "(shortened)",
+     "date": "2026-12-06",
+     "aliases": [],
+     "related": [],
+     "collection": "crates",
+     "categories": [],
+     "keywords": [],
+     "cvss": null,
+     "informational": null,
+     "references": [],
+     "source": null,
+     "url": "https://github.com/serde-rs/json/issues/1382",
+     "withdrawn": null,
+     "license": "CC0-1.0",
+     "expect-deleted": false
+    },
+    "versions": {
+     "patched": [
+      ">=1.0.157"
+     ],
+     "unaffected": [
+      "<1.0.131"
+     ]
+    },
+    "affected": null,
+    "package": {
+     "name": "serde_json",
+     "version": "1.0.154",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+     "dependencies": [],
+     "replace": null
+    }
+   },
+   {
+    "advisory": {
+     "id": "RUSTSEC-2026-0659",
+     "package": "serde_json",
+     "title": "Deserialization of `bool` in a map key can produce non-UTF-8 error message",
+     "description": "(shortened)",
+     "date": "2026-12-06",
+     "aliases": [],
+     "related": [],
+     "collection": "crates",
+     "categories": [],
+     "keywords": [
+      "undefined-behavior"
+     ],
+     "cvss": null,
+     "informational": null,
+     "references": [],
+     "source": null,
+     "url": "https://github.com/serde-rs/json/issues/1364",
+     "withdrawn": null,
+     "license": "CC0-1.0",
+     "expect-deleted": false
+    },
+    "versions": {
+     "patched": [
+      ">=1.0.156"
+     ],
+     "unaffected": [
+      "<1.0.105"
+     ]
+    },
+    "affected": null,
+    "package": {
+     "name": "serde_json",
+     "version": "1.0.154",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+     "dependencies": [],
+     "replace": null
+    }
+   },
+   {
+    "advisory": {
+     "id": "RUSTSEC-2026-0592",
+     "package": "url",
+     "title": "Stack overflow in `Url::origin()` on nested `blob:` URLs",
+     "description": "(shortened)",
+     "date": "2026-11-20",
+     "aliases": [
+      "GHSA-hrj5-67jp-wqp9"
+     ],
+     "related": [],
+     "collection": "crates",
+     "categories": [
+      "denial-of-service"
+     ],
+     "keywords": [
+      "stack-overflow",
+      "recursion",
+      "blob"
+     ],
+     "cvss": null,
+     "informational": null,
+     "references": [],
+     "source": null,
+     "url": "https://github.com/servo/rust-url/pull/1186",
+     "withdrawn": null,
+     "license": "CC0-1.0",
+     "expect-deleted": false
+    },
+    "versions": {
+     "patched": [
+      ">=2.5.9"
+     ],
+     "unaffected": []
+    },
+    "affected": {
+     "arch": [],
+     "os": [],
+     "functions": {
+      "url::Url::origin": [
+       "<=2.5.8"
+      ],
+      "url::quirks::origin": [
+       "<=2.5.8"
+      ]
+     }
+    },
+    "package": {
+     "name": "url",
+     "version": "2.5.8",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed",
+     "dependencies": [],
+     "replace": null
+    }
+   }
+  ]
+ },
+ "warnings": {
+  "unmaintained": [
+   {
+    "kind": "unmaintained",
+    "package": {
+     "name": "paste",
+     "version": "1.0.15",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a",
+     "replace": null
+    },
+    "advisory": {
+     "id": "RUSTSEC-2024-0436",
+     "package": "paste",
+     "title": "paste - no longer maintained",
+     "description": "(shortened)",
+     "date": "2024-10-07",
+     "aliases": [],
+     "related": [],
+     "collection": "crates",
+     "categories": [],
+     "keywords": [],
+     "cvss": null,
+     "informational": "unmaintained",
+     "references": [],
+     "source": null,
+     "url": "https://github.com/dtolnay/paste",
+     "withdrawn": null,
+     "license": "CC0-1.0",
+     "expect-deleted": false
+    },
+    "affected": null,
+    "versions": {
+     "patched": [],
+     "unaffected": []
+    }
+   }
+  ],
+  "yanked": [
+   {
+    "kind": "yanked",
+    "package": {
+     "name": "pin-project-lite",
+     "version": "0.2.17",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
+     "replace": null
+    },
+    "advisory": null,
+    "affected": null,
+    "versions": null
+   },
+   {
+    "kind": "yanked",
+    "package": {
+     "name": "serde",
+     "version": "1.0.229",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+     "dependencies": [],
+     "replace": null
+    },
+    "advisory": null,
+    "affected": null,
+    "versions": null
+   },
+   {
+    "kind": "yanked",
+    "package": {
+     "name": "serde_core",
+     "version": "1.0.229",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+     "dependencies": [],
+     "replace": null
+    },
+    "advisory": null,
+    "affected": null,
+    "versions": null
+   },
+   {
+    "kind": "yanked",
+    "package": {
+     "name": "serde_derive",
+     "version": "1.0.229",
+     "source": "registry+https://github.com/rust-lang/crates.io-index",
+     "checksum": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+     "dependencies": [],
+     "replace": null
+    },
+    "advisory": null,
+    "affected": null,
+    "versions": null
+   }
+  ]
+ }
+}
