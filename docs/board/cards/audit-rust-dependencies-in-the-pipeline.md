@@ -91,6 +91,14 @@ The ones known when the card was written; there may be more.
   checks licences, banned crates and sources only
   (`cargo deny check bans licenses sources`), so nothing is checked
   twice.
+- **What `cargo deny` does with a crate from an unknown source.** The
+  agent first told the user that it fails by default; reading the
+  source of `cargo deny` 0.22 on 2026-12-08 showed that an unknown
+  registry or git repository only gives a warning.
+
+  **Answered by the agent on 2026-12-08, correcting its own mistake.**
+  `deny.toml` sets `unknown-registry` and `unknown-git` to `deny`, so
+  the check does what the user was told when choosing.
 - **Which licences the dependencies may have**, if `cargo deny` checks
   them: the old allowlist, or the old one with BSD-3-Clause, which
   today's tree needs.
@@ -145,7 +153,26 @@ The ones known when the card was written; there may be more.
 
 ## Acceptance tests
 
-To agree with the user before development starts.
+Agreed with the user on 2026-12-08.
+
+1. On today's lock file the check passes; the warnings on `paste` and
+   on the four crates in two versions show in the log and do not fail
+   it.
+2. With the lock file from before
+   [update-every-dependency-in-the-rust-lock-file](update-every-dependency-in-the-rust-lock-file.md)
+   (`serde_json` 1.0.154, `url` 2.5.8), `cargo audit` fails naming the
+   three advisories, and the build in `build.yml` fails.
+3. With BSD-3-Clause taken out of the allowlist in `deny.toml`,
+   `cargo deny` fails naming `encoding_rs`.
+4. A dependency taken from a git repository instead of crates.io makes
+   `cargo deny` fail.
+5. The script that fetches the two tools refuses a file with a wrong
+   checksum, fetches it again, and uses only the pinned versions:
+   `cargo audit` 0.23.0 and `cargo deny` 0.22.3.
+6. The same check runs locally, with the command written in
+   `README.md`.
+7. The pipeline on `main` passes with the check in place, and the
+   snapshot of the site is made only if the check passed too.
 
 ## What it leaves
 
