@@ -58,6 +58,9 @@ brought is in its card and in `CHANGELOG.md`.
 
 - [Watch the audit tools' versions](cards/watch-the-audit-tools-versions.md),
   which Dependabot does not follow, after the daily audit.
+- [Open pull requests for Rust advisories](cards/open-pull-requests-for-rust-advisories.md)
+  when an allowed update corrects them, as Dependabot would, after the
+  daily audit's issues.
 - [Make an article a folder with its own files](cards/make-an-article-a-folder-with-its-own-files.md),
   such as its images: an article without even one image is hard to
   read.
