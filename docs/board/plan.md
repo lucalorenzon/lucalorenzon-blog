@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-05
+Last updated: 2026-12-08
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -14,6 +14,11 @@ live since 2026-10-26
 
 ## Now
 
+- [Audit Rust dependencies in the pipeline](cards/audit-rust-dependencies-in-the-pipeline.md),
+  with `cargo audit` and `cargo deny` in the build, since three known
+  vulnerabilities in the lock file went unreported until 2026-12-07.
+  Done and committed on 2026-12-08; the card waits for its last
+  acceptance test, the pipeline on `main`, so for a push.
 - [Take the site's content from several repositories](cards/take-content-from-several-repositories.md),
   for the articles, written in the private repository
   `lucalorenzon-blog-content` and published by its workflow only in
@@ -48,6 +53,11 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
+- [Audit Rust dependencies every day](cards/audit-rust-dependencies-every-day.md),
+  with an issue for each new finding, since a new advisory can come
+  for a version already in the lock file; then
+  [watch the audit tools' versions](cards/watch-the-audit-tools-versions.md),
+  which Dependabot does not follow.
 - [Make an article a folder with its own files](cards/make-an-article-a-folder-with-its-own-files.md),
   such as its images: an article without even one image is hard to
   read.
