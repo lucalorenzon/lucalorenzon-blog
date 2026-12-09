@@ -1,7 +1,8 @@
 # Update serde past the withdrawn version
 
 - **Created:** 2026-12-09
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-09
 
 ## Why
 
@@ -53,6 +54,27 @@ The ones known when the card was written; there may be more.
   dependency audit, site build, typecheck and browser tests.
 - After the change reaches `main`, the daily audit closes issues 49,
   50 and 51 as corrected.
+
+## Recap
+
+- `1da8ca5`: the requirement of `serde` in `Cargo.toml` raised to
+  `1.0.230`, and `Cargo.lock` moved for `serde`, `serde_core` and
+  `serde_derive` only. Every check of the pipeline passed locally
+  before the commit, and the pipeline passed on `main` after the push.
+- The daily audit, run by hand after the pipeline, closed issues 49,
+  50 and 51 with the comment that the finding is corrected: none of the
+  versions they name is in `Cargo.lock` any more. It was the first time
+  the daily audit closed an issue by itself.
+- Issue 48, `paste`, stays open with a comment published on 2026-12-09
+  and agreed with the user: it comes only through Leptos 0.8.23, is a
+  macro used at compile time, the advisory is about maintenance, and it
+  is looked at again at each update of Leptos.
+
+## Cautions
+
+- `cargo audit` reports `paste` as an allowed warning, so it does not
+  fail the build; the issue stays open until Leptos drops it or the
+  user accepts it in `.cargo/audit.toml`.
 
 ## References
 

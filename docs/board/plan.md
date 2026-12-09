@@ -33,8 +33,11 @@ Since 2026-12-08 every build audits the Rust dependencies with
 2026-12-09 `cargo audit` also runs every day, with an issue for each
 finding ([card](cards/audit-rust-dependencies-every-day.md)). Its
 first run found `serde`, `serde_core` and `serde_derive` 1.0.229
-withdrawn from crates.io: they wait for their update, probably from
-Dependabot.
+withdrawn from crates.io: updated on 2026-12-09, and their issues
+closed by the audit itself
+([card](cards/update-serde-past-the-withdrawn-version.md)). The issue
+on `paste`, no longer maintained and reached through Leptos, stays
+open with a comment.
 
 Since 2026-12-05 the build fetches the articles from
 `blog-published-content`, with their dates from its history, and
