@@ -89,6 +89,13 @@ The ones known when the card was written; there may be more.
   still describe the Italian page**, and which of them should change.
 - **Whether the Italian voice card is closed as superseded**, or part
   of it still applies.
+- **What the check does about the wrap toggle,** added on 2026-12-09
+  from the card
+  [separate-the-stylesheet-from-the-articles](separate-the-stylesheet-from-the-articles.md):
+  the toggle will show only when the block scrolls sideways, through a
+  container scroll-state query, which Firefox does not support on
+  2026-12-09. The check runs in Firefox ESR, so it will never meet the
+  toggle.
 
 ## Dependencies
 
@@ -109,6 +116,8 @@ The ones known when the card was written; there may be more.
   the pages the check could read.
 - [Give the screen reader container an Italian voice](give-the-screen-reader-container-an-italian-voice.md):
   the card this one decides on.
+- [Separate the stylesheet from the articles](separate-the-stylesheet-from-the-articles.md):
+  the change that hides the toggle from the check's browser.
 - [Run a screen reader check on demand](run-screen-reader-check-on-demand.md)
   and [run it in a container](run-screen-reader-check-in-a-container.md):
   how the check came to be.

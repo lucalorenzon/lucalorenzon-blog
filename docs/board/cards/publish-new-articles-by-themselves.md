@@ -122,7 +122,11 @@ The ones known when the card was written; there may be more.
 - The card
   [separate the stylesheet from the articles](separate-the-stylesheet-from-the-articles.md):
   the package cannot hold the stylesheet while it changes with the
-  articles. The card waits in work for it.
+  articles. The card waits in work for it, and for the two cards cut
+  from it on 2026-12-09:
+  [take-the-tables-threshold-out-of-the-stylesheet](take-the-tables-threshold-out-of-the-stylesheet.md)
+  and
+  [take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet](take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md).
 
 ## What it leaves
 
@@ -140,3 +144,7 @@ The ones known when the card was written; there may be more.
   snapshot is reversed by this card.
 - [Separate the stylesheet from the articles](separate-the-stylesheet-from-the-articles.md):
   cut from this card, which waits for it.
+- [Take the tables' threshold out of the stylesheet](take-the-tables-threshold-out-of-the-stylesheet.md)
+  and
+  [take the code indents and the viewer's sizes out of the stylesheet](take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md):
+  cut from the card above, this card waits for them too.

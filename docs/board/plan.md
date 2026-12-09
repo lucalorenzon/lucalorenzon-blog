@@ -32,8 +32,9 @@ live since 2026-10-26
   card below.
 - [Separate the stylesheet from the articles](cards/separate-the-stylesheet-from-the-articles.md),
   cut from the card above: the stylesheet changes with each article
-  today, so it cannot go into the generator's package. The code's
-  wrap toggle follows the scroll state; the tables are still open.
+  today, so it cannot go into the generator's package. In work since
+  2026-12-09, cut to the code's wrap toggle, which follows the scroll
+  state.
 
 Since 2026-12-08 every build audits the Rust dependencies with
 `cargo audit` and `cargo deny`
@@ -68,6 +69,10 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
+- [Take the tables' threshold out of the stylesheet](cards/take-the-tables-threshold-out-of-the-stylesheet.md)
+  and
+  [take the code indents and the viewer's sizes out of the stylesheet](cards/take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md),
+  cut from the stylesheet's card: the publication waits for them too.
 - [Watch the audit tools' versions](cards/watch-the-audit-tools-versions.md),
   which Dependabot does not follow, after the daily audit.
 - [Open pull requests for Rust advisories](cards/open-pull-requests-for-rust-advisories.md)

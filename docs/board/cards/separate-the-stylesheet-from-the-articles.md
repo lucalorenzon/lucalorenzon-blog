@@ -1,7 +1,7 @@
 # Separate the stylesheet from the articles
 
 - **Created:** 2026-12-09
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 
@@ -22,6 +22,11 @@ and read the generator's Rust sources, and the package cannot be just
 the generator and its outputs. Besides the separation, a stylesheet
 that changes with each article also changes what the readers' cache
 holds ([card](refresh-stylesheet-after-a-new-version.md)).
+
+Cut by the user on 2026-12-09, when the card was taken into work: it
+holds the code blocks' wrap toggle, whose way out of the list is
+already decided; the tables, the indents and the record viewer's
+classes went to cards of their own (see "What it leaves").
 
 ## What is known
 
@@ -78,31 +83,44 @@ Checked by the agent on 2026-12-09 in `src/markdown.rs` and
 
 The ones known when the card was written; there may be more.
 
-- **How the tables are treated.** Their threshold is not "the table
-  does not fit" but "its columns are no longer readable", so the
-  scroll state cannot express it. Even as an overflow rule it would
-  loop: the viewer fits, the scrolling stops, the table comes back
-  and overflows again. While tables keep a computed threshold, the
-  list cannot leave the stylesheet entirely.
-- **How the indents leave the list,** since each depth met in an
-  article is a class of its own today.
-- **How the record viewer's label width and record count leave the
-  list,** for the same reason.
-- **What the screen reader check does about the toggle,** now that
-  its browser will not show it.
 - **What becomes of the wrap toggle's measures**: Hack's advance in
-  the code, the browser tests of the threshold and the card on macOS.
+  the code (`code_width_em` in `src/markdown.rs`), the browser tests
+  of the threshold and the card on macOS, once the toggle follows the
+  scroll state instead of a computed threshold.
 
 ## Dependencies
 
 - None known before it starts. The card
   [publish-new-articles-by-themselves](publish-new-articles-by-themselves.md)
-  waits for this one.
+  waits for this one and for the two cut from it.
+
+## What it leaves
+
+Taken out by the cut on 2026-12-09.
+
+- **How the tables are treated.** Their threshold is not "the table
+  does not fit" but "its columns are no longer readable", so the
+  scroll state cannot express it, and even as an overflow rule it
+  would loop. Went to
+  [take-the-tables-threshold-out-of-the-stylesheet](take-the-tables-threshold-out-of-the-stylesheet.md).
+- **How the indents, the record viewer's label width and its record
+  count leave the list,** since each value met in an article is a
+  class of its own today. Went to
+  [take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet](take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md).
+- **What the screen reader check does about the toggle,** now that
+  its browser will not show it. Went to
+  [update-screen-reader-check-for-english-site](update-screen-reader-check-for-english-site.md),
+  which already carries the toggle's acceptance test on the screen
+  reader.
 
 ## References
 
 - [publish-new-articles-by-themselves](publish-new-articles-by-themselves.md):
   the card this one was cut from, waiting for it.
+- [take-the-tables-threshold-out-of-the-stylesheet](take-the-tables-threshold-out-of-the-stylesheet.md)
+  and
+  [take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet](take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md):
+  the rest of the list, cut from this card.
 - [refresh-stylesheet-after-a-new-version](refresh-stylesheet-after-a-new-version.md):
   the readers' cache of a stylesheet that changes.
 - [update-screen-reader-check-for-english-site](update-screen-reader-check-for-english-site.md):
