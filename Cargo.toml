@@ -7,7 +7,7 @@ license = "MIT"
 [dependencies]
 leptos = { version = "0.8.23", features = ["ssr"] }
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde-saphyr = { version = "2.2.0", default-features = false, features = ["deserialize"] }
 thiserror = "2.0.21"
 icondata = { version = "0.7.0", default-features = false, features = ["bootstrap-icons"] }
