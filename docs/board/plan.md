@@ -26,6 +26,14 @@ live since 2026-10-26
 - [Publish new articles by themselves](cards/publish-new-articles-by-themselves.md),
   from a scheduled workflow, on the last released version of the site,
   never from `main`; after three failures it waits for a run by hand.
+  In work since 2026-12-09: this repository becomes the generator's,
+  packaged with each version, and a workflow of its own runs the
+  package on the articles to make the GitHub Pages. It waits for the
+  card below.
+- [Separate the stylesheet from the articles](cards/separate-the-stylesheet-from-the-articles.md),
+  cut from the card above: the stylesheet changes with each article
+  today, so it cannot go into the generator's package. The code's
+  wrap toggle follows the scroll state; the tables are still open.
 
 Since 2026-12-08 every build audits the Rust dependencies with
 `cargo audit` and `cargo deny`
