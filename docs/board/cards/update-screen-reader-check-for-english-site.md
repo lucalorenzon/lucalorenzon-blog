@@ -94,8 +94,10 @@ The ones known when the card was written; there may be more.
   [separate-the-stylesheet-from-the-articles](separate-the-stylesheet-from-the-articles.md):
   the toggle will show only when the block scrolls sideways, through a
   container scroll-state query, which Firefox does not support on
-  2026-12-09. The check runs in Firefox ESR, so it will never meet the
-  toggle.
+  2026-12-09. Changed on 2026-12-10: where the query is not supported,
+  the toggle shows on every block. The check runs in Firefox ESR, so it
+  meets the toggle on every block, also on those that fit, and not as
+  a reader of Chromium does.
 
 ## Dependencies
 
