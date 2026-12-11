@@ -33,8 +33,13 @@ live since 2026-10-26
 - [Separate the stylesheet from the articles](cards/separate-the-stylesheet-from-the-articles.md),
   cut from the card above: the stylesheet changes with each article
   today, so it cannot go into the generator's package. In work since
-  2026-12-09, cut to the code's wrap toggle, which follows the scroll
-  state.
+  2026-12-09, cut to the code's wrap toggle, which from 2026-12-11
+  shows always, inside the block, with no threshold for each block.
+  The code is written and passes every check, but is not committed:
+  it waits for the user's review of the screenshots
+  (`target/checks/compare.png`) and for the text of the code page's
+  section "A block that always fits", which is the author's and is no
+  longer true.
 
 Since 2026-12-08 every build audits the Rust dependencies with
 `cargo audit` and `cargo deny`

@@ -123,6 +123,53 @@ The ones known when the card was written; there may be more.
   which is noise; losing the wrap on every iPhone costs more. This
   replaces the part of the decision of 2026-12-09 that hid it.
 
+- **What to do about the shift the toggle causes when it appears,**
+  added on 2026-12-11. The first implementation showed the toggle
+  through the scroll-state query, and Chromium evaluates it a frame
+  after layout: on the first frame the blocks that scroll have no
+  toggle, on the next it appears, about 36 pixels tall in the flow,
+  and pushes down what follows. Measured by the agent on the built
+  code page on 2026-12-11: a Cumulative Layout Shift of 0.05 at 375
+  pixels wide and 0.023 at 1366 (Google counts up to 0.1 as good;
+  before, 0). The focus is not lost when the toggle is unchecked.
+  The agent proposed taking the toggle out of the flow, preferring a
+  tab on the block's top right edge, in the margin of 2.25 times the
+  text size that already sits above the block. The user asked why
+  hide it at all, if the space is already there. The two reasons
+  written for hiding it were the space (the user's rule in
+  [hide-the-wrap-toggle-on-blocks-that-fit](hide-the-wrap-toggle-on-blocks-that-fit.md))
+  and the noise of a control that changes nothing, for the eyes and
+  for a screen reader (the code page of the style guide); the tab
+  removes the first, and the second was already accepted on
+  2026-12-10 for every reader of Safari and Firefox.
+
+  **Corrected by the agent on 2026-12-11, after the decision below.**
+  The shift measured above was not the toggle's: a build of the
+  version before the change gives the same values (0.050 at 375,
+  0.022 at 1366), and the shifts come at 50 to 70 milliseconds, when
+  the web font replaces the fallback and the text moves. The agent
+  had compared with a "before" it had not measured. What did come
+  from the query was the delay of a frame, seen in the browser tests:
+  the test of the themes failed now and then by exactly the toggle's
+  height, and needed a wait.
+
+  **Answered by the user on 2026-12-11.** The toggle shows always, on
+  every block, as a tab in the margin above the block. The
+  scroll-state query, the rule for browsers without it and the shift
+  go; every browser behaves the same. This replaces the decision of
+  2026-12-09 on the scroll state and the answer of 2026-12-10 on
+  browsers without the query.
+
+  **Revised by the user on 2026-12-11, after the screenshots of the
+  tab.** The tab was ugly: it drew the eye away from the content, and
+  its function was hard to grasp, an unusual pattern. Of the three
+  alternatives the agent gave (the look from before, always shown;
+  the look from before, hidden where the block fits, through the
+  scroll-state query; a bar on top of each block, as on documentation
+  sites), the user chose the first: the toggle shows always, inside
+  the block, at its top left above the code, as before this card.
+  Blocks that fit get the toggle's band too.
+
 ## Dependencies
 
 - None known before it starts. The card
@@ -131,31 +178,35 @@ The ones known when the card was written; there may be more.
 
 ## Acceptance tests
 
-Agreed with the user on 2026-12-10.
+Agreed with the user on 2026-12-10, revised with the user on
+2026-12-11 when the toggle came to show always, inside the block as
+before.
 
 Behaviour, in Chromium (the browser tests):
 
-1. At every column width of the style guide's code page, the long
-   line, the nested indentation and the tabs scroll sideways and show
-   the toggle; the short block and the block with a blank line fit and
-   do not show it. The two cases at the limit are gone.
-2. Checking the toggle wraps the lines: the block no longer scrolls
-   sideways, and the toggle stays visible.
-3. Unchecking it again: the block scrolls sideways again, and the
-   toggle is still visible.
-4. Every other browser test of the toggle passes unchanged: Tab and
-   Space, the focus outline, the icon, the colours, forced colours,
-   copying the code, the indent of wrapped lines, axe and the
-   contrast.
+1. At every column width of the style guide's code page, every code
+   block shows the toggle, inside the block at its top left, above
+   the code, as the blocks that scrolled showed it before the change:
+   it covers no line of code and is not cut. The two cases at the
+   limit are gone.
+2. The long line, the nested indentation and the tabs scroll sideways;
+   checking the toggle wraps their lines and they no longer scroll,
+   unchecking it brings the scroll back. The short block and the block
+   with a blank line fit, with the toggle checked or not.
+3. The toggle stays in view while the code scrolls sideways.
+4. Every other browser test of the toggle passes: Tab and Space, the
+   icon, the colours, forced colours, copying the code, the indent of
+   wrapped lines, axe, the contrast, and the focus outline whole
+   inside the scroller and the page.
 
-Behaviour without the query:
+Checked once by hand by the agent:
 
-5. In Firefox and in WebKit the toggle shows on every block, also on
-   those that fit; checking it wraps the lines, unchecking it brings
-   them back. Checked once by hand by the agent, with a script in
-   `target/`, since the browser tests run in Chromium only; making it
-   automatic went to
-   [test-the-wrap-toggle-without-the-scroll-state-query](test-the-wrap-toggle-without-the-scroll-state-query.md).
+5. In Firefox and in WebKit the page behaves as in Chromium. In
+   Chromium, the layout shift measured at load (Cumulative Layout
+   Shift) is the same as before the change: the toggle adds none,
+   since it is there from the first frame.
+   Proposed by the agent on 2026-12-11 instead of "is zero", after the
+   agent found that the shift at load comes from the web font.
 
 Independence from the articles:
 
@@ -167,18 +218,23 @@ Clean-up:
 
 7. Gone: the two cases at the limit from the code page, their part of
    the browser test, `text-rendering: geometricPrecision`,
-   `code_width_em` with its constants, and the tool
-   `end2end/tools/make-code-font-page.mjs`. The browser tests' README
-   and the stylesheet's comments describe the new behaviour, and
-   `end2end/tests/readme.spec.ts` passes.
+   `code_width_em` with its constants, the tool
+   `end2end/tools/make-code-font-page.mjs`, the scroll-state query,
+   the rule for browsers without it, and the wait of two frames added
+   to `end2end/tests/themes.spec.ts` if it is no longer needed. The
+   browser tests' README and the stylesheet's comments describe the
+   new behaviour, and `end2end/tests/readme.spec.ts` passes.
 8. The note of 2026-11-04 in
    `docs/adr/ADR-001-name-styles-by-visual-variant.md` says that the
-   exception now holds for the tables only, and the card
+   exception now holds for the tables only; the cards
    [measure-the-code-font-on-macos](measure-the-code-font-on-macos.md)
-   is closed as superseded.
+   and
+   [test-the-wrap-toggle-without-the-scroll-state-query](test-the-wrap-toggle-without-the-scroll-state-query.md)
+   are closed as superseded.
 
 Before the commit, the agent shows the user screenshots of the real
-page, on a small screen and on a laptop, with the toggle off and on.
+page, on a phone and on a laptop, beside those of the page before the
+change.
 
 ## What it leaves
 
@@ -199,8 +255,9 @@ Taken out by the cut on 2026-12-09.
   which already carries the toggle's acceptance test on the screen
   reader.
 - **An automatic test of the toggle without the query,** in Firefox
-  or WebKit. Went to
-  [test-the-wrap-toggle-without-the-scroll-state-query](test-the-wrap-toggle-without-the-scroll-state-query.md).
+  or WebKit. Went on 2026-12-10 to
+  [test-the-wrap-toggle-without-the-scroll-state-query](test-the-wrap-toggle-without-the-scroll-state-query.md),
+  closed as superseded on 2026-12-11, when the query left.
 
 ## References
 
@@ -211,7 +268,7 @@ Taken out by the cut on 2026-12-09.
   [take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet](take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md):
   the rest of the list, cut from this card.
 - [test-the-wrap-toggle-without-the-scroll-state-query](test-the-wrap-toggle-without-the-scroll-state-query.md):
-  the automatic test of acceptance test 5.
+  opened for an automatic test without the query, superseded.
 - [refresh-stylesheet-after-a-new-version](refresh-stylesheet-after-a-new-version.md):
   the readers' cache of a stylesheet that changes.
 - [update-screen-reader-check-for-english-site](update-screen-reader-check-for-english-site.md):

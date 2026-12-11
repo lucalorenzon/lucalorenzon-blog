@@ -1,7 +1,8 @@
 # Test the wrap toggle without the scroll-state query
 
 - **Created:** 2026-12-10
-- **Status:** Open
+- **Status:** Closed
+- **Closed:** 2026-12-11
 
 ## Why
 
@@ -35,11 +36,19 @@ unnoticed.
 
 ## Questions to answer
 
-The ones known when the card was written; there may be more.
+The two questions written when the card was opened, which browser runs
+the test and what the test does when the browser supports the query,
+lost their purpose on 2026-12-11 and were taken out: see "Recap".
 
-- **Which browser runs the test**, Firefox, WebKit or both, and how
-  much it adds to each build.
-- **What the test does when the browser supports the query.**
+## Recap
+
+Closed as superseded by the user on 2026-12-11, without any work. In
+the card
+[separate-the-stylesheet-from-the-articles](separate-the-stylesheet-from-the-articles.md)
+the scroll-state query made the toggle appear a frame after layout and
+shift the page, and the user decided that the toggle shows always, on
+every block. Without the query every
+browser behaves the same, so there is no second behaviour to test.
 
 ## References
 
