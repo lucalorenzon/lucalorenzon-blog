@@ -10,27 +10,11 @@ fn describe_the_whole_site_in_one_single_line_so_that_it_never_fits_the_text_col
 
 ## A block that always fits
 
-Always showing the wrap toggle would make no sense. Often the code fits the column even on the narrowest screen, as here, and then the toggle is not shown at all. A toggle that changes nothing would only be noise, for the eyes and for a screen reader.
+At first I wanted to show the wrap toggle only where it was needed: when a line in the block would bring a scrollbar. Today several tools can do that, but not every browser fully supports them, and I try as much as I can to avoid scripts for fixing layout problems. For a site this simple it was not worth it. So the toggle shows on every block, even on one like this, which fits the column on the narrowest screen too. It sits in the space above the code, which was there anyway, and which I mean to keep for tools: others, such as copying the code, can join it later.
 
 ```rust
 let sum = 1 + 2;
 println!("{sum}");
-```
-
-## A line that just fits
-
-Where exactly does the toggle appear? Here the line is as long as the widest column allows, and not one character more: on a wide screen it fits, and the toggle stays hidden. On a narrower screen the same line no longer fits, and the toggle comes back.
-
-```rust
-let line = "as long as the widest column allows, and not one more";
-```
-
-## One character too many
-
-The same line with one character more no longer fits even the widest column, and the toggle shows. Together, these two blocks keep the site honest: if the browser drew the code font wider or narrower than the site counts it, one of them would get it wrong, and the tests would stop the build before the page goes online.
-
-```rust
-let line = "as long as the widest column allows, and not one more!";
 ```
 
 ## Nested indentation

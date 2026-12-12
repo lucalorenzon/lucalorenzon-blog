@@ -1,15 +1,16 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { axeReport, COLUMN_WIDTHS, CONTRAST_RULES, TEXT_RANGE, VIEWPORTS, runAxe } from './support';
+import { axeReport, COLUMN_WIDTHS, CONTRAST_RULES, VIEWPORTS, runAxe } from './support';
 
 // Code blocks (Markdown code rendered as a component), on the style guide's
 // code page, whose cases are written for these tests
 // (content/style-guide/code.md):
-//   - each case shows or hides the "wrap" toggle as written for it, at every
-//     column width: the long line and the indented cases scroll sideways and
-//     show it, the short block and the block with a blank line fit and do not;
-//     two cases sit at the limit of the widest column: the line that just
-//     fits scrolls only below the end of the text's range (1366 px), the line one character longer always does;
-//     checking it wraps the lines, so nothing scrolls any more
+//   - every block shows the "wrap" toggle at every column width, inside the
+//     block at its top left, above the code: it covers no line of code and is
+//     not cut; it stays in view when the code scrolls sideways
+//   - the long line and the indented cases scroll sideways, the short block
+//     and the block with a blank line fit; checking the toggle wraps the
+//     lines, so nothing scrolls any more, and unchecking brings the scroll
+//     back; a block that fits never scrolls, checked or not
 //   - the toggle is reached with Tab and switched with Space, and its focus
 //     outline is whole, not cut by the scroller's edge or the page's
 //   - the toggle is an icon with no visible text, at least 24 by 24 px, with
@@ -31,18 +32,14 @@ import { axeReport, COLUMN_WIDTHS, CONTRAST_RULES, TEXT_RANGE, VIEWPORTS, runAxe
 const PAGE = './style-guide/code.html';
 
 // What each case puts to the test, and what it must show at each column
-// width. Measured on the built page: the text column is at its widest, 720 px,
-// from 1366 px up, where the text reaches its largest size, and the block's content is 686 px at most; the long line is about 1700
-// px (1890 px at the larger text), the nested and the tab cases 720 to 920 px,
-// the short block and the blank-line block fit even at 320 (286 px). The two
-// cases at the limit: a line of 67 characters (685.7 px at the larger text)
-// fits the 686 px content box from 1366 px up, one of 68 (696 px) does not.
+// width. Measured on the built page: the long line is about 1700 px (1890 px
+// at the larger text), the nested and the tab cases 720 to 920 px, against a
+// text column of 720 px at most; the short block and the blank-line block fit
+// even at 320 (286 px).
 type Case = { name: string; heading: string; scrollsAt: (width: number) => boolean };
 const CASES: Case[] = [
   { name: 'long line', heading: 'A line longer than the column', scrollsAt: () => true },
   { name: 'short block', heading: 'A block that always fits', scrollsAt: () => false },
-  { name: 'line that just fits', heading: 'A line that just fits', scrollsAt: (width) => width < TEXT_RANGE.to },
-  { name: 'one character too many', heading: 'One character too many', scrollsAt: () => true },
   { name: 'nested indentation', heading: 'Nested indentation', scrollsAt: () => true },
   { name: 'tabs', heading: 'Indentation made of tabs', scrollsAt: () => true },
   { name: 'blank line', heading: 'A blank line inside a block', scrollsAt: () => false },
@@ -74,15 +71,56 @@ for (const { name, width, height } of COLUMN_WIDTHS) {
       const block = await blockOf(page, c);
       const scroller = block.locator('.code-scroller');
       const toggle = block.locator('label');
+      const input = block.locator('input');
       const overflows = () => scroller.evaluate((el) => el.scrollWidth > el.clientWidth);
       const scrolls = c.scrollsAt(width);
 
+      await block.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       expect(await overflows(), `${c.name}: ${scrolls ? 'scrolls sideways' : 'fits the column'}`).toBe(scrolls);
-      expect(await toggle.isVisible(), `${c.name}: toggle ${scrolls ? 'visible' : 'hidden'}`).toBe(scrolls);
+      await expect(toggle, `${c.name}: toggle visible`).toBeVisible();
 
+      // Where the toggle is: inside the block, at its top left, above the code, and not cut.
+      const place = () =>
+        block.evaluate((el) => {
+          const label = el.querySelector('label')!;
+          const t = label.getBoundingClientRect();
+          const code = el.querySelector('.code-text')!.getBoundingClientRect();
+          const scrollerBox = el.querySelector('.code-scroller')!.getBoundingClientRect();
+          const centre = document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2);
+          return {
+            toggleBox: { left: t.left, top: t.top, right: t.right, bottom: t.bottom },
+            code: { left: code.left, top: code.top, right: code.right, bottom: code.bottom },
+            scroller: { left: scrollerBox.left, top: scrollerBox.top },
+            hit: centre !== null && label.contains(centre),
+            page: { width: window.innerWidth, height: window.innerHeight },
+          };
+        });
+      const first = await place();
+      const { toggleBox, code } = first;
+      expect(toggleBox.bottom, `${c.name}: the toggle is above the code, covering no line`).toBeLessThanOrEqual(code.top);
+      expect(Math.abs(toggleBox.left - first.scroller.left), `${c.name}: the toggle is at the top left`).toBeLessThanOrEqual(8);
+      expect(Math.abs(toggleBox.top - first.scroller.top), `${c.name}: the toggle is at the top`).toBeLessThanOrEqual(8);
+      expect(toggleBox.right - toggleBox.left, `${c.name}: toggle width`).toBeGreaterThanOrEqual(24);
+      expect(toggleBox.bottom - toggleBox.top, `${c.name}: toggle height`).toBeGreaterThanOrEqual(24);
+      expect(toggleBox.left, `${c.name}: the toggle is inside the page, left`).toBeGreaterThanOrEqual(0);
+      expect(toggleBox.right, `${c.name}: the toggle is inside the page, right`).toBeLessThanOrEqual(first.page.width);
+      expect(first.hit, `${c.name}: the toggle is not covered or clipped (its centre hits it)`).toBe(true);
+
+      // Wrapping.
+      await input.check();
+      expect(await overflows(), `${c.name}: wrapped code does not scroll sideways`).toBe(false);
+      await expect(toggle, `${c.name}: toggle visible while checked`).toBeVisible();
+      await input.uncheck();
+      expect(await overflows(), `${c.name}: unwrapped code ${scrolls ? 'scrolls sideways again' : 'still fits'}`).toBe(scrolls);
+      await expect(toggle, `${c.name}: toggle visible once unchecked`).toBeVisible();
+
+      // The toggle stays in view (sticky) while the code scrolls sideways.
       if (scrolls) {
-        await block.locator('input').check();
-        expect(await overflows(), `${c.name}: wrapped code does not scroll sideways`).toBe(false);
+        await scroller.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+        expect(await scroller.evaluate((el) => el.scrollLeft), `${c.name}: the code did scroll`).toBeGreaterThan(0);
+        const after = await place();
+        expect(Math.abs(after.toggleBox.left - after.scroller.left), `${c.name}: the toggle stays at the start of the scroller while scrolling`).toBeLessThanOrEqual(8);
+        expect(after.hit, `${c.name}: the toggle is still not covered while scrolling`).toBe(true);
       }
     }
 
@@ -169,10 +207,6 @@ test('the wrap toggle is an icon: no text, 24 px at least, a tooltip, still a na
   for (const c of CASES) {
     const block = await blockOf(page, c);
     const label = block.locator('label');
-    if (!c.scrollsAt(320)) {
-      await expect(label, `${c.name}: no toggle on a block that fits`).toBeHidden();
-      continue;
-    }
     await expect(label).toBeVisible();
     // No visible text: the label holds only the checkbox.
     expect((await label.innerText()).trim(), `${c.name}: no visible text`).toBe('');
@@ -268,7 +302,7 @@ test('wrapped lines of the code cases continue 4 columns deeper than their inden
 
   for (const c of CASES) {
     const block = await blockOf(page, c);
-    if (!(await block.locator('label').isVisible())) continue;
+    if (!c.scrollsAt(320)) continue;
     const { problems, wrapped } = await block.evaluate((el) => {
       const out: string[] = [];
       let wrappedLines = 0;
@@ -329,7 +363,7 @@ test('copying the code of the cases gives the code as written', async ({ page })
   for (const wrapped of [false, true]) {
     for (const c of CASES) {
       const block = await blockOf(page, c);
-      if (wrapped && (await block.locator('label').isVisible())) await block.locator('input').check();
+      if (wrapped) await block.locator('input').check();
       const { selected, source } = await block.evaluate((el) => {
         const code = el.querySelector('code')!;
         const range = document.createRange();
@@ -352,8 +386,8 @@ test('copying the code of the cases gives the code as written', async ({ page })
 
 // Accessibility of the components, with axe limited to the component.
 // Per ADR-004 a component is checked once, on the case that stresses it most:
-// the style guide's code page shows, at both widths, blocks with the wrap
-// toggle and blocks without it. The contrast rules are a test of their own,
+// the style guide's code page shows, at both widths, blocks that scroll and
+// blocks that fit, each with its wrap toggle. The contrast rules are a test of their own,
 // tagged @colours, to run in both themes.
 const AXE_WIDTHS = VIEWPORTS.filter(({ name }) => ['iPhone SE', 'iPad Mini'].includes(name));
 

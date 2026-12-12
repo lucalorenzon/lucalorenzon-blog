@@ -135,6 +135,14 @@ container query's condition stay named styles with a number, as
 `code-line-indent-*` does: `viewer-label-width-72` (the label column,
 in tenths of an em) and `viewer-record-count-5`. Card: the same.
 
+**Note, 2026-12-11: the code blocks leave the exception.** The "wrap"
+toggle no longer has a threshold for each block: it shows always, on
+every block, inside it above the code. Code blocks no
+longer carry the container prefix, and their classes leave the list
+the build writes. The
+exception of 2026-11-04 now holds for the tables only. Card:
+[separate the stylesheet from the articles](../board/cards/separate-the-stylesheet-from-the-articles.md).
+
 ## References
 
 - Card: [name styles in the stylesheet](../board/cards/name-styles-in-the-stylesheet.md)

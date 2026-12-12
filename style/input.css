@@ -584,30 +584,15 @@ body {
   @apply whitespace-nowrap;
 }
 
-/* Code blocks (Markdown code rendered by src/markdown.rs). The block is a
-   container named "code": the build gives it @max-[Wem]/code:wrap-shown, W
-   being its longest line in characters times 1233/2048 (Hack's advance, from
-   its hmtx table), rounded up to 3 decimals. em in a container query is the
-   block's own font size (85% of the text), so the factor holds at any text
-   size. The "wrap" toggle shows only when a line does not
-   fit. em, not ch: Chromium does not evaluate ch again in a container query
-   when the web font arrives, so on a first visit the toggle was wrong. By
-   default lines are kept and the scroller scrolls sideways; with the toggle
-   checked they wrap. The box (accent border, padding, code surface) is on
-   the block itself: container queries measure its content box, which is
-   what the scroller fills, so the toggle still shows exactly when a line
-   overflows. */
+/* Code blocks (Markdown code rendered by src/markdown.rs). By default lines
+   are kept and the scroller scrolls sideways; with the "wrap" toggle checked
+   they wrap. The box (accent border, padding, code surface) is on the block
+   itself. */
 @utility code-block {
   @apply font-code text-[0.85em] p-2 border border-accent-line bg-code-surface;
   /* The block is 85% of the text, but it is spaced by the text around it:
      2.25 times the column's size. */
   margin-top: calc(var(--long-text-size) * 2.25);
-  container: code / inline-size;
-  /* Chromium on Linux rounds each character of the code font to whole
-     pixels (10 px instead of 10.235 at 17 px), so the width it drew
-     disagreed with the toggle's threshold, computed from the font's true
-     advance. This makes it draw the true width, as Firefox and WebKit do. */
-  text-rendering: geometricPrecision;
 
   &:has(input:checked) .code-text {
     white-space: pre-wrap;
@@ -628,6 +613,11 @@ body {
    in the code accent, the label with no fill. On: the label filled in the code
    accent and the icon in the code surface's colour, like a pressed button.
    The label is 28 by 28 CSS pixels (WCAG 2.5.8 asks 24).
+   It is always shown, on every block, in the flow at the block's top left,
+   above the code. One fixed rule: it does not depend on the code, so not on
+   the articles, nor on the browser; it is there from the first frame, so
+   nothing shifts when the page loads. On a block that fits it does nothing;
+   that is accepted.
    The focus outline cannot be the checkbox's own, since the mask clips it, so it
    is the label's, for keyboard focus only. The scroller's edge would cut it at
    the top and the left, so the label keeps a 4 px margin all round, as wide as
@@ -640,7 +630,7 @@ body {
    the label in Highlight and the icon in HighlightText. The outline, no longer
    recoloured by the browser, is CanvasText. */
 @utility code-wrap-toggle {
-  @apply hidden w-max sticky start-0 m-1 p-1;
+  @apply block w-max sticky start-0 m-1 p-1;
 
   & input {
     @apply icon-text-wrap block size-5 m-0 appearance-none bg-accent-code outline-none;
@@ -680,15 +670,8 @@ body {
   }
 }
 
-/* Shows the toggle. Used only behind @max-[Wem]/code: (see above). */
-@utility wrap-shown {
-  & .code-wrap-toggle {
-    display: block;
-  }
-}
-
 /* pre gets its own monospace font from the browser; it must inherit the
-   block's, or the thresholds and the indents would not match the code font.
+   block's, or the indents would not match the code font.
    The indents are in ch, the width of "0" in that font: Hack's, 0.602em. */
 @utility code-text {
   @apply m-0 text-ink;

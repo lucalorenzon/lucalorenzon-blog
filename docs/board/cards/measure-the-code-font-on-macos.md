@@ -1,7 +1,8 @@
 # Measure the code font on macOS
 
 - **Created:** 2026-11-17
-- **Status:** Open
+- **Status:** Closed
+- **Closed:** 2026-12-10
 
 ## Why
 
@@ -40,16 +41,40 @@ without it, and nothing would show it.
 
 ## Questions to answer
 
-The ones known when the card was written; there may be more.
+The two questions written when the card was opened, how Safari and
+Chrome on macOS draw Hack, with and without `text-rendering:
+geometricPrecision`, and where to measure it (a Mac at hand, or a
+service of remote browsers such as BrowserStack), lost their purpose on
+2026-12-10 and were taken out: see "Recap".
 
-- **How Safari and Chrome on macOS draw Hack**, with and without
-  `text-rendering: geometricPrecision`.
-- **Where to measure**: on a Mac at hand, opening the page above, or on
-  a service of remote browsers such as BrowserStack, whose free terms
-  were not checked (a trial with few minutes, and a programme for open
-  source projects, as far as was known on 2026-11-17).
+## Recap
+
+Closed as superseded by the user on 2026-12-10, without any
+measure. The card
+[separate the stylesheet from the articles](separate-the-stylesheet-from-the-articles.md)
+made the wrap toggle show always, on every block. No threshold is computed from Hack's
+advance any more, so how wide a browser draws Hack cannot put the
+toggle wrong; the page that measured it
+(`end2end/tools/make-code-font-page.mjs`) was removed with it.
+
+## Cautions
+
+- Hack's advance is still used by `src/table_widths.rs`, for the code
+  inside tables, when it estimates the width below which a table's
+  columns are no longer readable. That is an estimate of readability,
+  not a fit to the pixel, so a small difference between browsers
+  matters little there; the card
+  [take-the-tables-threshold-out-of-the-stylesheet](take-the-tables-threshold-out-of-the-stylesheet.md)
+  may change it anyway.
+- The user wondered, on 2026-12-10, whether measures of this kind could
+  make sense in the build of the GitHub Pages instead, to be seen when
+  there are more elements.
 
 ## References
 
 - [Hide the wrap toggle on blocks that fit](hide-the-wrap-toggle-on-blocks-that-fit.md):
   the card whose measures this one completes.
+- [Separate the stylesheet from the articles](separate-the-stylesheet-from-the-articles.md):
+  the card that made this one superseded.
+- [Take the tables' threshold out of the stylesheet](take-the-tables-threshold-out-of-the-stylesheet.md):
+  where Hack's advance is still used.

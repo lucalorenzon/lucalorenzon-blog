@@ -298,17 +298,6 @@ fn wrap_closing_note(events: &mut Vec<Event>) {
     events[break_index] = Event::Html("<footer>".into());
 }
 
-/// Advance width of every character of Hack, the code font, as a fraction of the font size:
-/// 1233 / 2048 em (from the font's `hmtx` table, `unitsPerEm` 2048).
-const CODE_ADVANCE_NUMERATOR: usize = 1233;
-const CODE_ADVANCE_DENOMINATOR: usize = 2048;
-
-/// Width in `em` of `n` characters of the code font, rounded up to 3 decimals (so the toggle may
-/// show a hair early, never late) and written without trailing zeros ("3.613", "2.4").
-fn code_width_em(n: usize) -> String {
-    format_em((n * CODE_ADVANCE_NUMERATOR * 1000).div_ceil(CODE_ADVANCE_DENOMINATOR) as u64)
-}
-
 /// Writes thousandths of em as a number of em without trailing zeros: 3613 is "3.613", 2400 "2.4".
 fn format_em(thousandths: u64) -> String {
     let whole = thousandths / 1000;
@@ -335,9 +324,8 @@ fn escape_html(out: &mut String, text: &str) {
 }
 
 /// Columns of leading whitespace of a line (a tab goes to the next multiple of 4, because
-/// Tailwind's base styles set `tab-size: 4`) and the line's length in columns, without its line
-/// break.
-fn indent_and_width(line: &str) -> (usize, usize) {
+/// Tailwind's base styles set `tab-size: 4`), without its line break.
+fn indent_of(line: &str) -> usize {
     let mut column = 0;
     let mut indent = None;
     for c in line.trim_end_matches(['\n', '\r']).chars() {
@@ -350,14 +338,12 @@ fn indent_and_width(line: &str) -> (usize, usize) {
             column + 1
         };
     }
-    (indent.unwrap_or(column), column)
+    indent.unwrap_or(column)
 }
 
 /// A code block as a component: the code keeps its lines and scrolls sideways inside its box;
-/// a "wrap" toggle appears only when the longest line does not fit the box (the container query
-/// `@max-[Wem]/code`, with W the width of the longest line, see `code_width_em`; `em` there is the code block's own
-/// font size, so it holds at any text size. `em` and not `ch`, because Chromium does not evaluate `ch` again in a container query when
-/// the web font arrives, so on a first visit the toggle could be wrong). Each line is a block of
+/// a "wrap" toggle appears when the scroller scrolls sideways (a fixed rule of the stylesheet, on the
+/// scroller's scroll state; no class of the block depends on its code). Each line is a block of
 /// its own carrying its indent, so a wrapped line continues 4 columns deeper than it starts. The
 /// line break stays inside each line element, so the text of the code element is the block
 /// unchanged.
@@ -365,23 +351,14 @@ fn indent_and_width(line: &str) -> (usize, usize) {
 /// cannot be reached with the keyboard.
 fn code_component(language: Option<&str>, code: &str) -> String {
     let mut classes = Vec::new();
-    let mut longest = 0;
     let mut lines = String::new();
     for line in code.split_inclusive('\n') {
-        let (indent, width) = indent_and_width(line);
-        longest = longest.max(width);
+        let indent = indent_of(line);
         let indent_class = format!("code-line-indent-{indent}");
         lines.push_str(&format!("<span class=\"code-line {indent_class}\">"));
         escape_html(&mut lines, line);
         lines.push_str("</span>");
         classes.push(indent_class);
-    }
-    let mut block_class = String::from("code-block");
-    if longest > 0 {
-        let threshold_class = format!("@max-[{}em]/code:wrap-shown", code_width_em(longest));
-        block_class.push(' ');
-        block_class.push_str(&threshold_class);
-        classes.push(threshold_class);
     }
     GENERATED_CLASSES.with(|all| all.borrow_mut().extend(classes));
     let language_class = match language {
@@ -393,7 +370,7 @@ fn code_component(language: Option<&str>, code: &str) -> String {
         None => String::new(),
     };
     format!(
-        "<div class=\"{block_class}\"><div class=\"code-scroller\">\
+        "<div class=\"code-block\"><div class=\"code-scroller\">\
 <label class=\"code-wrap-toggle\" title=\"Wrap long lines of code\"><input type=\"checkbox\" aria-label=\"Wrap long lines of code\"></label>\
 <pre class=\"code-text\"><code{language_class}>{lines}</code></pre></div></div>\n"
     )
@@ -582,7 +559,8 @@ mod tests {
     #[test]
     fn fenced_code_becomes_the_component_with_its_language() {
         let html = to_html("```java\nint a;\n```\n");
-        assert!(html.contains("<div class=\"code-block @max-[3.613em]/code:wrap-shown\">"));
+        assert!(html.contains("<div class=\"code-block\">"));
+        assert!(!html.contains("wrap-shown"));
         assert!(html.contains("<div class=\"code-scroller\"><label class=\"code-wrap-toggle\" title=\"Wrap long lines of code\">"));
         assert!(html.contains("<input type=\"checkbox\" aria-label=\"Wrap long lines of code\"></label><pre class=\"code-text\"><code class=\"language-java\">"));
         assert!(html.contains("<span class=\"code-line code-line-indent-0\">int a;\n</span>"));
@@ -592,14 +570,8 @@ mod tests {
     fn indented_code_is_a_component_without_language() {
         let html = to_html("text\n\n    x = 1\n");
         assert!(html.contains("<code><span"));
-        assert!(html.contains("<div class=\"code-block @max-[3.011em]/code:wrap-shown\">"));
-    }
-
-    #[test]
-    fn longest_line_is_counted_in_characters_not_bytes() {
-        // "è" is two bytes, one character; the longest line is the second.
-        let html = to_html("```\nèèè\nèèèè\n```\n");
-        assert!(html.contains("@max-[2.409em]/code:wrap-shown"));
+        assert!(html.contains("<div class=\"code-block\">"));
+        assert!(!html.contains("wrap-shown"));
     }
 
     #[test]
@@ -749,7 +721,6 @@ mod tests {
         assert_eq!(
             classes,
             [
-                "@max-[1.205em]/code:wrap-shown",
                 "@max-[3.212em]/table:viewer-shown",
                 "code-line-indent-0",
                 "viewer-label-width-17",
@@ -765,19 +736,26 @@ mod tests {
         let classes: Vec<String> = take_generated_classes().into_iter().collect();
         assert_eq!(
             classes,
-            [
-                "@max-[3.011em]/code:wrap-shown",
-                "@max-[1.205em]/code:wrap-shown",
-                "code-line-indent-0",
-                "code-line-indent-2"
-            ]
-            .map(String::from)
-            .iter()
-            .cloned()
-            .collect::<std::collections::BTreeSet<_>>()
-            .into_iter()
-            .collect::<Vec<_>>()
+            ["code-line-indent-0", "code-line-indent-2"]
+                .map(String::from)
+                .iter()
+                .cloned()
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .collect::<Vec<_>>()
         );
         assert!(take_generated_classes().is_empty());
+    }
+
+    #[test]
+    fn code_blocks_carry_no_threshold_class_and_list_none() {
+        take_generated_classes();
+        let html = to_html(
+            "```\nab\n```\n\n```\na very long line of code, much longer than the others\n```\n",
+        );
+        assert!(!html.contains("wrap-shown"));
+        assert!(!html.contains("@max-"));
+        let classes = take_generated_classes();
+        assert!(classes.iter().all(|c| !c.contains("/code:wrap-shown")));
     }
 }
