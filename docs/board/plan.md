@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-09
+Last updated: 2026-12-13
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -29,17 +29,13 @@ live since 2026-10-26
   In work since 2026-12-09: this repository becomes the generator's,
   packaged with each version, and a workflow of its own runs the
   package on the articles to make the GitHub Pages. It waits for the
-  card below.
-- [Separate the stylesheet from the articles](cards/separate-the-stylesheet-from-the-articles.md),
-  cut from the card above: the stylesheet changes with each article
-  today, so it cannot go into the generator's package. In work since
-  2026-12-09, cut to the code's wrap toggle, which from 2026-12-11
-  shows always, inside the block, with no threshold for each block.
-  The code is written and passes every check, but is not committed:
-  it waits for the user's review of the screenshots
-  (`target/checks/compare.png`) and for the text of the code page's
-  section "A block that always fits", which is the author's and is no
-  longer true.
+  two cards on the stylesheet in "Next".
+
+Since 2026-12-13 the code blocks no longer tie the stylesheet to the
+articles: the wrap toggle shows always, on every block, with no
+threshold for each block
+([card](cards/separate-the-stylesheet-from-the-articles.md)). The
+tables and the indents still do, and the publication waits for them.
 
 Since 2026-12-08 every build audits the Rust dependencies with
 `cargo audit` and `cargo deny`
@@ -255,9 +251,6 @@ brought is in its card and in `CHANGELOG.md`.
   or plain JavaScript; probably the island above.
 - [Run a browser test from its row in the README](cards/run-a-test-from-its-readme-row.md),
   on the last build, without writing the command by hand.
-- [Measure the code font on macOS](cards/measure-the-code-font-on-macos.md),
-  in Safari and Chrome, since the wrap toggle's threshold was checked
-  on Linux only.
 - [Launch the site on LinkedIn](cards/launch-the-site-on-linkedin.md),
   the real launch, once the visitors are observed and a few more
   articles are online.

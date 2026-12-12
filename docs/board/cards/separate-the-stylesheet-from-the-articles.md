@@ -1,7 +1,8 @@
 # Separate the stylesheet from the articles
 
 - **Created:** 2026-12-09
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-13
 
 ## Why
 
@@ -68,6 +69,8 @@ Checked by the agent on 2026-12-09 in `src/markdown.rs` and
     would hide and the reader could not undo the wrap: it must also
     show while it is checked (`:has(input:checked)`, already in use in
     the stylesheet).
+  - Replaced by the user on 2026-12-11: the toggle shows always, on
+    every block, with no query (see the last question below).
 - **What the decision touches elsewhere.**
   - The screen reader check runs in Firefox ESR, which will never show
     the toggle; the card
@@ -206,7 +209,8 @@ Checked once by hand by the agent:
    Shift) is the same as before the change: the toggle adds none,
    since it is there from the first frame.
    Proposed by the agent on 2026-12-11 instead of "is zero", after the
-   agent found that the shift at load comes from the web font.
+   agent found that the shift at load comes from the web font; agreed
+   by the user on 2026-12-12.
 
 Independence from the articles:
 
@@ -236,6 +240,56 @@ Before the commit, the agent shows the user screenshots of the real
 page, on a phone and on a laptop, beside those of the page before the
 change.
 
+## Recap
+
+The code blocks no longer tie the stylesheet to the articles: the wrap
+toggle shows always, on every block, inside it at its top left above
+the code, in every browser, and the build no longer writes a
+`@max-[Wem]/code:wrap-shown` class for each block (`2f6c800`). One
+fixed rule of the stylesheet serves every block. The tables, the
+indents and the record viewer still put classes in the list, and are
+the two cards in "What it leaves".
+
+The way there changed twice. The card started from a scroll-state
+query, which hid the toggle where the block fits, with a fallback that
+showed it everywhere in browsers without the query; it ended with no
+query at all, after a tab outside the block was tried and rejected
+(see the last question). The card was taken into work and cut in
+`29485d7`, its acceptance tests were agreed in `3da06bf`, and the
+toggle came to show always in `3fb419a`.
+
+What existed only for the threshold left with it, in `2f6c800`:
+`code_width_em` with its constants, the two cases at the limit on the
+style guide's code page with their part of the browser test,
+`text-rendering: geometricPrecision` on the code blocks, and the tool
+`end2end/tools/make-code-font-page.mjs`. The card
+[measure-the-code-font-on-macos](measure-the-code-font-on-macos.md)
+was closed as superseded in the same commit, and
+[test-the-wrap-toggle-without-the-scroll-state-query](test-the-wrap-toggle-without-the-scroll-state-query.md)
+in `3fb419a`. The style guide's code page now says, in the author's
+words, why the toggle shows on a block that fits. The note in
+`docs/adr/ADR-001-name-styles-by-visual-variant.md` says that the
+exception of 2026-11-04 holds for the tables only.
+
+Every acceptance test passes. Tests 1 to 4 and 6 to 7 are checked by
+the unit tests and the browser tests, run on 2026-12-13 before the
+commit (442 unit tests, 331 browser tests passed and 1 skipped).
+Test 5 was checked by hand on 2026-12-11 in Firefox and WebKit, and
+by measuring the layout shift at load in Chromium, before and after
+the change.
+
+## Cautions
+
+- The page still shifts at load: a Cumulative Layout Shift of about
+  0.05 at 375 pixels wide and 0.02 at 1366, measured on the style
+  guide's code page on 2026-12-11, before and after this card alike.
+  It comes from the web font replacing the fallback, between 50 and 70
+  milliseconds after load, not from the toggle.
+- Blocks that fit now carry the toggle's band above the code, so they
+  are taller than before by the toggle's height.
+- Hack's advance is still written in `src/table_widths.rs`, for the
+  code inside tables.
+
 ## What it leaves
 
 Taken out by the cut on 2026-12-09.
@@ -249,8 +303,10 @@ Taken out by the cut on 2026-12-09.
   count leave the list,** since each value met in an article is a
   class of its own today. Went to
   [take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet](take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md).
-- **What the screen reader check does about the toggle,** now that
-  its browser will not show it. Went to
+- **What the screen reader check does about the toggle,** which its
+  browser, Firefox ESR, would not have shown with the scroll-state
+  query, and which since 2026-12-11 it meets on every block, as every
+  reader does. Went to
   [update-screen-reader-check-for-english-site](update-screen-reader-check-for-english-site.md),
   which already carries the toggle's acceptance test on the screen
   reader.
@@ -276,4 +332,7 @@ Taken out by the cut on 2026-12-09.
 - [measure-the-code-font-on-macos](measure-the-code-font-on-macos.md):
   the measure of the code font, which the toggle may no longer need.
 - [turn-the-code-wrap-toggle-into-an-icon](turn-the-code-wrap-toggle-into-an-icon.md):
-  the toggle as it is today.
+  the toggle as it was before this card.
+- [hide-the-wrap-toggle-on-blocks-that-fit](hide-the-wrap-toggle-on-blocks-that-fit.md):
+  the rule that hid the toggle where the block fits, which this card
+  dropped.
