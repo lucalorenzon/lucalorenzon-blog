@@ -169,7 +169,7 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   form, `YYYY-MM-DD`) and writing them for the reader (why:
   `docs/board/cards/give-dates-a-module-of-their-own.md`)
 - [unicode-segmentation](https://github.com/unicode-rs/unicode-segmentation)
-  1.13, counting the graphemes of a page heading against its limit
+  1.14, counting the graphemes of a page heading against its limit
   (already compiled as a dependency of Leptos; why:
   `docs/board/cards/enforce-the-title-length-limit-in-the-build.md`)
 - [icondata](https://github.com/Carlosted/icondata) 0.7, the drawings of
@@ -194,7 +194,7 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   tag `vX.Y.Z` is pushed (how: `README.md`, "Publish a version")
 - [Playwright](https://playwright.dev/) end-to-end test, run on every build
   and again on the live site after each publication
-- [Lighthouse](https://github.com/GoogleChrome/lighthouse) 13.7.0, driven
+- [Lighthouse](https://github.com/GoogleChrome/lighthouse) 13.8.0, driven
   from a Playwright project of its own: the search-engine rules on every
   page of the sitemap, in both moments (why:
   `docs/board/cards/check-seo-with-lighthouse.md`)

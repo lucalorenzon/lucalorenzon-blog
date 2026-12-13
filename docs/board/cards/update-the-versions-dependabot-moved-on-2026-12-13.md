@@ -42,6 +42,22 @@ The ones known when the card was written; there may be more.
   **Answered by the user on 2026-12-13.** Merged on GitHub, then brought
   into the local `main` with a rebase.
 
+## Recap
+
+Done on 2026-12-13:
+
+- Pull requests #55 (`167750c`), #53 (`df90acd`) and #54 (`7e584ff`)
+  merged on GitHub and brought into the local `main` with a rebase.
+- In the commit that writes this recap: **`Cargo.toml`** raises jiff's
+  minimum to 1.1.1 and unicode-segmentation's to 1.14.0; **`CLAUDE.md`**,
+  section "Stack", says unicode-segmentation 1.14 and Lighthouse
+  13.8.0. jiff stays "1.1" there, which 1.1.1 still matches.
+- Checked locally, as the pipeline does: formatting and clippy find
+  nothing, 442 unit tests pass with the lock file unchanged, the
+  dependency audit passes (with the known finding on `paste`), the
+  build writes the site, the type check passes, and 331 browser tests
+  pass; the one skipped runs only on the live site.
+
 ## What it leaves
 
 - serde-saphyr 3 (#56): stays in
