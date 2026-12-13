@@ -1,7 +1,8 @@
 # Move to serde-saphyr 3
 
 - **Created:** 2026-12-07
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-13
 
 ## Why
 
@@ -31,7 +32,7 @@ Checked by the agent on 2026-12-07, with the requirement raised to
 - Whether the browser tests pass with it was not checked, since a unit
   test already failed.
 - **A later version exists**: on 2026-12-13 crates.io offers 3.1.0,
-  whose changelog was not read yet.
+  the version the project moved to.
 
 ## Questions to answer
 
@@ -60,17 +61,25 @@ The ones known when the card was written; there may be more.
   written nowhere, so any line is only a place to land in the front
   matter, and computing one would tie the project to the library's
   error format, the very thing this version changed.
-- **What else changed in 3.0.0** that the project's tests do not cover.
+- **What else changed in 3.0.0 and later** that the project's tests do
+  not cover.
 
-  **Partly answered by the agent on 2026-12-13**, from the changelog
-  of 3.0.0 only. The breaking changes are about tags (local tags no
+  **Answered by the agent on 2026-12-13**, from the changelogs of
+  3.0.0 and 3.1.0, then checked by the tests. In 3.0.0 The breaking changes are about tags (local tags no
   longer force a standard type), numbers (a quoted or block scalar is a
   string, and a numeric field rejects it), unit structs, `!!null` and
   options the project does not set. The front matter has three fields,
   `title`, `description` and `date`, all read from a string (the date
   through `jiff`), with `deny_unknown_fields`: none of these changes
-  should reach them. This is supposed, not checked: the tests will say.
-  The changelog of 3.1.0 is still to be read.
+  should reach them. In 3.1.0 one entry touches dates and strings: a
+  scalar tagged `!!timestamp` can now be read as a string. The agent
+  judged that it does not reach the project: no article writes that
+  tag, and it only widens what is accepted. The rest of 3.1.0 is about
+  error recovery across several documents, new methods on the error,
+  floats, comments on the writer's side, angles and speed. With 3.1.0
+  every unit test but the one on the missing field's position passed
+  unchanged, and so did the build with the real articles and the
+  browser tests.
 
 ## Acceptance tests
 
@@ -97,6 +106,30 @@ Agreed with the user on 2026-12-13.
    Lighthouse included.
 5. **Documentation.** In `CLAUDE.md`, section "Stack", the line on
    serde-saphyr names the new version.
+
+## Recap
+
+The project moved to serde-saphyr 3.1.0, in commit `ce84f24`, and
+granit-parser, the parser it reads with, moved with it from 2.2.0 to
+3.1.0. The only change the project sees is the position of a missing
+field, which now points at the first key of the front matter instead
+of where the reader stopped: the user chose to keep the library's
+position, since the message already names the field, and the test was
+corrected to line 2, column 1, with its comment. The line on
+serde-saphyr in `CLAUDE.md`, section "Stack", names 3.1.
+
+The card was taken into work in commit `29d25d0`, and its acceptance
+tests were agreed in commit `b044bee`. All five pass, checked on
+2026-12-13: 442 unit tests, formatting, clippy, the type check, the
+dependency audit, the build with the real articles, and 331 browser
+tests with one skipped, Lighthouse included.
+
+## Cautions
+
+- The position of a missing field is the library's, and the test
+  holds it. If a later version moves it again, the test fails: the
+  answer to the second question says the test follows the library,
+  and the project computes no line of its own.
 
 ## References
 
