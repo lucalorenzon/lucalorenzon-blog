@@ -1,7 +1,8 @@
 # Update the versions Dependabot moved on 2026-12-13
 
 - **Created:** 2026-12-13
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-13
 
 ## Why
 
