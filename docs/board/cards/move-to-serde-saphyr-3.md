@@ -51,6 +51,15 @@ The ones known when the card was written; there may be more.
   start of the front matter, or where the reader stopped. The answer
   decides whether the test changes or the project corrects the
   position itself.
+
+  **Answered by the user on 2026-12-13.** The message is enough: it
+  already says that the front matter lacks the field, for example
+  `front matter: missing field `description``. The position stays the
+  one the library gives, now line 2, column 1, and the test changes.
+  The project does not compute a line of its own: a missing field is
+  written nowhere, so any line is only a place to land in the front
+  matter, and computing one would tie the project to the library's
+  error format, the very thing this version changed.
 - **What else changed in 3.0.0** that the project's tests do not cover.
 
   **Partly answered by the agent on 2026-12-13**, from the changelog
@@ -62,6 +71,32 @@ The ones known when the card was written; there may be more.
   through `jiff`), with `deny_unknown_fields`: none of these changes
   should reach them. This is supposed, not checked: the tests will say.
   The changelog of 3.1.0 is still to be read.
+
+## Acceptance tests
+
+Agreed with the user on 2026-12-13.
+
+1. **Version.** `Cargo.toml` requires the latest 3.x version of
+   serde-saphyr, and the lock file holds it. If the changelog of a
+   version after 3.0.0 brings something that reaches the front matter,
+   the work stops and the version is discussed before going past
+   3.0.0.
+2. **A missing field.** For the front matter
+   `---\ntitle: T\ndate: 2023-04-30\n---`, without `description`,
+   the message stays `missing field `description``, and the position
+   is the one the library gives: line 2, column 1. The test
+   `a_missing_field_has_its_position_in_the_files_lines` is corrected,
+   its comment included.
+3. **The other front matter errors do not change.** Every other unit
+   test passes unchanged: an unknown field, an empty field, a title
+   too long, a date that is not valid, messages without a prefix.
+4. **The pipeline passes**: formatting, clippy, unit tests, type
+   check, `scripts/audit-dependencies.sh` (`cargo audit` and
+   `cargo deny`), the build of the site with the real articles fetched
+   from `blog-published-content`, and the Playwright browser tests,
+   Lighthouse included.
+5. **Documentation.** In `CLAUDE.md`, section "Stack", the line on
+   serde-saphyr names the new version.
 
 ## References
 
