@@ -77,6 +77,35 @@ The ones known when the card was written; there may be more.
   operator. Blocking it would need a list of robots blocked by choice,
   which the filter does not have.
 
+  **Answered by the user on 2026-12-13.** Blocked, by the rule of
+  2026-12-05. The rule holds for search services offered to the agents
+  of others, sold or free: what counts is that the text goes to other
+  parties with no declaration against training. The filter gets a list
+  of robots blocked by choice, beside its exceptions.
+
+## Acceptance tests
+
+Agreed with the user on 2026-12-13:
+
+- `scripts/robots-list/ai-robots-txt/robots.json` is the file of commit
+  `c38190b10c2f25ccdd6a2fff1002fdd420e0798d`, and `PINNED_COMMIT` and
+  `PINNED_SHA256` in `scripts/robots-list/robots_list.py` name it.
+- The filter has a list of robots blocked by choice, holding only
+  `FreeSerpAIBot`; a robot in it is blocked whatever its function, and
+  a unit test checks it.
+- No robot is both an exception and blocked by choice, and a unit test
+  checks it.
+- The check for updates reports a robot blocked by choice that leaves
+  the list, as it reports an exception that leaves it, and a unit test
+  checks it.
+- The Rust test that keeps `src/robots_txt.rs` from repeating the
+  filter's rules also covers the new list.
+- The built `robots.txt` blocks `SunriseTranscriptionReach` and
+  `FreeSerpAIBot`, and the blocked list has 126 names.
+- The unit tests of the robots list, of the version check and of Rust
+  pass, and the build writes the site; `README.md` describes the robots
+  blocked by choice beside the exceptions.
+
 ## References
 
 - [move-the-robots-list-pin-to-december](move-the-robots-list-pin-to-december.md):
