@@ -102,7 +102,10 @@ second step, `scripts/robots-list/robots_list.py`, reads the community
 list of AI robots (`ai-robots-txt/ai.robots.txt`) from a copy committed in
 `scripts/robots-list/ai-robots-txt/` at a pinned commit, together with the
 project's MIT licence, checks its SHA-256, and writes the names to block to a
-file. It uses no network, so this step does not depend on GitHub's servers.
+file. The filter lets through the robots of some functions and a list of
+exceptions, and blocks a list of robots by choice; all three are in
+`robots_list.py`. It uses no network, so this step does not depend on
+GitHub's servers.
 Locally `scripts/build-site.sh` runs it; in the pipeline the
 `gather-inputs` job does, and the build uses its file via
 `BLOCKED_ROBOTS_FILE`. A wrong checksum stops the build.
@@ -120,7 +123,8 @@ which robots would go from allowed to blocked and back, which new ones would
 be blocked with a description of their own (candidates for an exception),
 and prints the commit and checksum to pin, with the address of the new
 `robots.json` to put in place of the committed copy. With `--json` it
-prints the same as one JSON object, for the check below.
+prints the same as one JSON object, for the check below. It also reports a
+robot blocked by choice that has left the list.
 
 Two things the build pins by hand are not watched by Dependabot: Tailwind and
 this robots list. `scripts/version-check/version_check.py` asks GitHub

@@ -48,6 +48,20 @@ class FilterTests(unittest.TestCase):
     def test_exception_passes(self):
         self.assertNotIn("PerplexityBot", self.blocked())
 
+    def test_blocked_by_choice_is_blocked_whatever_its_function(self):
+        allowed = robots_list.ALLOWED_FUNCTIONS[0]
+        for name in robots_list.BLOCKED_BY_CHOICE:
+            self.assertTrue(robots_list.is_blocked(name, allowed))
+            data = json.dumps({name: {"function": allowed}}).encode("utf-8")
+            self.assertIn(
+                name, robots_list.blocked_names(robots_list.parse_functions(data))
+            )
+
+    def test_exceptions_and_blocked_by_choice_share_no_name(self):
+        self.assertEqual(
+            set(robots_list.EXCEPTIONS) & set(robots_list.BLOCKED_BY_CHOICE), set()
+        )
+
     def test_usage_token_is_not_in_the_list(self):
         self.assertNotIn(robots_list.USAGE_TOKEN, self.blocked())
 
@@ -160,6 +174,17 @@ class CompareTests(unittest.TestCase):
     def test_vanished_exception(self):
         self.assertIn("Claude-SearchBot", self.changes["vanished_exceptions"])
         self.assertNotIn("PerplexityBot", self.changes["vanished_exceptions"])
+
+    def test_vanished_blocked_by_choice(self):
+        old = {**OLD, "FreeSerpAIBot": "AI Agents"}
+        changes = robots_list.compare(old, NEW)
+        self.assertEqual(changes["vanished_blocked_by_choice"], ["FreeSerpAIBot"])
+        self.assertIn(
+            "Blocked by choice, no longer in the list:",
+            robots_list.report(changes, NEW),
+        )
+        still_there = robots_list.compare(old, {**NEW, "FreeSerpAIBot": "AI Agents"})
+        self.assertEqual(still_there["vanished_blocked_by_choice"], [])
 
     def test_no_change(self):
         changes = robots_list.compare(NEW, NEW)

@@ -32,15 +32,15 @@ from pathlib import Path
 from typing import Any
 
 # The pinned source: robots.json of https://github.com/ai-robots-txt/ai.robots.txt
-# at this commit (2026-12-04), committed as ai-robots-txt/robots.json. The
+# at this commit (2026-12-10), committed as ai-robots-txt/robots.json. The
 # commit records where the copy came from and is where --check-updates starts.
 # Moving the pin is a deliberate act: run --check-updates, read what would
 # change, then replace ai-robots-txt/robots.json (and LICENSE, if it changed)
 # with the project's files at the new commit and change the two constants
 # below.
 PROJECT = "ai-robots-txt/ai.robots.txt"
-PINNED_COMMIT = "3843f690112a89a1c20e2a76826103ec1351d831"
-PINNED_SHA256 = "ee273f788684f25f57057c90024083bde97ad535506601dd9810575f469e12c0"
+PINNED_COMMIT = "c38190b10c2f25ccdd6a2fff1002fdd420e0798d"
+PINNED_SHA256 = "e90642d08e2e4eb9d9fd95ee347c9f4c20aa164702e4cfc2ce6467985d6b72b0"
 
 # Where the committed copy lives, relative to the repository.
 COMMITTED_LIST = Path("scripts/robots-list/ai-robots-txt/robots.json")
@@ -75,6 +75,14 @@ EXCEPTIONS = (
     "iaskspider/2.0",
     "Andibot",
 )
+
+# Robots the filter would let through by their function, blocked by the
+# project's choice. The rule: a search service offered to the agents of
+# others, sold or free, passes only if it declares it does not train on the
+# pages and gives the text together with its source. Why each robot is here
+# is in its card: docs/board/cards/move-the-robots-list-pin-to-december-10.md
+# (FreeSerpAIBot).
+BLOCKED_BY_CHOICE = ("FreeSerpAIBot",)
 
 # The list has an entry for this policy token. It is not a robot: the Rust
 # build writes its group in robots.txt itself, so it is left out here.
@@ -133,6 +141,8 @@ def parse_functions(data: bytes) -> Functions:
 def is_blocked(name: str, function: str) -> bool:
     if name == USAGE_TOKEN:
         return False
+    if name in BLOCKED_BY_CHOICE:
+        return True
     return function.strip() not in ALLOWED_FUNCTIONS and name not in EXCEPTIONS
 
 
@@ -193,6 +203,7 @@ def compare(old: Functions, new: Functions) -> dict[str, list[str]]:
         ],
         "new_allowed": [n for n in added if not blocked(new, n) and n != USAGE_TOKEN],
         "vanished_exceptions": [n for n in EXCEPTIONS if n not in new],
+        "vanished_blocked_by_choice": [n for n in BLOCKED_BY_CHOICE if n not in new],
     }
 
 
@@ -206,6 +217,7 @@ def report(changes: dict[str, list[str]], new: Functions) -> list[str]:
         "new_blocked_known_category": "New and blocked, in a known category",
         "new_allowed": "New and allowed",
         "vanished_exceptions": "Exceptions no longer in the list",
+        "vanished_blocked_by_choice": "Blocked by choice, no longer in the list",
     }
     lines: list[str] = []
     for key, title in titles.items():

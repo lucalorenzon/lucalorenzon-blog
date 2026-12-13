@@ -187,14 +187,19 @@ mod tests {
     /// The rule that lets robots through lives in `robots_list.py`; this module must not
     /// repeat it, or the two could disagree.
     #[test]
-    fn does_not_repeat_the_lists_exceptions_or_allowed_functions() {
+    fn does_not_repeat_the_lists_rules() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let python = fs::read_to_string(root.join("scripts/robots-list/robots_list.py")).unwrap();
         let source = include_str!("robots_txt.rs");
         let code = source.split("#[cfg(test)]").next().unwrap();
-        for tuple in ["EXCEPTIONS = (", "ALLOWED_FUNCTIONS = ("] {
+        for tuple in [
+            "EXCEPTIONS = (",
+            "ALLOWED_FUNCTIONS = (",
+            "BLOCKED_BY_CHOICE = (",
+        ] {
             let body = python.split(tuple).nth(1).expect(tuple);
-            let body = body.split("\n)").next().unwrap();
+            // A tuple ends at the `)` that closes its line, written on one line or on many.
+            let body = body.split(")\n").next().unwrap();
             let values: Vec<&str> = body.split('"').skip(1).step_by(2).collect();
             assert!(!values.is_empty(), "{tuple}");
             for value in values {

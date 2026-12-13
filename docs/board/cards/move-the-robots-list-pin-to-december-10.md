@@ -1,7 +1,8 @@
 # Move the robots list's pin to its commit of 2026-12-10
 
 - **Created:** 2026-12-13
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-13
 
 ## Why
 
@@ -105,6 +106,53 @@ Agreed with the user on 2026-12-13:
 - The unit tests of the robots list, of the version check and of Rust
   pass, and the build writes the site; `README.md` describes the robots
   blocked by choice beside the exceptions.
+
+## Recap
+
+Done in the commit that closes this card, on 2026-12-13:
+
+- `scripts/robots-list/ai-robots-txt/robots.json` is the list's file at
+  commit `c38190b`, with the checksum written in the issue; its
+  `LICENSE` did not change, so it stays as it was. `PINNED_COMMIT`,
+  `PINNED_SHA256` and the date in the comment above them name the new
+  commit.
+- `scripts/robots-list/robots_list.py` has a new tuple,
+  `BLOCKED_BY_CHOICE`, holding `FreeSerpAIBot`, with the rule in its
+  comment and this card as the reason. `is_blocked` blocks a name in it
+  whatever its function. The check for updates reports, under "Blocked
+  by choice, no longer in the list", a robot of the tuple that left the
+  list.
+- Three unit tests in `test_robots_list.py`: a robot blocked by choice
+  is blocked with an allowed function, the exceptions and the robots
+  blocked by choice share no name, and a robot blocked by choice that
+  left the list is reported.
+- The Rust test that keeps `src/robots_txt.rs` from repeating the
+  filter's rules, renamed `does_not_repeat_the_lists_rules`, covers the
+  new tuple too, and now reads a tuple written on one line as well as
+  one written on many, since the formatter writes a tuple of one name
+  on one line.
+- `README.md` says what the filter lets through and blocks, and that
+  the check for updates reports a robot blocked by choice that left the
+  list.
+- Checked: the unit tests of the robots list (36) and of the version
+  check (45) pass, as do the 442 Rust tests, formatting and clippy;
+  `ruff` finds nothing; the build writes the site, the blocked list has
+  126 names, and the built `robots.txt` blocks `FreeSerpAIBot` and
+  `SunriseTranscriptionReach`. The browser tests were not run locally:
+  the pipeline runs them on the next push.
+- The commit message closes issue #52 when it reaches GitHub.
+
+## Cautions
+
+- `FreeSerpAIBot` is blocked by its name in the list. If its operator
+  later publishes who it is, what its robot does and what its users may
+  do with the text, the choice can be reviewed; nothing in the daily
+  check will raise it.
+- The version check counts the robots blocked by the filter, so a new
+  robot that the list files under an allowed function, like
+  `FreeSerpAIBot`, still shows up only as "New and allowed": the rule
+  for search services offered to the agents of others has to be applied
+  when reading the issue.
 
 ## References
 
