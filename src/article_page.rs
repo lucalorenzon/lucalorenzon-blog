@@ -1004,10 +1004,11 @@ mod tests {
 
         #[test]
         fn a_missing_field_has_its_position_in_the_files_lines() {
-            // The opening `---` is line 1, so `date` is line 3: the reader counts the file's
-            // lines, not the front matter's.
+            // The opening `---` is line 1: the reader counts the file's lines, not the front
+            // matter's. For a missing field it points at the first key of the mapping, `title`,
+            // which is line 2.
             let (position, message) = invalid_of("---\ntitle: T\ndate: 2023-04-30\n---\nBody\n");
-            assert_eq!(position, Some(Position { line: 3, column: 1 }));
+            assert_eq!(position, Some(Position { line: 2, column: 1 }));
             assert_eq!(message, "missing field `description`");
         }
 

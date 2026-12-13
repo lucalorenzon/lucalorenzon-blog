@@ -161,7 +161,7 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   converting the content's Markdown to HTML at build time; the Markdown
   holds no HTML (the build checks it in the articles, a unit test in the
   other pages)
-- [serde-saphyr](https://crates.io/crates/serde-saphyr) 2.2, reading
+- [serde-saphyr](https://crates.io/crates/serde-saphyr) 3.1, reading
   only, for the YAML front matter at the top of each article (why:
   `docs/board/cards/read-article-fields-from-front-matter.md`)
 - [jiff](https://github.com/BurntSushi/jiff) 1.1, without time zones,
