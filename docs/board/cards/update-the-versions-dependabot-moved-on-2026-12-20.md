@@ -1,7 +1,8 @@
 # Update the versions Dependabot moved on 2026-12-20
 
 - **Created:** 2026-12-20
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-20
 
 ## Why
 
@@ -40,6 +41,30 @@ The ones known when the card was written; there may be more.
 
   **Answered by the user on 2026-12-20.** Merged on GitHub, then brought
   into the local `main` with a rebase, as on 2026-12-13.
+
+## Recap
+
+Done on 2026-12-20:
+
+- Pull requests #60 (`9190e6d`), #59 (`101d8a2`) and #58 (`0d51d99`)
+  merged on GitHub and brought into the local `main` with a rebase.
+  #58 conflicted on `end2end/package-lock.json` once #59 was merged,
+  since both change it; Dependabot rebased it by itself, the pipeline
+  passed again, and it was merged after.
+- `6f8bd30`: `CLAUDE.md`, section "Stack", says Lighthouse 13.9.0.
+- Checked locally, as the pipeline does: formatting and clippy find
+  nothing, 442 unit tests pass with the lock file unchanged, the
+  dependency audit passes (with the known finding on `paste`), the
+  build writes the site, the type check passes, and 331 browser tests
+  pass; the one skipped runs only on the live site. The installed
+  versions are Lighthouse 13.9.0 and `@types/node` 26.6.12.
+
+## Cautions
+
+- Two pull requests of Dependabot that change the same lock file
+  conflict once the first is merged. Dependabot rebases the second by
+  itself within a few minutes; its pipeline has to pass again before it
+  is merged.
 
 ## What it leaves
 
