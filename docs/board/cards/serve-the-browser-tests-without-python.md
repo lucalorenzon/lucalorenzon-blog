@@ -58,6 +58,19 @@ The ones known when the card was written; there may be more.
   exist, with different costs: something to install in the job, a new
   dependency to audit, or code of the project to keep. To be chosen with
   the user when the card is taken into work.
+
+  **Answered by the user on 2026-12-20.** A script of the project's own,
+  in Node.js with its standard library only, started by `npm run start`
+  as Playwright's documentation shows for `webServer`. Node.js is
+  already in the image and on the machine of the user, so the tests
+  keep starting with one command, without `sudo` or containers, and no
+  dependency is added. Weighed and set aside on the way: a web server
+  in Rust such as actix, which is not among the dependencies since the
+  restart and would have to be compiled for a job that has no Rust; an
+  image of a web server in a container, which the job could run only as
+  a service of GitHub Actions and the user could run locally only with
+  `sudo`; `playwright-rs`, a library of bindings for Rust, which serves
+  no files and would mean rewriting the tests.
 - **Whether Playwright's release notes say why Python was removed.**
   They may point to the way Playwright expects a static site to be
   served.
@@ -66,6 +79,29 @@ The ones known when the card was written; there may be more.
   1.66 say nothing about Docker, Python or serving static files, and
   the breaking changes they list do not touch `webServer`. The reason
   is in the image's Dockerfile, see "What is known".
+
+## Acceptance tests
+
+Agreed with the user on 2026-12-20.
+
+1. **The pipeline is green with Playwright 1.66.0.** Pull request #57
+   passes on GitHub, browser tests included, and is merged.
+2. **One command locally.** From `end2end/`, `npx playwright test`
+   starts the server by itself, without Python, `sudo` or containers,
+   and the same tests as before pass: 331 passed, 1 skipped.
+3. **A folder answers with its index.** `/` and a sub-folder return
+   their `index.html`.
+4. **Each kind of file has the right content type.** The eight kinds of
+   file in the site (`html`, `css`, `xml`, `txt`, `ico`, `webp`,
+   `woff2`, `md`) are served with the type a browser expects.
+5. **A missing file answers 404.**
+6. **Nothing outside `target/site` is served.** An address that tries
+   to climb out of it, also when encoded (`%2e%2e`), is refused.
+7. **The server listens only on `127.0.0.1`.**
+
+Tests 3 to 7 are checked by `end2end/tests/server.spec.ts`, skipped on
+the live site, where the host is the server, and listed in
+`end2end/README.md` as a guard.
 
 ## References
 
