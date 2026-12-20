@@ -194,7 +194,7 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   tag `vX.Y.Z` is pushed (how: `README.md`, "Publish a version")
 - [Playwright](https://playwright.dev/) end-to-end test, run on every build
   and again on the live site after each publication
-- [Lighthouse](https://github.com/GoogleChrome/lighthouse) 13.8.0, driven
+- [Lighthouse](https://github.com/GoogleChrome/lighthouse) 13.9.0, driven
   from a Playwright project of its own: the search-engine rules on every
   page of the sitemap, in both moments (why:
   `docs/board/cards/check-seo-with-lighthouse.md`)
