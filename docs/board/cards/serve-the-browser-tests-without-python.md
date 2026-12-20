@@ -1,7 +1,7 @@
 # Serve the browser tests without Python
 
 - **Created:** 2026-12-20
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 
@@ -28,9 +28,27 @@ Checked by the agent on 2026-12-20, on the log of the failed job of
   server, so they are not touched; only the tests on the freshly built
   site are.
 - Node.js is in the image, since Playwright runs on it.
-
-Only supposed, not checked: that the image dropped Python on purpose and
-will not bring it back.
+- **Why Python is gone**, checked on 2026-12-20 in Playwright's
+  repository, `utils/docker/Dockerfile.noble` at the tags `v1.65.2` and
+  `v1.66.0`: up to 1.65.2 the image installed Node.js with the `nodejs`
+  package of NodeSource's apt repository, which pulled `python3` in as
+  one of its own dependencies; from 1.66.0 it installs Node.js from the
+  archive of nodejs.org, and nothing installs Python any more. Python
+  was never a feature of the image, only a side effect of how Node.js
+  was installed, so there is no reason to expect it back.
+- **What the server has to do** for the tests on the built site: serve
+  the static files of `target/site` on `127.0.0.1:4173`. The answer to
+  a missing address is checked only on the live site
+  (`end2end/tests/not-found.spec.ts`), since only the host decides it,
+  so the local server need not answer one with `404.html`.
+- **Locally** the tests also run with `python3 -m http.server`, through
+  the same `webServer`, and the machine of the user has Python; the
+  pipeline is where it fails.
+- Two cards of the backlog touch the choice:
+  [audit-the-browser-tests-dependencies](audit-the-browser-tests-dependencies.md),
+  since the npm dependencies of `end2end/` are not audited yet, and
+  [port-python-scripts-to-rust-with-docker](port-python-scripts-to-rust-with-docker.md),
+  the wish of the user to move the project's Python scripts to Rust.
 
 ## Questions to answer
 
@@ -44,7 +62,17 @@ The ones known when the card was written; there may be more.
   They may point to the way Playwright expects a static site to be
   served.
 
+  **Answered by the agent on 2026-12-20.** They do not: the notes of
+  1.66 say nothing about Docker, Python or serving static files, and
+  the breaking changes they list do not touch `webServer`. The reason
+  is in the image's Dockerfile, see "What is known".
+
 ## References
+
+- [audit-the-browser-tests-dependencies](audit-the-browser-tests-dependencies.md):
+  the npm dependencies of the browser tests are not audited yet.
+- [port-python-scripts-to-rust-with-docker](port-python-scripts-to-rust-with-docker.md):
+  the wish to move the project's Python scripts to Rust.
 
 - [update-the-versions-dependabot-moved-on-2026-12-20](update-the-versions-dependabot-moved-on-2026-12-20.md):
   the update of the other versions of that day, which left this pull
