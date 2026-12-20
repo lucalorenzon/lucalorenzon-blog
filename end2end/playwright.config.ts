@@ -54,7 +54,11 @@ export default defineConfig({
   webServer: live
     ? undefined
     : {
-        command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ../target/site`,
+        // end2end/serve.mjs, a static server made with Node's standard
+        // library; the port is passed through the environment so it stays
+        // defined once, above.
+        command: 'npm run start',
+        env: { PORT: String(port) },
         url: baseURL,
         reuseExistingServer: false,
       },

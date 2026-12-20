@@ -19,10 +19,14 @@
     // own code can see. Why:
     // docs/board/cards/let-the-type-check-pass-with-lighthouse-13-7.md
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    // serve.mjs, the server the tests start, is plain JavaScript checked
+    // through its JSDoc types.
+    "allowJs": true,
+    "checkJs": true
   },
   // tools/ holds plain JavaScript scripts run by hand (they generate source
   // files, they are not tests), so they are left out of the type check on
-  // purpose.
-  "include": ["playwright.config.ts", "tests/**/*.ts"]
+  // purpose. serve.mjs is not a test but is checked: the tests depend on it.
+  "include": ["playwright.config.ts", "serve.mjs", "tests/**/*.ts"]
 }
