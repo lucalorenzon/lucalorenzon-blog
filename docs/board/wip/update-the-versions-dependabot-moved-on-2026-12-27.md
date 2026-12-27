@@ -1,0 +1,1 @@
+../cards/update-the-versions-dependabot-moved-on-2026-12-27.md
