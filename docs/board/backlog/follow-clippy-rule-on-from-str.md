@@ -1,0 +1,1 @@
+../cards/follow-clippy-rule-on-from-str.md
