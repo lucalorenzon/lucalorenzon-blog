@@ -12,6 +12,6 @@
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "lighthouse": "13.9.1",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
