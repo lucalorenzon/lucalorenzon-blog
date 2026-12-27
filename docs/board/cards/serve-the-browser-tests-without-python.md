@@ -1,7 +1,8 @@
 # Serve the browser tests without Python
 
 - **Created:** 2026-12-20
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-27
 
 ## Why
 
@@ -102,6 +103,36 @@ Agreed with the user on 2026-12-20.
 Tests 3 to 7 are checked by `end2end/tests/server.spec.ts`, skipped on
 the live site, where the host is the server, and listed in
 `end2end/README.md` as a guard.
+
+## Recap
+
+Done between 2026-12-20 and 2026-12-27:
+
+- `5c1a97a`: the choice of a Node.js script and the acceptance tests,
+  agreed with the user.
+- `6e795f6`: `end2end/serve.mjs`, a static server made with Node.js's
+  standard library only, started by `npm run start` from the
+  `webServer` of `end2end/playwright.config.ts`; its guard tests in
+  `end2end/tests/server.spec.ts`, listed in `end2end/README.md`.
+- `32d3c9d`: pull request #57 merged on GitHub on 2026-12-21. By then
+  Dependabot had moved it from 1.66.0 to 1.66.1; the pipeline passed on
+  it, browser tests included, and passed again on `main` after the
+  merge. Acceptance test 1 holds for 1.66.1, the version in use.
+- Checked locally by the agent on 2026-12-27, on `32d3c9d`: the build
+  writes the site, the type check passes, and from `end2end/` one
+  `npx playwright test` starts the server by itself and gives 336
+  passed and 1 skipped: the 331 of before plus the 5 tests of the
+  server, which cover acceptance tests 3 to 7. The skipped one runs
+  only on the live site.
+
+## Cautions
+
+- The local server does not answer a missing address with `404.html`,
+  as the host of the live site does: that answer is checked only on the
+  live site (`end2end/tests/not-found.spec.ts`).
+- Python is not in Playwright's container image from 1.66.0 on, and is
+  not expected back: nothing that runs in the browser-test job may rely
+  on it.
 
 ## References
 
