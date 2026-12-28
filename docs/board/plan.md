@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-13
+Last updated: 2026-12-28
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -36,6 +36,10 @@ articles: the wrap toggle shows always, on every block, with no
 threshold for each block
 ([card](cards/separate-the-stylesheet-from-the-articles.md)). The
 tables and the indents still do, and the publication waits for them.
+
+Since 2026-12-28 Rust is pinned to 1.101 in `rust-toolchain.toml`, so
+the machine of the user, the pipeline and any agent compile with the
+same version ([card](cards/pin-the-rust-version.md)).
 
 Since 2026-12-08 every build audits the Rust dependencies with
 `cargo audit` and `cargo deny`
@@ -74,6 +78,12 @@ brought is in its card and in `CHANGELOG.md`.
   and
   [take the code indents and the viewer's sizes out of the stylesheet](cards/take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md),
   cut from the stylesheet's card: the publication waits for them too.
+- [Automate Dependabot's updates](cards/automate-dependabot-updates.md):
+  an agent started by Dependabot's pull requests comments the risk,
+  gathers the simple cases in one pull request for the user to read and
+  merge, and leaves the complex ones to a card.
+- [Watch how far Rust is behind stable](cards/watch-how-far-rust-is-behind-stable.md),
+  now that Rust is pinned, from the daily workflow.
 - [Watch the audit tools' versions](cards/watch-the-audit-tools-versions.md),
   which Dependabot does not follow, after the daily audit.
 - [Open pull requests for Rust advisories](cards/open-pull-requests-for-rust-advisories.md)
