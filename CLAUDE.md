@@ -198,7 +198,9 @@ Why: `docs/board/cards/describe-the-browser-tests-in-a-readme.md`.
   from a Playwright project of its own: the search-engine rules on every
   page of the sitemap, in both moments (why:
   `docs/board/cards/check-seo-with-lighthouse.md`)
-- Rust stable toolchain, pinned in `rust-toolchain.toml`
+- Rust 1.101, pinned in `rust-toolchain.toml` without the patch number,
+  so patch versions are taken by themselves (why:
+  `docs/board/cards/pin-the-rust-version.md`)
 
 Why each choice was made: `docs/board/cards/put-working-skeleton-live.md`.
 
