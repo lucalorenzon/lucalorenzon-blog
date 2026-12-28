@@ -79,7 +79,6 @@ Done on 2026-12-27:
 
 - [follow-clippy-rule-on-from-str](follow-clippy-rule-on-from-str.md):
   the failure of clippy found during the local check.
-
 - [update-the-versions-dependabot-moved](update-the-versions-dependabot-moved.md):
   the earlier update, which agreed to keep the versions named in
   `CLAUDE.md` in step with the ones in use.

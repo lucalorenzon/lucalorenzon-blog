@@ -1,7 +1,7 @@
 # Follow clippy's rule on FromStr
 
 - **Created:** 2026-12-27
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 
@@ -44,13 +44,47 @@ The ones known when the card was written; there may be more.
 - **How the four types follow the rule.** `FromStr` in place of
   `TryFrom<&str>`, `FromStr` beside it, or the rule allowed with a
   reason. The choice changes how the code builds these types, and the
-  places that build them.
-- **Whether `rust-toolchain.toml` should name a version of Rust**
-  instead of `stable`, so the machine of the user and the pipeline
-  compile with the same one, and a new version arrives as a change of
-  its own. It is a decision of its own, and may be cut out into a card
-  of its own; it also matters for the automation of Dependabot's
-  updates the user wants.
+  places that build them: `Heading` is built in about 27 places, six of
+  them the fixed pages, and the unit tests build the four types in
+  about twenty more. `Title` and `Description` also have a
+  `TryFrom<String>`, which serde uses to read an article's front matter
+  and which hands the text to the `&str` one.
+
+  **Answered by the user on 2026-12-28.** `FromStr` in place of
+  `TryFrom<&str>`, so the code says in the way most natural to Rust
+  that these types are obtained by reading a text, even though more
+  places change than with the other two ways.
+
+## Acceptance tests
+
+Agreed with the user on 2026-12-28.
+
+1. **Clippy of Rust 1.101.0 finds nothing**, run as the pipeline runs
+   it: `cargo clippy --all-targets -- -D warnings`.
+2. **The four types use `FromStr`.** `Title`, `Description`,
+   `ArticleText` and `Heading` implement `FromStr` and no longer
+   `TryFrom<&str>`; every place that built them with `try_from` uses
+   `parse` or `from_str`. The `TryFrom<String>` of `Title` and
+   `Description` stays, since serde needs it, and hands the text to
+   `FromStr`.
+3. **The behaviour does not change.** The same text gives the same
+   value or the same error: the 442 unit tests pass, changed only in
+   how they build the types.
+4. **The site is the same.** `target/site`, built before and after the
+   change, is identical byte for byte.
+5. **The browser tests pass**, 336 passed and 1 skipped, and the
+   pipeline on GitHub is green.
+
+Tests 3 and 4 guard a change of structure that keeps the behaviour:
+they are run before the code is touched, as the reference, and again
+after.
+
+## What it leaves
+
+- Whether `rust-toolchain.toml` should name a version of Rust instead
+  of `stable`: goes to [pin-the-rust-version](pin-the-rust-version.md),
+  to be done right after this card, since pinned first it would turn
+  the pipeline red.
 
 ## References
 
@@ -58,3 +92,5 @@ The ones known when the card was written; there may be more.
   the update during which the failure was found.
 - [check-for-newer-versions-of-pinned-tools](check-for-newer-versions-of-pinned-tools.md):
   the daily check for newer versions, which does not watch Rust.
+- [pin-the-rust-version](pin-the-rust-version.md): the question cut
+  out of this card.

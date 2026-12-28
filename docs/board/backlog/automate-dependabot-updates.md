@@ -1,0 +1,1 @@
+../cards/automate-dependabot-updates.md
