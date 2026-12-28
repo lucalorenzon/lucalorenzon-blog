@@ -1,7 +1,8 @@
 # Follow clippy's rule on FromStr
 
 - **Created:** 2026-12-27
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-28
 
 ## Why
 
@@ -78,6 +79,40 @@ Agreed with the user on 2026-12-28.
 Tests 3 and 4 guard a change of structure that keeps the behaviour:
 they are run before the code is touched, as the reference, and again
 after.
+
+## Recap
+
+Done on 2026-12-28:
+
+- `f3a966a`: the card taken into work, with the user's answer and the
+  acceptance tests; the pin of Rust cut out.
+- `0c6e8ba`: `Title`, `Description` and `ArticleText` in
+  `src/article_page.rs`, and `Heading` in `src/page_frame.rs`,
+  implement `FromStr` in place of `TryFrom<&str>`, with the same body;
+  the `TryFrom<String>` of `Title` and `Description`, which serde
+  uses, stays and calls `from_str`. Every place that built the four
+  types, in 14 files of `src/`, calls `X::from_str`. The code was
+  written by a sub-agent on Sonnet and checked by the agent.
+- The acceptance tests, all passed:
+  1. clippy of Rust 1.101.0, on the machine of the user, finds nothing;
+  2. no `TryFrom<&str>` is left, and no `try_from` on the four types;
+  3. the 442 unit tests pass, the same before and after;
+  4. `target/site`, built before the change and kept aside, and built
+     after it, are identical byte for byte (`diff -r`);
+  5. 336 browser tests pass and 1 is skipped, locally, and the pipeline
+     on GitHub passed on `0c6e8ba` (run 52300654692), browser tests
+     included.
+
+## Cautions
+
+- Leptos's `view!` macro does not accept a type written after `::<>`
+  in an attribute, so `"Licence".parse::<Heading>()` fails the build
+  there; the code uses `Heading::from_str("Licence")` everywhere, for
+  one form only.
+- The pipeline still compiles with the older stable Rust of GitHub's
+  machine: acceptance test 1 was checked on the machine of the user
+  only, until [pin-the-rust-version](pin-the-rust-version.md) brings
+  Rust 1.101 into the pipeline.
 
 ## What it leaves
 
