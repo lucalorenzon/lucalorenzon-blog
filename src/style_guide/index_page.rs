@@ -6,6 +6,7 @@ use crate::markdown;
 use crate::page_frame::{FooterLicence, Heading, IndexedPage, Indexing, PageFrame, PageKind};
 use crate::site_address::SiteAddress;
 use leptos::prelude::*;
+use std::str::FromStr;
 
 /// The text above the list, written in Markdown.
 pub(crate) const INDEX: &str = include_str!("../../content/style-guide/index.md");
@@ -32,7 +33,7 @@ pub fn IndexPage(canonical: String) -> impl IntoView {
     view! {
         <PageFrame
             title="Style guide - Luca Lorenzon"
-            heading=Heading::try_from("Style guide").expect("the style guide's heading fits the frame")
+            heading=Heading::from_str("Style guide").expect("the style guide's heading fits the frame")
             address_prefix="../"
             footer_licence=FooterLicence::ReuseWithAttribution
             indexing=Indexing::Indexed(IndexedPage {

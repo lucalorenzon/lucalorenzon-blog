@@ -2,6 +2,7 @@
 
 use leptos::either::{Either, EitherOf3};
 use leptos::prelude::*;
+use std::str::FromStr;
 use std::sync::LazyLock;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -149,10 +150,10 @@ pub enum HeadingError {
     TooLong { graphemes: usize, max: usize },
 }
 
-impl TryFrom<&str> for Heading {
-    type Error = HeadingError;
+impl FromStr for Heading {
+    type Err = HeadingError;
 
-    fn try_from(text: &str) -> Result<Self, HeadingError> {
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
         let text = text.trim();
         if text.is_empty() {
             return Err(HeadingError::Empty);
@@ -315,7 +316,7 @@ mod tests {
         let html = render(view! {
             <PageFrame
                 title="Title"
-                heading=Heading::try_from("Heading").unwrap()
+                heading=Heading::from_str("Heading").unwrap()
                 address_prefix=""
                 footer_licence=FooterLicence::ReuseWithAttribution
                 indexing=Indexing::NoIndex
@@ -333,7 +334,7 @@ mod tests {
         let html = render(view! {
             <PageFrame
                 title="Title"
-                heading=Heading::try_from("Heading").unwrap()
+                heading=Heading::from_str("Heading").unwrap()
                 address_prefix=""
                 footer_licence=FooterLicence::ReuseWithAttribution
                 indexing=Indexing::NoIndex
@@ -349,7 +350,7 @@ mod tests {
         render(view! {
             <PageFrame
                 title="Title"
-                heading=Heading::try_from("Heading").unwrap()
+                heading=Heading::from_str("Heading").unwrap()
                 address_prefix=""
                 footer_licence=FooterLicence::ReuseWithAttribution
                 indexing=Indexing::NoIndex
@@ -395,7 +396,7 @@ mod tests {
         let html = render(view! {
             <PageFrame
                 title="Title"
-                heading=Heading::try_from("Heading").unwrap()
+                heading=Heading::from_str("Heading").unwrap()
                 address_prefix="/"
                 footer_licence=FooterLicence::ReuseWithAttribution
                 indexing=Indexing::NoIndex
@@ -443,7 +444,7 @@ mod tests {
     #[test]
     fn a_heading_at_the_limit_is_accepted() {
         let text = of(heading_max_graphemes(), "a");
-        assert_eq!(Heading::try_from(text.as_str()).unwrap().as_str(), text);
+        assert_eq!(Heading::from_str(text.as_str()).unwrap().as_str(), text);
     }
 
     #[test]
@@ -451,7 +452,7 @@ mod tests {
         let max = heading_max_graphemes();
         let text = of(max + 1, "a");
         assert_eq!(
-            Heading::try_from(text.as_str()),
+            Heading::from_str(text.as_str()),
             Err(HeadingError::TooLong {
                 graphemes: max + 1,
                 max
@@ -461,22 +462,22 @@ mod tests {
 
     #[test]
     fn an_empty_or_blank_heading_is_refused() {
-        assert_eq!(Heading::try_from(""), Err(HeadingError::Empty));
-        assert_eq!(Heading::try_from(" \t\n "), Err(HeadingError::Empty));
+        assert_eq!(Heading::from_str(""), Err(HeadingError::Empty));
+        assert_eq!(Heading::from_str(" \t\n "), Err(HeadingError::Empty));
     }
 
     #[test]
     fn the_heading_is_trimmed_and_the_spaces_do_not_count() {
         let text = format!("  {}  ", of(heading_max_graphemes(), "a"));
-        assert!(Heading::try_from(text.as_str()).is_ok());
-        assert_eq!(Heading::try_from("  Hello ").unwrap().as_str(), "Hello");
+        assert!(Heading::from_str(text.as_str()).is_ok());
+        assert_eq!(Heading::from_str("  Hello ").unwrap().as_str(), "Hello");
     }
 
     #[test]
     fn a_letter_with_a_combining_accent_counts_once() {
         let text = of(heading_max_graphemes(), "e\u{301}");
         assert!(text.chars().count() > heading_max_graphemes());
-        assert!(Heading::try_from(text.as_str()).is_ok());
+        assert!(Heading::from_str(text.as_str()).is_ok());
     }
 
     #[test]
@@ -484,10 +485,10 @@ mod tests {
         let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}";
         let text = of(heading_max_graphemes(), family);
         assert!(text.chars().count() > heading_max_graphemes());
-        assert!(Heading::try_from(text.as_str()).is_ok());
+        assert!(Heading::from_str(text.as_str()).is_ok());
         let one_more = format!("{text}a");
         assert!(matches!(
-            Heading::try_from(one_more.as_str()),
+            Heading::from_str(one_more.as_str()),
             Err(HeadingError::TooLong { .. })
         ));
     }

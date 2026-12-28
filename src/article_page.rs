@@ -6,6 +6,7 @@ use crate::site_address::SiteAddress;
 use leptos::prelude::*;
 use pulldown_cmark::{Event, Parser};
 use serde::Deserialize;
+use std::str::FromStr;
 
 /// The title of an article: the content's own name for it. Not empty. It has no length limit:
 /// the limit belongs to the page's heading ([`Heading`]), which an article builds from its
@@ -25,14 +26,14 @@ impl TryFrom<String> for Title {
     type Error = TitleError;
 
     fn try_from(text: String) -> Result<Self, TitleError> {
-        Self::try_from(text.as_str())
+        Self::from_str(&text)
     }
 }
 
-impl TryFrom<&str> for Title {
-    type Error = TitleError;
+impl FromStr for Title {
+    type Err = TitleError;
 
-    fn try_from(text: &str) -> Result<Self, TitleError> {
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
         let text = text.trim();
         if text.is_empty() {
             return Err(TitleError::Empty);
@@ -77,14 +78,14 @@ impl TryFrom<String> for Description {
     type Error = DescriptionError;
 
     fn try_from(text: String) -> Result<Self, DescriptionError> {
-        Self::try_from(text.as_str())
+        Self::from_str(&text)
     }
 }
 
-impl TryFrom<&str> for Description {
-    type Error = DescriptionError;
+impl FromStr for Description {
+    type Err = DescriptionError;
 
-    fn try_from(text: &str) -> Result<Self, DescriptionError> {
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
         let text = text.trim();
         if text.is_empty() {
             return Err(DescriptionError::Empty);
@@ -241,10 +242,10 @@ impl ArticleTextError {
     }
 }
 
-impl TryFrom<&str> for ArticleText {
-    type Error = ArticleTextError;
+impl FromStr for ArticleText {
+    type Err = ArticleTextError;
 
-    fn try_from(text: &str) -> Result<Self, ArticleTextError> {
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
         let Some((first, first_line)) = text
             .lines()
             .enumerate()
@@ -363,11 +364,11 @@ impl TryFrom<&ArticleFile> for Article {
             split_front_matter(&file.text).map_err(|problem| error(problem.into()))?;
         let fields: FrontMatter = serde_saphyr::from_str(front_matter)
             .map_err(|problem| error(FrontMatterError::invalid(&problem).into()))?;
-        let heading = Heading::try_from(fields.title.as_str())
+        let heading = Heading::from_str(fields.title.as_str())
             .map_err(|problem| error(FrontMatterError::Heading(problem).into()))?;
         // The text starts on the line after the front matter's closing line.
         let before = &file.text[..file.text.len() - body.len()];
-        let body = ArticleText::try_from(body).map_err(|problem| {
+        let body = ArticleText::from_str(body).map_err(|problem| {
             error(problem.shifted(before.matches('\n').count() as u64).into())
         })?;
         Ok(Self {
@@ -610,13 +611,13 @@ mod tests {
 
         fn article(title: &str, date: &str) -> Article {
             Article {
-                title: Title::try_from(title).unwrap(),
-                heading: Heading::try_from(title).unwrap(),
-                description: Description::try_from("d").unwrap(),
+                title: Title::from_str(title).unwrap(),
+                heading: Heading::from_str(title).unwrap(),
+                description: Description::from_str("d").unwrap(),
                 date: date.parse().unwrap(),
                 address: "",
                 source: "",
-                body: ArticleText::try_from("Text.\n").unwrap(),
+                body: ArticleText::from_str("Text.\n").unwrap(),
             }
         }
 
@@ -664,21 +665,21 @@ mod tests {
 
         #[test]
         fn accepts_a_text_and_trims_it() {
-            assert_eq!(Title::try_from("  Hello ").unwrap().as_str(), "Hello");
+            assert_eq!(Title::from_str("  Hello ").unwrap().as_str(), "Hello");
         }
 
         #[test]
         fn computes_the_tab_title() {
             assert_eq!(
-                Title::try_from("Hello").unwrap().tab_title(),
+                Title::from_str("Hello").unwrap().tab_title(),
                 "Hello - Luca Lorenzon"
             );
         }
 
         #[test]
         fn rejects_an_empty_or_blank_text() {
-            assert_eq!(Title::try_from(""), Err(TitleError::Empty));
-            assert_eq!(Title::try_from(" \t "), Err(TitleError::Empty));
+            assert_eq!(Title::from_str(""), Err(TitleError::Empty));
+            assert_eq!(Title::from_str(" \t "), Err(TitleError::Empty));
         }
     }
 
@@ -687,26 +688,26 @@ mod tests {
 
         #[test]
         fn accepts_160_characters() {
-            assert!(Description::try_from("a".repeat(160).as_str()).is_ok());
+            assert!(Description::from_str("a".repeat(160).as_str()).is_ok());
         }
 
         #[test]
         fn counts_characters_not_bytes() {
-            assert!(Description::try_from("è".repeat(160).as_str()).is_ok());
+            assert!(Description::from_str("è".repeat(160).as_str()).is_ok());
         }
 
         #[test]
         fn rejects_161_characters() {
             assert_eq!(
-                Description::try_from("a".repeat(161).as_str()),
+                Description::from_str("a".repeat(161).as_str()),
                 Err(DescriptionError::TooLong { characters: 161 })
             );
         }
 
         #[test]
         fn rejects_an_empty_or_blank_text() {
-            assert_eq!(Description::try_from(""), Err(DescriptionError::Empty));
-            assert_eq!(Description::try_from("  "), Err(DescriptionError::Empty));
+            assert_eq!(Description::from_str(""), Err(DescriptionError::Empty));
+            assert_eq!(Description::from_str("  "), Err(DescriptionError::Empty));
         }
     }
 

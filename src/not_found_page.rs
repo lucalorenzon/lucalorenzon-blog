@@ -1,6 +1,7 @@
 use crate::page_frame::{FooterLicence, Heading, Indexing, PageFrame};
 use crate::site_address::SiteAddress;
 use leptos::prelude::*;
+use std::str::FromStr;
 
 /// The site's own "page not found", `<html>` element included.
 ///
@@ -13,7 +14,7 @@ pub fn NotFoundPage(site_path: String) -> impl IntoView {
     view! {
         <PageFrame
             title="Page not found - Luca Lorenzon"
-            heading=Heading::try_from("Page not found").expect("the page not found's heading fits the frame")
+            heading=Heading::from_str("Page not found").expect("the page not found's heading fits the frame")
             address_prefix=site_path.clone()
             footer_licence=FooterLicence::ReuseWithAttribution
             indexing=Indexing::NoIndex

@@ -19,6 +19,7 @@ use crate::site_address::SiteAddress;
 use crate::style_guide::fonts::{Fonts, Role, ShownFont};
 use leptos::prelude::*;
 use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
+use std::str::FromStr;
 
 /// The page's file in the guide's folder, as the index links to it.
 pub const FILE: &str = "fonts.html";
@@ -191,7 +192,7 @@ pub fn FontsPage(canonical: String, body: String) -> impl IntoView {
     view! {
         <PageFrame
             title="Fonts - Style guide - Luca Lorenzon"
-            heading=Heading::try_from("Fonts").expect("the fonts page's heading fits the frame")
+            heading=Heading::from_str("Fonts").expect("the fonts page's heading fits the frame")
             address_prefix="../"
             footer_licence=FooterLicence::ReuseWithAttribution
             indexing=Indexing::Indexed(IndexedPage {

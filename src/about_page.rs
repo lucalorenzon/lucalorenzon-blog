@@ -2,6 +2,7 @@ use crate::markdown;
 use crate::page_frame::{FooterLicence, Heading, IndexedPage, Indexing, PageFrame, PageKind};
 use crate::site_address::SiteAddress;
 use leptos::prelude::*;
+use std::str::FromStr;
 
 /// Who the author is and how to reuse the site, written in Markdown and converted to HTML at
 /// build time.
@@ -16,7 +17,7 @@ pub fn AboutPage(canonical: String) -> impl IntoView {
     view! {
         <PageFrame
             title="About - Luca Lorenzon"
-            heading=Heading::try_from("About").expect("the about page's heading fits the frame")
+            heading=Heading::from_str("About").expect("the about page's heading fits the frame")
             address_prefix=""
             footer_licence=FooterLicence::ReuseWithAttribution
             indexing=Indexing::Indexed(IndexedPage {

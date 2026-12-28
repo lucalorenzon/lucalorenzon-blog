@@ -8,6 +8,7 @@ use crate::markdown;
 use crate::page_frame::{FooterLicence, Heading, IndexedPage, Indexing, PageFrame, PageKind};
 use crate::site_address::SiteAddress;
 use leptos::prelude::*;
+use std::str::FromStr;
 
 /// The page's file in the guide's folder, as the index links to it.
 pub const FILE: &str = "code.html";
@@ -24,7 +25,7 @@ pub fn CodePage(canonical: String, body: String) -> impl IntoView {
     view! {
         <PageFrame
             title="Code blocks - Style guide - Luca Lorenzon"
-            heading=Heading::try_from("Code blocks").expect("the code page's heading fits the frame")
+            heading=Heading::from_str("Code blocks").expect("the code page's heading fits the frame")
             address_prefix="../"
             footer_licence=FooterLicence::ReuseWithAttribution
             indexing=Indexing::Indexed(IndexedPage {

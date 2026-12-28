@@ -2,6 +2,7 @@ use crate::article_page::{Article, newest_first};
 use crate::page_frame::{FooterLicence, Heading, IndexedPage, Indexing, PageFrame, PageKind};
 use crate::site_address::SiteAddress;
 use leptos::prelude::*;
+use std::str::FromStr;
 
 /// The whole home page document, `<html>` element included: the list of the articles, newest
 /// first.
@@ -27,7 +28,7 @@ pub fn HomePage(canonical: String, articles: Vec<Article>) -> impl IntoView {
     view! {
         <PageFrame
             title="Luca Lorenzon - Product Engineer"
-            heading=Heading::try_from("Home Page").expect("the home page's heading fits the frame")
+            heading=Heading::from_str("Home Page").expect("the home page's heading fits the frame")
             address_prefix=""
             footer_licence=FooterLicence::ReuseWithAttribution
             indexing=Indexing::Indexed(IndexedPage {
