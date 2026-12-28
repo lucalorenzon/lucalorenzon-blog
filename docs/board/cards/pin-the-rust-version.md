@@ -1,7 +1,7 @@
 # Pin the Rust version
 
 - **Created:** 2026-12-28
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 
@@ -43,14 +43,13 @@ The ones known when the card was written; there may be more.
   since clippy of 1.101 fails on the code as it was: pinned first, it
   would turn the pipeline red. Security updates and patch versions are
   not pinned: they are always taken.
-- **How the project learns that it is behind the official stable.**
-  The user wants a step in the daily workflow that measures how far the
-  pinned version is behind the official stable, and opens a card in
-  work when the distance is large. Still open: which distance counts,
-  since Rust's versions all start with 1 and a minor version comes out
-  every six weeks; and how a workflow opens a card, since today the
-  daily check opens issues on GitHub, and writing a card means writing
-  in the repository.
+
+## What it leaves
+
+- How the project learns that the pinned version is behind the official
+  stable, with a step in the daily workflow: goes to
+  [watch-how-far-rust-is-behind-stable](watch-how-far-rust-is-behind-stable.md),
+  with its two open questions.
 
 ## References
 
@@ -61,3 +60,5 @@ The ones known when the card was written; there may be more.
   Rust.
 - [check-for-newer-versions-of-pinned-tools](check-for-newer-versions-of-pinned-tools.md):
   the daily check for newer versions, which does not watch Rust yet.
+- [watch-how-far-rust-is-behind-stable](watch-how-far-rust-is-behind-stable.md):
+  the daily step cut out of this card.
