@@ -1,7 +1,8 @@
 # Pin the Rust version
 
 - **Created:** 2026-12-28
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-28
 
 ## Why
 
@@ -43,6 +44,26 @@ The ones known when the card was written; there may be more.
   since clippy of 1.101 fails on the code as it was: pinned first, it
   would turn the pipeline red. Security updates and patch versions are
   not pinned: they are always taken.
+
+## Recap
+
+Done on 2026-12-28, after
+[follow-clippy-rule-on-from-str](follow-clippy-rule-on-from-str.md):
+
+- `5860256`: the card taken into work, the daily check cut out.
+- `ce37c40`: `rust-toolchain.toml` says `channel = "1.101"`, and
+  `CLAUDE.md`, section "Stack", says why. Locally formatting and clippy
+  find nothing and the 442 unit tests pass with Rust 1.101.0; the
+  pipeline (run 52303078413) installed 1.101.0 from the file and passed,
+  browser tests included. Closed by the user, satisfied, on the same
+  day.
+
+## Cautions
+
+- A new minor version of Rust now arrives only by changing
+  `rust-toolchain.toml`; until
+  [watch-how-far-rust-is-behind-stable](watch-how-far-rust-is-behind-stable.md)
+  is done, nothing says that the pin is falling behind.
 
 ## What it leaves
 
