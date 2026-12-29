@@ -30,6 +30,10 @@ live since 2026-10-26
   packaged with each version, and a workflow of its own runs the
   package on the articles to make the GitHub Pages. It waits for the
   two cards on the stylesheet in "Next".
+- [Watch how far Rust is behind stable](cards/watch-how-far-rust-is-behind-stable.md),
+  now that Rust is pinned, from the daily workflow. In work since
+  2026-12-29: first which distance counts, and how a workflow opens a
+  card.
 
 Since 2026-12-13 the code blocks no longer tie the stylesheet to the
 articles: the wrap toggle shows always, on every block, with no
@@ -74,8 +78,6 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
-- [Watch how far Rust is behind stable](cards/watch-how-far-rust-is-behind-stable.md),
-  now that Rust is pinned, from the daily workflow.
 - [Automate Dependabot's updates](cards/automate-dependabot-updates.md):
   an agent started by Dependabot's pull requests comments the risk,
   gathers the simple cases in one pull request for the user to read and
