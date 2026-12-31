@@ -1,0 +1,1 @@
+../cards/comment-the-risk-of-dependabot-updates.md

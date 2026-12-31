@@ -30,6 +30,12 @@ live since 2026-10-26
   packaged with each version, and a workflow of its own runs the
   package on the articles to make the GitHub Pages. It waits for the
   two cards on the stylesheet in "Next".
+- [Automate Dependabot's updates](cards/automate-dependabot-updates.md),
+  so that the user does not have to open a session for updates that
+  need only a find and replace. In work since 2026-12-31, cut to a
+  spike: whether an agent in the cloud starts by itself on a pull
+  request of Dependabot, runs the whole suite there, and with which
+  permissions.
 
 Since 2026-12-13 the code blocks no longer tie the stylesheet to the
 articles: the wrap toggle shows always, on every block, with no
@@ -77,10 +83,12 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
-- [Automate Dependabot's updates](cards/automate-dependabot-updates.md):
-  an agent started by Dependabot's pull requests comments the risk,
-  gathers the simple cases in one pull request for the user to read and
-  merge, and leaves the complex ones to a card.
+- What was cut from the automation of Dependabot's updates, after its
+  spike: [the groups of version updates](cards/group-dependabot-version-updates.md),
+  which can come at any moment;
+  [the comment on the risk](cards/comment-the-risk-of-dependabot-updates.md);
+  [the mechanical changes](cards/make-the-mechanical-changes-of-dependabot-updates.md);
+  [the complex cases as issues](cards/turn-complex-dependabot-updates-into-issues.md).
 - [Take the code indents and the viewer's sizes out of the stylesheet](cards/take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md),
   cut from the stylesheet's card: the publication waits for it.
 - [Take the tables' threshold out of the stylesheet](cards/take-the-tables-threshold-out-of-the-stylesheet.md),
