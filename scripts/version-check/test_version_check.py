@@ -7,14 +7,25 @@ import contextlib
 import io
 import json
 import unittest
+from pathlib import Path
 
 import version_check
 
 ROBOTS_SHA = "a" * 40
+CHANNEL_FIXTURE = Path(__file__).parent / "fixtures" / "channel-rust-stable.toml"
 
 
-def release(tag: str):
+def channel(version: str = "1.101.0", released: str = "2026-12-24") -> bytes:
+    """The trimmed real channel file, with another version and release date."""
+    text = CHANNEL_FIXTURE.read_text(encoding="utf-8")
+    text = text.replace('"1.101.0 (', f'"{version} (')
+    return text.replace('date = "2026-12-24"', f'date = "{released}"').encode("utf-8")
+
+
+def release(tag: str, stable: bytes | None = None):
     def download(url: str) -> bytes:
+        if url == version_check.RUST_STABLE_CHANNEL:
+            return channel() if stable is None else stable
         assert url == version_check.TAILWIND_LATEST_RELEASE
         return json.dumps({"tag_name": tag}).encode("utf-8")
 
@@ -38,8 +49,10 @@ def robots_output(changes: bool = True, commit: str | None = ROBOTS_SHA) -> str:
     )
 
 
-def runner(pinned: str = "4.3.3", robots: str | None = None):
+def runner(pinned: str = "4.3.3", robots: str | None = None, rust: str = "1.101"):
     def run(command: list[str]) -> str:
+        if command == ["cat", "rust-toolchain.toml"]:
+            return f'[toolchain]\nchannel = "{rust}"\n'
         if command[0] == "scripts/get-tailwind.sh":
             assert command[1:] == ["--version"]
             return pinned + "\n"
@@ -138,6 +151,152 @@ class RobotsTests(unittest.TestCase):
                 version_check.robots_finding(runner(robots=out))
 
 
+def rust_finding(stable: str, released: str = "2027-02-04"):
+    download = release("v4.3.3", channel(stable, released))
+    return version_check.rust_finding(runner(), download)
+
+
+class RustTests(unittest.TestCase):
+    def test_at1_pinned_minor_and_its_patches_are_nothing(self):
+        for stable in ("1.101.0", "1.101.1", "1.100.0"):
+            self.assertIsNone(rust_finding(stable), stable)
+
+    def test_at2_next_minor_gives_versions_and_deadline(self):
+        finding = rust_finding("1.102.0")
+        assert finding is not None
+        self.assertEqual((finding.tool, finding.key), ("rust", "1.102"))
+        self.assertEqual(finding.title, "Rust 1.102.0 is available (pinned: 1.101)")
+        self.assertIn("The deadline to move is 2027-03-18", finding.body)
+        self.assertIn("every six weeks", finding.body)
+        self.assertEqual(finding.marker, "<!-- version-check: tool=rust key=1.102 -->")
+        self.assertTrue(finding.body.endswith(finding.marker))
+
+    def test_at2_issue_is_opened_with_the_label(self):
+        api = FakeApi(
+            [
+                (ISSUES, ok([])),
+                (LABEL_GET, ok({})),
+                (ISSUE_POST, ok({"number": 5}, 201)),
+            ]
+        )
+        found = rust_finding("1.102.0")
+        assert found is not None
+        actions = version_check.decide([found], [])
+        _ = version_check.apply(api, REPO, actions)
+        self.assertEqual(
+            api.calls[-1][2],
+            {"title": found.title, "body": found.body, "labels": ["version-check"]},
+        )
+
+    def test_at3_same_minor_with_open_or_closed_issue_is_nothing(self):
+        for stable in ("1.102.0", "1.102.1"):
+            found = rust_finding(stable)
+            assert found is not None
+            for is_open in (True, False):
+                issues = [issue("rust", "1.102", 5, is_open)]
+                self.assertEqual(
+                    version_check.decide([found], issues),
+                    [version_check.Action("nothing", found, 5)],
+                )
+
+    def test_at4_second_minor_updates_the_open_issue(self):
+        found = rust_finding("1.103.0")
+        assert found is not None
+        self.assertIn("the deadline to move has passed", found.title)
+        self.assertIn("The deadline to move has passed", found.body)
+        self.assertEqual(
+            version_check.decide([found], [issue("rust", "1.102", 5)]),
+            [version_check.Action("update", found, 5)],
+        )
+
+    def test_at4_run_with_passed_deadline_stays_green(self):
+        api = FakeApi(
+            [
+                (ISSUES, ok([raw_issue(5, "rust", "1.102")])),
+                (("PATCH", API + "/issues/5"), ok({})),
+            ]
+        )
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = version_check.main(
+                ["--apply"],
+                run=runner(),
+                download=release("v4.3.3", channel("1.103.0")),
+                api=api,
+                environment={**ENVIRONMENT, "GITHUB_TOKEN": "t"},
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("updated issue #5", out.getvalue())
+        self.assertEqual([m for m, _, _ in api.calls], ["GET", "PATCH"])
+
+    def test_at5_closed_issue_and_newer_minor_opens_a_new_one(self):
+        found = rust_finding("1.103.0")
+        assert found is not None
+        issues = [issue("rust", "1.102", 5, is_open=False)]
+        self.assertEqual(
+            version_check.decide([found], issues),
+            [version_check.Action("open", found)],
+        )
+
+    def test_at6_an_issue_is_never_closed_when_the_pin_catches_up(self):
+        api = FakeApi([])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = version_check.main(
+                ["--apply"],
+                run=runner(rust="1.102"),
+                download=release("v4.3.3", channel("1.102.0")),
+                api=api,
+                environment={**ENVIRONMENT, "GITHUB_TOKEN": "t"},
+            )
+        self.assertEqual((code, api.calls), (0, []))
+
+    def test_rust_never_updates_another_tool_issue(self):
+        found = finding("rust", "1.102")
+        self.assertEqual(
+            version_check.decide([found], [issue("robots", "c1", 4)]),
+            [version_check.Action("open", found)],
+        )
+
+    def test_at7_unreachable_channel_file_fails_the_run(self):
+        def download(url: str) -> bytes:
+            if url == version_check.RUST_STABLE_CHANNEL:
+                raise version_check.VersionCheckError(f"cannot download {url}")
+            return release("v4.3.3")(url)
+
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = version_check.main(
+                [], run=runner(), download=download, environment=ENVIRONMENT
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("cannot download", err.getvalue())
+
+    def test_at7_unexpected_channel_file_is_an_error(self):
+        for body in (
+            b"<html>",
+            b"\xff",
+            b"",
+            b'date = "2026-12-24"',
+            b'date = "2026-12-24"\npkg = 1',
+            channel(released="soon"),
+            channel("nightly"),
+            channel("2.0.0"),
+        ):
+            with self.assertRaises(version_check.VersionCheckError, msg=body):
+                _ = version_check.latest_stable_rust(lambda url, b=body: b)
+
+    def test_at7_pin_of_another_form_is_an_error(self):
+        for pin in ("stable", "1.101.0", "nightly-2026-12-01", "2.1", ""):
+            with self.assertRaises(version_check.VersionCheckError, msg=pin):
+                _ = version_check.pinned_rust_minor(runner(rust=pin))
+
+    def test_at7_toolchain_file_without_a_channel_is_an_error(self):
+        for text in ("", "[toolchain]\n", "toolchain = 1", "not toml ["):
+            with self.assertRaises(version_check.VersionCheckError, msg=text):
+                _ = version_check.pinned_rust_minor(lambda command, t=text: t)
+
+
 class HeadersTests(unittest.TestCase):
     def test_token_only_to_the_api_host(self):
         env = {"GITHUB_TOKEN": "secret"}
@@ -146,6 +305,7 @@ class HeadersTests(unittest.TestCase):
         for url in (
             "https://github.com/x",
             "https://api.github.com.evil.example/x",
+            version_check.RUST_STABLE_CHANNEL,
         ):
             self.assertNotIn(
                 "Authorization", version_check.request_headers(url, env), url

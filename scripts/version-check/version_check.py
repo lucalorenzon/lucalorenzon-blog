@@ -1,17 +1,23 @@
-"""Finds newer versions of the two things the build pins by hand.
+"""Finds newer versions of the three things the build pins by hand.
 
 Dependabot watches the Rust crates, the npm packages and the workflows'
-actions, but not these two: Tailwind (version and checksum in
-scripts/get-tailwind.sh) and the community list of AI robots (commit and
-checksum in scripts/robots-list/robots_list.py). This step asks GitHub whether
-either has something newer that is worth a decision and turns the answer into
-findings, each with what an issue needs: a title, a Markdown body and a hidden
-marker that lets a later run recognise the issue it already opened.
+actions, but not these three: Tailwind (version and checksum in
+scripts/get-tailwind.sh), the community list of AI robots (commit and checksum
+in scripts/robots-list/robots_list.py) and Rust (the minor version named in
+rust-toolchain.toml). This step asks GitHub, and for Rust the Rust project,
+whether any of them has something newer that is worth a decision and turns the
+answer into findings, each with what an issue needs: a title, a Markdown body
+and a hidden marker that lets a later run recognise the issue it already opened.
 
 - Tailwind: a finding for every release newer than the pinned version.
 - The robots list: a finding only if moving the pin to the project's latest
   commit would change which robots are blocked. The list changes often and
   most changes do not touch the blocked set, so they are not worth a signal.
+- Rust: a finding when the latest stable is one minor version or more ahead of
+  the pinned one. Patch versions of the pinned minor are never a finding,
+  because the pin takes them by itself. One minor version ahead, the finding
+  gives a deadline: the date of the stable release plus six weeks. Two or
+  more, it says that the deadline has passed.
 
 Each finding becomes a GitHub issue with the label "version-check". A hidden
 marker in the issue's body (not its title, which a person may edit) says which
@@ -25,6 +31,10 @@ finding it is, so a daily run can tell what it already reported:
   title and body are updated to the latest commit (one open issue, not a
   pile); otherwise a new one is opened. Closing without moving the pin skips
   the list until it changes again in a way that touches the blocked robots.
+- Rust: the same rule as the robots list, with the stable minor version (for
+  example 1.102) in place of the commit. Closing without moving the pin keeps
+  the check quiet until the next minor version. The check never closes an
+  issue: whoever moves the pin does.
 
 Run (read-only: prints what it would do, writes nothing):
   GITHUB_TOKEN=$(gh auth token) python3 scripts/version-check/version_check.py
@@ -48,17 +58,27 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
+from typing import cast
 
 TAILWIND_LATEST_RELEASE = (
     "https://api.github.com/repos/tailwindlabs/tailwindcss/releases/latest"
 )
 TAILWIND_RELEASE_PAGE = "https://github.com/tailwindlabs/tailwindcss/releases/tag/v"
+RUST_STABLE_CHANNEL = "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+RUST_TOOLCHAIN_FILE = "rust-toolchain.toml"
+# The time left to move the pin, counted from the first newer minor version.
+RUST_TIME_TO_MOVE = timedelta(weeks=6)
+# The tools whose open issue for an older finding is updated, not joined by
+# another one.
+UPDATES_OPEN_ISSUE = ("robots", "rust")
 
 # Runs a command from the repository root and returns what it printed.
 Runner = Callable[[list[str]], str]
@@ -96,8 +116,9 @@ class VersionCheckError(Exception):
 class Finding:
     """Something newer, in the form an issue needs."""
 
-    tool: str  # "tailwind" or "robots"
-    key: str  # the version, or the latest commit's full SHA
+    tool: str  # "tailwind", "robots" or "rust"
+    # The version, the latest commit's full SHA, or Rust's stable minor version.
+    key: str
     title: str
     body: str  # Markdown, ends with the marker
     marker: str
@@ -282,8 +303,101 @@ def robots_finding(run: Runner) -> Finding | None:
     )
 
 
+def pinned_rust_minor(run: Runner) -> int:
+    """101 for a pin to "1.101"; any other form of channel is an error."""
+    text = run(["cat", RUST_TOOLCHAIN_FILE])
+    try:
+        channel = cast(object, tomllib.loads(text)["toolchain"]["channel"])
+    except (ValueError, KeyError, TypeError) as error:
+        raise VersionCheckError(
+            f"{RUST_TOOLCHAIN_FILE} is not as expected: {error}"
+        ) from error
+    match = re.fullmatch(r"1\.(\d+)", str(channel))
+    if not match:
+        raise VersionCheckError(
+            f"{RUST_TOOLCHAIN_FILE} names {channel!r}, not a version like 1.101"
+        )
+    return int(match.group(1))
+
+
+def latest_stable_rust(download: Getter) -> tuple[int, str, date]:
+    """The stable's minor version, its full version and its release date."""
+    body = download(RUST_STABLE_CHANNEL)
+    try:
+        channel = tomllib.loads(body.decode("utf-8"))
+        day = cast(object, channel["date"])
+        released = date.fromisoformat(str(day))
+        # The version is followed by the commit: "1.101.0 (hash 2026-12-22)".
+        full = cast(object, channel["pkg"]["rust"]["version"])
+        version = str(full).partition(" ")[0]
+    except (ValueError, KeyError, TypeError) as error:
+        raise VersionCheckError(
+            f"the channel file of stable Rust is not as expected: {error}"
+        ) from error
+    major, minor, _ = parse_version(version)
+    if major != 1:
+        raise VersionCheckError(f"stable Rust {version} is not a version 1.N.P")
+    return minor, version, released
+
+
+def rust_finding(run: Runner, download: Getter) -> Finding | None:
+    pinned = pinned_rust_minor(run)
+    minor, version, released = latest_stable_rust(download)
+    distance = minor - pinned
+    if distance < 1:
+        return None
+    key = f"1.{minor}"
+    key_marker = marker("rust", key)
+    if distance == 1:
+        title = f"Rust {version} is available (pinned: 1.{pinned})"
+        deadline = (
+            f"The deadline to move is {released + RUST_TIME_TO_MOVE}, six weeks "
+            f"after the release of {version} on {released}."
+        )
+    else:
+        title = (
+            f"Rust {version} is out and the deadline to move has passed "
+            f"(pinned: 1.{pinned})"
+        )
+        deadline = (
+            f"The deadline to move has passed: the pin is {distance} minor "
+            "versions behind the stable."
+        )
+    body = "\n".join(
+        [
+            f"Rust {version} is out; the project is pinned at 1.{pinned}.",
+            "",
+            deadline,
+            "",
+            (
+                "Rust ships a minor version every six weeks and only the latest "
+                "stable gets fixes. Twelve weeks, two minor versions, behind is "
+                "the agreed limit."
+            ),
+            "",
+            (
+                f'To move, set `channel` in `{RUST_TOOLCHAIN_FILE}` to `"{key}"` '
+                "and deal with what the new compiler and Clippy report."
+            ),
+            "",
+            (
+                "This check never closes the issue: close it once the pin has "
+                "moved. If it is closed before that, the next minor version "
+                "opens a new one."
+            ),
+            "",
+            key_marker,
+        ]
+    )
+    return Finding(tool="rust", key=key, title=title, body=body, marker=key_marker)
+
+
 def find(run: Runner, download: Getter) -> list[Finding]:
-    candidates = (tailwind_finding(run, download), robots_finding(run))
+    candidates = (
+        tailwind_finding(run, download),
+        robots_finding(run),
+        rust_finding(run, download),
+    )
     return [finding for finding in candidates if finding is not None]
 
 
@@ -343,8 +457,8 @@ def decide(findings: list[Finding], issues: list[Issue]) -> list[Action]:
         if same_key:
             actions.append(Action("nothing", finding, same_key[0].number))
             continue
-        if finding.tool == "robots":
-            open_older = [i for i in issues if i.tool == "robots" and i.is_open]
+        if finding.tool in UPDATES_OPEN_ISSUE:
+            open_older = [i for i in issues if i.tool == finding.tool and i.is_open]
             if open_older:
                 newest = max(open_older, key=lambda i: i.number)
                 actions.append(Action("update", finding, newest.number))

@@ -1,0 +1,13 @@
+manifest-version = "2"
+date = "2026-12-24"
+
+[pkg.cargo]
+version = "0.102.0 (6b5fa4792 2026-12-16)"
+git_commit_hash = "4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25"
+
+[pkg.rust]
+version = "1.101.0 (4fe83d837 2026-12-22)"
+git_commit_hash = "4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25"
+
+[pkg.rust.target.aarch64-apple-darwin]
+available = true

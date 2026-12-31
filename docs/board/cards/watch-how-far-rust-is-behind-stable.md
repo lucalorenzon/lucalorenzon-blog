@@ -17,7 +17,10 @@ is large.
 
 - The official stable Rust is published by the Rust project at
   `https://static.rust-lang.org/dist/channel-rust-stable.toml`; on
-  2026-12-28 it said 1.101.0, released on 2026-12-22.
+  2026-12-28 it said 1.101.0, released on 2026-12-24. The release date
+  is the file's `date`; the date beside the version, 2026-12-22 for
+  1.101.0, is the day of its last commit (corrected on 2026-12-30,
+  when the check was written: the card said 2026-12-22).
 - A minor version of Rust comes out every six weeks, and every version
   starts with 1; a patch version comes out only when needed.
 - The pin names a minor version without its patch, so patch versions
