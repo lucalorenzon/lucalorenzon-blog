@@ -1,7 +1,8 @@
 # Watch how far Rust is behind stable
 
 - **Created:** 2026-12-28
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2026-12-31
 
 ## Why
 
@@ -43,12 +44,12 @@ The ones known when the card was written; there may be more.
 
   **Answered by the user on 2026-12-30.** Twelve weeks, two minor
   versions, is the deadline: by then the move to a newer Rust must be
-  done, because it cannot be put off any longer. The card opens at the
-  sixth week, when the first newer minor version comes out, so the
+  done, because it cannot be put off any longer. The signal comes at
+  the sixth week, when the first newer minor version comes out, so the
   work has six weeks to be done, the new warnings of Clippy included.
   Counted from the release of the pinned version, six and twelve weeks
   are the days the first and the second newer minor versions come
-  out.
+  out. The signal is an issue, not a card: see the next answer.
 - **How a workflow opens a card.** Today the daily check opens issues
   on GitHub. A card is a file in the repository, so the workflow would
   have to write there: on `main`, where today only the user writes and
@@ -94,11 +95,46 @@ case.
    run: the channel file cannot be reached or has an unexpected form,
    or `rust-toolchain.toml` does not name a version of the form `1.N`.
 
+## Recap
+
+The daily check for newer versions of what is pinned by hand
+(`scripts/version-check/version_check.py`) watches Rust as a third
+tool, beside Tailwind and the robots list, in the job
+`check-pinned-versions` of `.github/workflows/daily.yml`, with no new
+job and no new permission (commit `31d771b`). The questions were
+answered and the acceptance tests agreed in commit `8b04e71`.
+
+### How the check measures the distance
+
+It reads the minor version named in `rust-toolchain.toml` and the
+latest stable from the Rust project's channel file, and subtracts the
+two minor numbers. One minor version behind, it opens an issue with the
+label `version-check` whose body gives the deadline: the release date
+of the stable, the file's `date`, plus six weeks. Two or more behind,
+the same issue is updated to say that the deadline has passed, with no
+date, since the channel file does not say when the first newer minor
+version came out. The issue follows the rule of the robots list: one
+open issue, updated, never closed by the check; a closed one keeps the
+check quiet until the next minor version. Each acceptance test has a
+unit test named after it (`test_at1_` to `test_at7_` in
+`scripts/version-check/test_version_check.py`), and a read-only run on
+the real channel file found nothing newer, as expected with 1.101.0
+stable and 1.101 pinned.
+
+## Cautions
+
+- The deadline is counted from the date of the latest release in the
+  channel file. If the daily workflow did not run for weeks and saw a
+  new minor version only after one of its patch versions, the deadline
+  would come out later than six weeks after the minor version.
+- When the card closed, the check had not yet run on GitHub: it runs in
+  the daily workflow after the next push.
+
 ## References
 
 - [pin-the-rust-version](pin-the-rust-version.md): the pin this card
   watches, and the card it was cut from.
 - [check-for-newer-versions-of-pinned-tools](check-for-newer-versions-of-pinned-tools.md):
-  the daily check for newer versions, which this step may join.
+  the daily check for newer versions, which this step joined.
 - [automate-dependabot-updates](automate-dependabot-updates.md): the
   agent that runs the tests with the pinned Rust.

@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-29
+Last updated: 2026-12-31
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -30,10 +30,6 @@ live since 2026-10-26
   packaged with each version, and a workflow of its own runs the
   package on the articles to make the GitHub Pages. It waits for the
   two cards on the stylesheet in "Next".
-- [Watch how far Rust is behind stable](cards/watch-how-far-rust-is-behind-stable.md),
-  now that Rust is pinned, from the daily workflow. In work since
-  2026-12-29: first which distance counts, and how a workflow opens a
-  card.
 
 Since 2026-12-13 the code blocks no longer tie the stylesheet to the
 articles: the wrap toggle shows always, on every block, with no
@@ -43,7 +39,10 @@ tables and the indents still do, and the publication waits for them.
 
 Since 2026-12-28 Rust is pinned to 1.101 in `rust-toolchain.toml`, so
 the machine of the user, the pipeline and any agent compile with the
-same version ([card](cards/pin-the-rust-version.md)).
+same version ([card](cards/pin-the-rust-version.md)), and since
+2026-12-31 the daily check opens an issue when the first newer minor
+version comes out, with a deadline six weeks later
+([card](cards/watch-how-far-rust-is-behind-stable.md)).
 
 Since 2026-12-08 every build audits the Rust dependencies with
 `cargo audit` and `cargo deny`
