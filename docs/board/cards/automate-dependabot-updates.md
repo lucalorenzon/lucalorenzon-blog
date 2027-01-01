@@ -72,6 +72,28 @@ Checked or proposed by the agent, not yet agreed:
 - Dependabot's security updates are enabled on the repository
   (checked on 2026-12-28); the automatic merge of pull requests is off.
 
+Read in Claude Code's documentation on 2027-01-01, for the spike
+(pages on the web sessions, their quickstart, the routines and the
+cloud environments, on `code.claude.com`):
+
+- Cloud sessions reach GitHub in one of two ways. Connected from the
+  browser, through the Claude GitHub App, they reach every public
+  repository and the private ones the App is installed on. Through
+  `/web-setup`, which sends the token of the local GitHub command-line
+  tool, they reach every repository that token reaches, private ones
+  included.
+- A trigger on a GitHub event needs the Claude GitHub App installed on
+  the repository; `/web-setup` does not install it and does not deliver
+  the events.
+- The credentials stay on Anthropic's servers and never enter the
+  session's machine: a proxy adds them to git and to the calls to
+  GitHub, only for the repositories attached to the session.
+- The proxy refuses to delete branches and to push tags, but does not
+  limit which branches a push updates: that is left to GitHub's branch
+  rules. A comment is written under the user's name, marked as coming
+  from Claude Code. Whether a push may change the workflows depends on
+  the token's permissions, by GitHub's rule.
+
 ## Questions to answer
 
 The ones known when the card was written; there may be more.
@@ -97,6 +119,43 @@ The ones known when the card was written; there may be more.
   pinned Rust and the browser tests, and with which permissions.** The
   question of the spike: the two uncertainties tried together, as the
   user asked on 2026-12-31, with the permissions noted along the way.
+
+  Time limit, agreed with the user on 2026-12-31: the setup and one run
+  by hand on 2027-01-01, then Dependabot's next round, expected on
+  Sunday 2027-01-03.
+
+  **Partial finding of the run by hand, 2027-01-01.** A cloud scheduled
+  task (Haiku, no connectors, a yearly schedule that never matters) was
+  created on this repository, started once by hand, and given a
+  trigger on `pull_request.opened` filtered on the author
+  `dependabot[bot]` and the base branch `main`; the server kept the
+  filter. The run cloned `main`, installed Rust 1.101 from
+  `rust-toolchain.toml` by itself and passed `cargo fmt --check`,
+  Clippy, `cargo test`, the dependency audit and the build, which
+  downloaded Tailwind and cloned the articles' repository. Rustfmt and
+  Clippy were missing from the installed toolchain and had to be added
+  by hand. Playwright could not download its browser, refused by the
+  environment's proxy, and the Chromium already in the environment is
+  an older build than the one the pinned Playwright expects: with the
+  project's configuration 331 browser tests failed, all for the missing
+  browser; with a temporary configuration pointing at the Chromium
+  already there, 336 passed and 1 was skipped. On GitHub the session
+  reads the repository with the user's permissions, administrator
+  included, and the two rules on `main` ("main" and "Require CI on
+  main") let the administrator role bypass them always. What is still
+  to see: whether the trigger starts the task on a real pull request
+  of Dependabot, and whether the comment gets written.
+- **Whether `rust-toolchain.toml` should list Rustfmt and Clippy as
+  components**, so that any environment that installs the pinned Rust
+  gets them too. Came up in the spike's run by hand.
+- **How the browser tests get the Chromium their Playwright expects in
+  the cloud**: letting the environment download it, or using the
+  Chromium already there, older than the pinned one. Came up in the
+  spike's run by hand.
+- **Whether the rules on `main` should stop bypassing for the
+  administrator**, since a cloud session acts with the user's
+  permissions and the rules are the only limit on which branches it
+  pushes to. Came up in the spike's run by hand.
 
 ## Dependencies
 
