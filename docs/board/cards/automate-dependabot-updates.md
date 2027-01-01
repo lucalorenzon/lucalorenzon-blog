@@ -145,6 +145,14 @@ The ones known when the card was written; there may be more.
   main") let the administrator role bypass them always. What is still
   to see: whether the trigger starts the task on a real pull request
   of Dependabot, and whether the comment gets written.
+
+  **From the second run by hand, 2027-01-01**, on permissions: `gh
+  auth status` calls the session's GitHub token not valid, yet the
+  reads through GitHub's interface answer, as the proxy adds the
+  credentials. The run also asked to send a notification to the
+  user's phone, which never arrived; its instructions did not ask for
+  it and its tool was not in the task's list of allowed tools: that
+  list does not bound every tool the agent can use.
 - **Whether `rust-toolchain.toml` should list Rustfmt and Clippy as
   components**, so that any environment that installs the pinned Rust
   gets them too. Came up in the spike's run by hand.
@@ -152,6 +160,31 @@ The ones known when the card was written; there may be more.
   the cloud**: letting the environment download it, or using the
   Chromium already there, older than the pinned one. Came up in the
   spike's run by hand.
+
+  **Answered by the user on 2027-01-01**, on the agent's suggestion:
+  the browser tests run in Playwright's official container image, the
+  same the pipeline's `browser-test` job uses, with its tag read from
+  `scripts/playwright-version.sh`. Why: the agent runs the suite on
+  the updates gathered together and on its own fixes, a state no
+  single pull request of Dependabot has, so its result must be the
+  verdict the pipeline will give, with the exact browser. The user
+  first proposed an image of the project's own, kept in the
+  repository's GitHub Packages; the agent advised the official one,
+  since it already follows Playwright's version with no rebuild, and
+  the cloud's list of allowed domains holds `mcr.microsoft.com` but
+  not the host GitHub Packages downloads image layers from.
+
+  Checked the same day by a second run by hand of the task, whose
+  instructions were changed to run the browser tests in that image
+  and never on a browser of the machine. The Docker daemon is
+  installed but not running: the run started it with `sudo dockerd`,
+  and it answered after two seconds. Pulling
+  `mcr.microsoft.com/playwright:v1.66.1-noble` took 61 seconds (998 MB
+  to download, 3.65 GB on disk). The tests ran in the container on
+  the `node_modules` installed on the machine, with no network, in 77
+  seconds: 336 passed, 1 skipped, none failed or flaky. The whole run
+  took about six minutes. Rustfmt and Clippy were again missing and
+  added by the run.
 - **Whether the rules on `main` should stop bypassing for the
   administrator**, since a cloud session acts with the user's
   permissions and the rules are the only limit on which branches it
