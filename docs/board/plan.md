@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -35,7 +35,10 @@ live since 2026-10-26
   need only a find and replace. In work since 2026-12-31, cut to a
   spike: whether an agent in the cloud starts by itself on a pull
   request of Dependabot, runs the whole suite there, and with which
-  permissions.
+  permissions. The run by hand of 2027-01-01 answered for the
+  environment and the permissions; the spike waits for Dependabot's
+  round of Sunday 2027-01-03, to see the trigger on a real pull
+  request, then its finding and three questions that came up.
 
 Since 2026-12-13 the code blocks no longer tie the stylesheet to the
 articles: the wrap toggle shows always, on every block, with no
