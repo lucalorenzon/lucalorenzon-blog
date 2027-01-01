@@ -1,7 +1,8 @@
 # Turn complex Dependabot updates into issues
 
 - **Created:** 2026-12-31
-- **Status:** Open
+- **Status:** Closed
+- **Closed:** 2027-01-01
 
 ## Why
 
@@ -31,10 +32,21 @@ The ones known when the card was written; there may be more.
 - **How the agent reports a complex case**: an issue, as for the daily
   check of Rust, or a card, and in which state.
 
+  **Dropped with the card by the user on 2027-01-01**, when the
+  automation of Dependabot's updates was given up.
+
 ## Dependencies
 
 - [make-the-mechanical-changes-of-dependabot-updates](make-the-mechanical-changes-of-dependabot-updates.md):
   the rule that tells a simple case from a complex one.
+
+## Recap
+
+Not done. Closed, dropped, on 2027-01-01, together with
+[automate-dependabot-updates](automate-dependabot-updates.md): the
+user gave up the automation of Dependabot's updates, whose cost had
+gone far beyond what an improvement was worth. The
+reasons, and what the spike found, are in that card.
 
 ## References
 

@@ -1,7 +1,8 @@
 # Comment the risk of Dependabot's updates
 
 - **Created:** 2026-12-31
-- **Status:** Open
+- **Status:** Closed
+- **Closed:** 2027-01-01
 
 ## Why
 
@@ -36,16 +37,31 @@ The ones known when the card was written; there may be more.
 
 - **Which model the agent uses**, given the project's routing: judging
   the risk is analysis, a mechanical change of code is writing code.
+
+  **Dropped with the card by the user on 2027-01-01**, when the
+  automation of Dependabot's updates was given up.
+
 - **Whether the agent also handles the pull requests of the daily Rust
   audit**, which
   [open-pull-requests-for-rust-advisories](open-pull-requests-for-rust-advisories.md)
   would open for advisories Dependabot does not know: they are security
   updates too, but their author is not Dependabot.
 
+  **Dropped with the card by the user on 2027-01-01**, when the
+  automation of Dependabot's updates was given up.
+
 ## Dependencies
 
 - [automate-dependabot-updates](automate-dependabot-updates.md): the
   spike on how the agent starts and runs.
+
+## Recap
+
+Not done. Closed, dropped, on 2027-01-01, together with
+[automate-dependabot-updates](automate-dependabot-updates.md): the
+user gave up the automation of Dependabot's updates, whose cost had
+gone far beyond what an improvement was worth. The
+reasons, and what the spike found, are in that card.
 
 ## References
 

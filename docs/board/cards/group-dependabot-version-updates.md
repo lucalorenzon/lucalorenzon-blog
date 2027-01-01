@@ -1,7 +1,8 @@
 # Group Dependabot's version updates
 
 - **Created:** 2026-12-31
-- **Status:** Open
+- **Status:** Closed
+- **Closed:** 2027-01-01
 
 ## Why
 
@@ -31,6 +32,20 @@ The ones known when the card was written; there may be more.
 - **Whether a jump of major version belongs in the group**, or stays a
   pull request of its own, since it is judged by the rule of the
   complex cases.
+
+  **Dropped with the card by the user on 2027-01-01**, when the
+  automation of Dependabot's updates was given up.
+
+## Recap
+
+Not done. Closed, dropped, on 2027-01-01, together with
+[automate-dependabot-updates](automate-dependabot-updates.md): the
+user gave up the automation of Dependabot's updates, whose cost had
+gone far beyond what an improvement was worth. The groups needed no
+agent, but their reason was fewer runs of the agent as well as fewer
+notifications, and the user chose to
+drop everything cut from the automation. The reasons, and what the
+spike found, are in that card.
 
 ## References
 

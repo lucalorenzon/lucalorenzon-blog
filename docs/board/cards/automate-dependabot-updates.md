@@ -1,7 +1,8 @@
 # Automate Dependabot's updates
 
 - **Created:** 2026-12-28
-- **Status:** In work
+- **Status:** Closed
+- **Closed:** 2027-01-01
 
 ## Why
 
@@ -146,6 +147,15 @@ The ones known when the card was written; there may be more.
   to see: whether the trigger starts the task on a real pull request
   of Dependabot, and whether the comment gets written.
 
+  **Answered in part, then dropped by the user on 2027-01-01.** The
+  environment holds: the whole suite passes in the cloud, with the
+  pinned Rust and the browser tests in Playwright's official image. The
+  permissions do not: the agent acts on GitHub with the user's own
+  identity, so no rule of GitHub can stop it from writing to `main`
+  without also stopping the user, who keeps pushing to `main` directly
+  (see "Recap"). The trigger on a real pull request was never seen,
+  since the spike closed before Dependabot's round of 2027-01-03.
+
   **From the second run by hand, 2027-01-01**, on permissions: `gh
   auth status` calls the session's GitHub token not valid, yet the
   reads through GitHub's interface answer, as the proxy adds the
@@ -156,6 +166,10 @@ The ones known when the card was written; there may be more.
 - **Whether `rust-toolchain.toml` should list Rustfmt and Clippy as
   components**, so that any environment that installs the pinned Rust
   gets them too. Came up in the spike's run by hand.
+
+  **Dropped with the card by the user on 2027-01-01.** The user's
+  machine and the pipeline already have them; only the cloud needed
+  them.
 - **How the browser tests get the Chromium their Playwright expects in
   the cloud**: letting the environment download it, or using the
   Chromium already there, older than the pinned one. Came up in the
@@ -190,6 +204,57 @@ The ones known when the card was written; there may be more.
   permissions and the rules are the only limit on which branches it
   pushes to. Came up in the spike's run by hand.
 
+  **Answered by the user on 2027-01-01: no.** The user keeps pushing
+  to `main` directly, and does not want to go through a pull request
+  for every change. Since the cloud session is the same identity,
+  removing the bypass would stop the user too.
+
+## Recap
+
+The automation was given up by the user on 2027-01-01: it was meant
+as an improvement, and its cost had gone far beyond what it was worth.
+Dependabot's rounds stay by hand, in an interactive session, as
+before.
+
+What the spike showed:
+
+- **The environment holds.** A cloud scheduled task of Claude Code
+  clones the repository, installs the pinned Rust, and passes the
+  checks, the build and the browser tests, these in Playwright's
+  official image, started with Docker inside the session (`c32f886`,
+  `6db0c61`).
+- **The permissions cannot be separated from the user's.** The task
+  acts on GitHub as the user, administrator included. The proxy of the
+  cloud sessions refuses only deleting branches and pushing tags, and
+  the rules on `main` let the administrator bypass them, so nothing
+  deterministic stops the agent from writing to `main`. The task's list
+  of allowed tools does not bound the tools either: the run asked to
+  send a notification nobody requested.
+- **The other ways had costs of their own**, read in the documentation
+  and never tried. GitHub's own agents keep to their own branches, but
+  need a Copilot subscription, which the user does not have, and start
+  by themselves only in private repositories. Claude Code's action in a
+  GitHub Actions workflow acts as the Claude GitHub App, which the
+  rules on `main` would stop, but needs either a token of the user's
+  subscription stored as a secret, or the federation of identities of
+  the Claude Console, paid by use; and whether a workflow started by
+  Dependabot reads that secret, or gets the permission the federation
+  needs, was still to find out.
+
+Outside the repository, the cloud scheduled task
+`trig_01MR3QumkDUxesqY8BQHaTrZ` was disabled by the agent on
+2027-01-01; its GitHub trigger and the task itself are removed by the
+user from the task's page on claude.ai, and the user uninstalls the
+Claude GitHub App from this repository.
+
+## Cautions
+
+- Dependabot's pull requests of 2027-01-03 arrive as before and are
+  handled by hand.
+- If the automation is ever taken up again, start from the recap
+  above: the identity on GitHub is the question that stopped it, not
+  the environment.
+
 ## Dependencies
 
 - [pin-the-rust-version](pin-the-rust-version.md): the agent runs the
@@ -197,7 +262,8 @@ The ones known when the card was written; there may be more.
 
 ## What it leaves
 
-Cut on 2026-12-31, with the user:
+Nothing. The four cards cut from it on 2026-12-31 were closed with it,
+dropped, on 2027-01-01:
 
 - Dependabot's groups for version updates:
   [group-dependabot-version-updates](group-dependabot-version-updates.md).

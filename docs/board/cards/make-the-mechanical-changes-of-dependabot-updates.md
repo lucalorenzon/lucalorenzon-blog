@@ -1,7 +1,8 @@
 # Make the mechanical changes of Dependabot's updates
 
 - **Created:** 2026-12-31
-- **Status:** Open
+- **Status:** Closed
+- **Closed:** 2027-01-01
 
 ## Why
 
@@ -38,9 +39,20 @@ from [automate-dependabot-updates](automate-dependabot-updates.md).
 The ones known when the card was written; there may be more.
 
 - **Which files are on the list**, and how the check reads it.
+
+  **Dropped with the card by the user on 2027-01-01**, when the
+  automation of Dependabot's updates was given up.
+
 - **Where the changes go**: on Dependabot's branch, or in a pull
   request of the agent that gathers Dependabot's.
+
+  **Dropped with the card by the user on 2027-01-01**, when the
+  automation of Dependabot's updates was given up.
+
 - **Which model writes the changes**, given the project's routing.
+
+  **Dropped with the card by the user on 2027-01-01**, when the
+  automation of Dependabot's updates was given up.
 
 ## Dependencies
 
@@ -49,6 +61,14 @@ The ones known when the card was written; there may be more.
   it has.
 - [comment-the-risk-of-dependabot-updates](comment-the-risk-of-dependabot-updates.md):
   the summary the user reads before merging.
+
+## Recap
+
+Not done. Closed, dropped, on 2027-01-01, together with
+[automate-dependabot-updates](automate-dependabot-updates.md): the
+user gave up the automation of Dependabot's updates, whose cost had
+gone far beyond what an improvement was worth. The
+reasons, and what the spike found, are in that card.
 
 ## References
 
