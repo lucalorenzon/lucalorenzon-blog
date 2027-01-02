@@ -63,3 +63,10 @@ The ones known when the card was written; there may be more.
   be reached with the keyboard (`tabindex="0"`), and to keep enough
   contrast in the syntax colours. It does not deal with wrapping long
   lines, this card's subject.
+- [How to Create Responsive Code Blocks](https://robjohnson.dev/posts/responsive-code-blocks/)
+  (robjohnson.dev, 2023-08-23): found by the user on 2027-01-02 and
+  kept for the same article. It gives each code sample in two versions
+  written by hand, a narrow one (lines of about 32 characters, indents
+  of 2 spaces) and a wide one, and shows one of them by screen width.
+  Its line breaks follow the grammar of the code, the subject of
+  [break-wrapped-code-by-grammar](break-wrapped-code-by-grammar.md).
