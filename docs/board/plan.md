@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 
 The project's board: what is being worked on now, what comes next, what
 is known or wished for later. How it is used: `CLAUDE.md`, "The plan".
@@ -29,7 +29,11 @@ live since 2026-10-26
   In work since 2026-12-09: this repository becomes the generator's,
   packaged with each version, and a workflow of its own runs the
   package on the articles to make the GitHub Pages. It waits for the
-  two cards on the stylesheet in "Next".
+  two cards on the stylesheet, the one below and the one on the tables
+  in "Next".
+- [Take the code indents and the viewer's sizes out of the stylesheet](cards/take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md),
+  cut from the stylesheet's card. In work since 2027-01-02: first how
+  these numbers reach the stylesheet without a rule for each value.
 
 The automation of Dependabot's updates was given up on 2027-01-01, as
 its cost had gone far beyond what an improvement was worth; the four
@@ -82,10 +86,8 @@ brought is in its card and in `CHANGELOG.md`.
 
 ## Next
 
-- [Take the code indents and the viewer's sizes out of the stylesheet](cards/take-the-code-indents-and-viewer-sizes-out-of-the-stylesheet.md),
-  cut from the stylesheet's card: the publication waits for it.
 - [Take the tables' threshold out of the stylesheet](cards/take-the-tables-threshold-out-of-the-stylesheet.md),
-  cut from the stylesheet's card: the publication waits for it too.
+  cut from the stylesheet's card: the publication waits for it.
 - [Watch the audit tools' versions](cards/watch-the-audit-tools-versions.md),
   which Dependabot does not follow, after the daily audit.
 - [Open pull requests for Rust advisories](cards/open-pull-requests-for-rust-advisories.md)

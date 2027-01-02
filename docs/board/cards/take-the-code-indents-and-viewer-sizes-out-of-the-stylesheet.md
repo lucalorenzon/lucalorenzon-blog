@@ -1,7 +1,7 @@
 # Take the code indents and the viewer's sizes out of the stylesheet
 
 - **Created:** 2026-12-09
-- **Status:** Open
+- **Status:** In work
 
 ## Why
 
