@@ -70,3 +70,14 @@ The ones known when the card was written; there may be more.
   of 2 spaces) and a wide one, and shows one of them by screen width.
   Its line breaks follow the grammar of the code, the subject of
   [break-wrapped-code-by-grammar](break-wrapped-code-by-grammar.md).
+- [How to format code blocks for narrow screens](https://www.ctrl.blog/entry/mobile-code-blocks/)
+  (Daniel Aleksandersen, 2019-12-26): found by the user on 2027-01-02
+  and kept for the same article; the article above builds on it. It
+  advises against relying on sideways scrolling, and counts at most 32
+  characters a line on a screen 360 pixels wide. It says why plain
+  wrapping in the stylesheet (`white-space: pre-wrap`) is not enough:
+  it ignores the indentation, this card's subject, and breaks lines in
+  the wrong places, the subject of
+  [break-wrapped-code-by-grammar](break-wrapped-code-by-grammar.md),
+  for which it suggests enclosing each piece of code that should stay
+  whole in an `inline-block` element.
