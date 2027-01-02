@@ -42,6 +42,23 @@ The ones known when the card was written; there may be more.
 - **How these numbers reach the stylesheet without a rule for each
   value.**
 
+  **Answered by the user on 2027-01-02, for the code indents.** The
+  stylesheet holds from the start one rule for each indent from 0 to
+  40 columns, and a line indented deeper takes the rule of 40. The
+  stylesheet no longer changes with the articles, and the page keeps
+  carrying only names of styles, as
+  [ADR-001](../../adr/ADR-001-name-styles-by-visual-variant.md) asks.
+  The deepest indent in the pages on that day is 16 columns, and an
+  iPhone SE shows about 35 characters a line. Rejected: the number
+  written in the page (`style="--indent: 4"`), as Expressive Code and
+  Code Hike do, since it needs an exception to ADR-001; and giving up
+  the alignment of wrapped lines, which makes them harder to read.
+  Where a line breaks is another matter, which the grammar of the
+  language should guide
+  ([card](break-wrapped-code-by-grammar.md)).
+
+  Still open for the record viewer's label width and record count.
+
 ## Dependencies
 
 - None known. The card
@@ -50,6 +67,9 @@ The ones known when the card was written; there may be more.
 
 ## References
 
+- [break-wrapped-code-by-grammar](break-wrapped-code-by-grammar.md):
+  where a wrapped line breaks, while this card deals with the column it
+  continues from.
 - [separate-the-stylesheet-from-the-articles](separate-the-stylesheet-from-the-articles.md):
   the card this one was cut from.
 - [publish-new-articles-by-themselves](publish-new-articles-by-themselves.md):
