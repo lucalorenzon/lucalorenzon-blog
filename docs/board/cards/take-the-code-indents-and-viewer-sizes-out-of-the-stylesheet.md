@@ -56,3 +56,10 @@ The ones known when the card was written; there may be more.
   the card that waits for this one.
 - [take-the-tables-threshold-out-of-the-stylesheet](take-the-tables-threshold-out-of-the-stylesheet.md):
   the tables' threshold, cut at the same time.
+- [Making accessible, responsive code blocks](https://torstenknabe.com/posts/making-accessible-responsive-code-blocks/)
+  (Torsten Knabe, 2021-10-31): found by the user on 2027-01-02 and kept
+  as a source for the article on the style guide. It tells how code
+  blocks were made to scroll sideways inside their box on a phone, to
+  be reached with the keyboard (`tabindex="0"`), and to keep enough
+  contrast in the syntax colours. It does not deal with wrapping long
+  lines, this card's subject.
